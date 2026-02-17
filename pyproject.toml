@@ -1,0 +1,17 @@
+[project]
+name = "rag-ingestion-pipeline"
+version = "0.1.0"
+description = "Production-grade RAG document ingestion pipeline with multi-provider embeddings"
+requires-python = ">=3.11"
+dependencies = [
+    "openai",
+    "boto3",
+    "sentence-transformers",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
