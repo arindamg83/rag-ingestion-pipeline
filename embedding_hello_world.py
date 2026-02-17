@@ -4,8 +4,7 @@ Generates embeddings for test sentences using 3 different providers,
 then ranks by cosine similarity to compare quality across providers.
 """
 
-import math
-
+import numpy as np
 from dotenv import load_dotenv
 
 from embedding_providers.base import EmbeddingProvider
@@ -48,9 +47,11 @@ def cosine_similarity(vec_a: list[float], vec_b: list[float]) -> float:
         Cosine similarity score between -1.0 and 1.0.
         1.0 = identical direction, 0.0 = orthogonal, -1.0 = opposite.
     """
-    dot_product: float = sum(a * b for a, b in zip(vec_a, vec_b))
-    magnitude_a: float = math.sqrt(sum(a ** 2 for a in vec_a))
-    magnitude_b: float = math.sqrt(sum(b ** 2 for b in vec_b))
+    a = np.array(vec_a)
+    b = np.array(vec_b)
+    dot_product = np.dot(a, b)
+    magnitude_a = np.linalg.norm(a)
+    magnitude_b = np.linalg.norm(b)
 
     if magnitude_a == 0.0 or magnitude_b == 0.0:
         return 0.0
