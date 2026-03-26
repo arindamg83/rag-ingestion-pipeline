@@ -1,0 +1,140 @@
+"""OpenSearch vector store — index management, bulk upsert, and health check.
+
+Uses the raw opensearch-py AsyncOpenSearch client for full control over
+HNSW settings, bulk indexing, and error handling. Never use LangChain's
+OpenSearchVectorSearch wrapper here.
+"""
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from opensearchpy._async.client import AsyncOpenSearch
+
+
+@dataclass
+class ChunkVector:
+    """A document chunk paired with its embedding vector.
+
+    Args:
+        chunk_id: Unique identifier for this chunk (e.g. ``{document_id}-{index}``).
+        document_id: SHA-256 of the source document. Used for idempotency checks.
+        text: The raw text of this chunk.
+        vector: Embedding vector. Length must match the index dimensions.
+        metadata: Arbitrary key/value pairs (filename, page number, etc.).
+    """
+
+    chunk_id: str
+    document_id: str
+    text: str
+    vector: list[float]
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+class VectorStore:
+    """Wraps AsyncOpenSearch with index management, upsert, and search.
+
+    Args:
+        client: An initialised AsyncOpenSearch instance.
+        index_name: Target index (e.g. ``embeddings-1536``).
+        dims: Embedding dimensions — must match the provider in use.
+    """
+
+    def __init__(self, client: AsyncOpenSearch, index_name: str, dims: int) -> None:
+        self._client = client
+        self._index_name = index_name
+        self._dims = dims
+
+    async def ensure_index(self) -> None:
+        """Create the k-NN index if it does not already exist.
+
+        Idempotent — safe to call on every startup. Uses HNSW with cosine
+        similarity and 2 replica shards for high availability.
+        """
+        exists = await self._client.indices.exists(index=self._index_name)
+        if exists:
+            return
+
+        body = {
+            "settings": {
+                "index": {
+                    "knn": True,
+                    "number_of_shards": 1,
+                    "number_of_replicas": 2,
+                }
+            },
+            "mappings": {
+                "properties": {
+                    "vector": {
+                        "type": "knn_vector",
+                        "dimension": self._dims,
+                        "method": {
+                            "name": "hnsw",
+                            "space_type": "cosinesimil",
+                            "engine": "nmslib",
+                        },
+                    },
+                    "chunk_id": {"type": "keyword"},
+                    "document_id": {"type": "keyword"},
+                    "text": {"type": "text"},
+                    "metadata": {"type": "object", "enabled": True},
+                }
+            },
+        }
+        await self._client.indices.create(index=self._index_name, body=body)
+
+    async def document_exists(self, document_id: str) -> bool:
+        """Return True if any chunk for this document is already indexed.
+
+        Used before embedding to avoid redundant API calls on re-ingestion.
+
+        Args:
+            document_id: SHA-256 of the source document content.
+        """
+        response = await self._client.search(
+            index=self._index_name,
+            body={"query": {"term": {"document_id": document_id}}, "size": 1},
+            _source=False,
+        )
+        return response["hits"]["total"]["value"] > 0
+
+    async def bulk_upsert(self, chunks: list[ChunkVector]) -> int:
+        """Index chunks using upsert semantics (create or replace by chunk_id).
+
+        Args:
+            chunks: List of chunks with their embedding vectors.
+
+        Returns:
+            Number of chunks successfully indexed.
+
+        Raises:
+            RuntimeError: If OpenSearch reports any item-level errors.
+        """
+        body: list[dict[str, Any]] = []
+        for chunk in chunks:
+            body.append({"index": {"_index": self._index_name, "_id": chunk.chunk_id}})
+            body.append({
+                "chunk_id": chunk.chunk_id,
+                "document_id": chunk.document_id,
+                "text": chunk.text,
+                "vector": chunk.vector,
+                "metadata": chunk.metadata,
+            })
+
+        response = await self._client.bulk(body=body)
+
+        if response["errors"]:
+            failed = [
+                item["index"]
+                for item in response["items"]
+                if "error" in item.get("index", {})
+            ]
+            raise RuntimeError(f"bulk upsert failed for {len(failed)} item(s): {failed}")
+
+        return len(chunks)
+
+    async def health(self) -> bool:
+        """Return True if OpenSearch is reachable, False otherwise."""
+        try:
+            return await self._client.ping()
+        except Exception:
+            return False
