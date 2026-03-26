@@ -1,0 +1,97 @@
+"""Sentence-boundary chunking using spaCy.
+
+Groups complete sentences into chunks without ever splitting mid-sentence.
+Overlap is expressed in sentences rather than characters, preserving context
+at chunk boundaries without introducing partial thoughts.
+
+When to use:
+    - Dense prose where ideas are sentence-scoped (legal, academic, medical)
+    - When mid-sentence cuts are unacceptable for your retrieval use case
+
+Requires the spaCy English model:
+    python -m spacy download en_core_web_sm
+"""
+
+import spacy
+
+from .base import BaseChunker
+
+
+class SentenceChunker(BaseChunker):
+    """Groups sentences into chunks that respect sentence boundaries."""
+
+    def __init__(
+        self,
+        max_chunk_size: int = 500,
+        overlap_sentences: int = 1,
+        spacy_model: str = "en_core_web_sm",
+    ) -> None:
+        """
+        Args:
+            max_chunk_size: Maximum number of characters per chunk. A single
+                sentence that exceeds this limit is emitted as its own chunk.
+            overlap_sentences: Number of sentences to repeat from the end of one
+                chunk at the start of the next, preserving cross-boundary context.
+            spacy_model: Name of the spaCy model to load for sentence detection.
+
+        Raises:
+            RuntimeError: If the spaCy model is not installed.
+        """
+        self.max_chunk_size = max_chunk_size
+        self.overlap_sentences = overlap_sentences
+        self._spacy_model = spacy_model
+        self._nlp: spacy.Language | None = None
+
+    @property
+    def nlp(self) -> spacy.Language:
+        """Lazy-load the spaCy model on first use."""
+        if self._nlp is None:
+            try:
+                self._nlp = spacy.load(self._spacy_model)
+            except OSError as exc:
+                raise RuntimeError(
+                    f"spaCy model '{self._spacy_model}' not found. "
+                    f"Run: python -m spacy download {self._spacy_model}"
+                ) from exc
+        return self._nlp
+
+    def chunk(self, text: str) -> list[str]:
+        """Split text into sentence-grouped chunks.
+
+        Args:
+            text: Raw input text.
+
+        Returns:
+            List of text chunks where each chunk contains one or more complete
+            sentences. Empty list if text is empty.
+        """
+        if not text:
+            return []
+
+        doc = self.nlp(text)
+        sentences: list[str] = [
+            sent.text.strip() for sent in doc.sents if sent.text.strip()
+        ]
+
+        if not sentences:
+            return []
+
+        chunks: list[str] = []
+        current: list[str] = []
+        current_size: int = 0
+
+        for sentence in sentences:
+            sentence_size = len(sentence)
+
+            if current and current_size + sentence_size > self.max_chunk_size:
+                chunks.append(" ".join(current))
+                current = current[-self.overlap_sentences :] if self.overlap_sentences else []
+                current_size = sum(len(s) for s in current)
+
+            current.append(sentence)
+            current_size += sentence_size
+
+        if current:
+            chunks.append(" ".join(current))
+
+        return chunks

@@ -1,7 +1,7 @@
-"""Phase 1: Hello World Embedding Script — Multi-Provider Comparison.
+"""Multi-provider embedding comparison.
 
-Generates embeddings for test sentences using 3 different providers,
-then ranks by cosine similarity to compare quality across providers.
+Generates embeddings for test sentences using multiple providers
+and ranks by cosine similarity to compare quality across providers.
 """
 
 import numpy as np
@@ -16,11 +16,8 @@ from embedding_providers.openai_provider import OpenAIProvider
 load_dotenv()
 
 
-# --- Test Sentences ---
-# Intentionally chosen: some are semantically similar, some are unrelated.
-# Sentence 0 (the query) is about cats. Sentences 1 is a near-paraphrase,
-# sentence 3 is about a different animal, and 2/4 are totally different domains.
-# This lets us verify that similarity scores reflect meaning, not just word overlap.
+# Sentence 0 is the query. Mix of near-paraphrases (1), different animals (3),
+# and unrelated domains (2, 4) to test whether similarity reflects semantics.
 SENTENCES: list[str] = [
     "The cat sat on the warm windowsill and watched the birds outside.",
     "A kitten was perched by the window, observing the birds in the garden.",
@@ -31,13 +28,7 @@ SENTENCES: list[str] = [
 
 
 def cosine_similarity(vec_a: list[float], vec_b: list[float]) -> float:
-    """Compute cosine similarity between two vectors.
-
-    Formula: cos(θ) = (A · B) / (||A|| * ||B||)
-
-    Where:
-        A · B   = dot product (sum of element-wise multiplication)
-        ||A||   = magnitude / L2 norm (square root of sum of squared elements)
+    """Compute cosine similarity: cos(θ) = (A · B) / (||A|| * ||B||).
 
     Args:
         vec_a: First embedding vector.
@@ -93,23 +84,22 @@ def run_provider_comparison(
 def main() -> None:
     """Run the multi-provider embedding comparison."""
     print("=" * 70)
-    print("RAG Ingestion Pipeline — Phase 1: Embedding Provider Comparison")
+    print("RAG Ingestion Pipeline — Embedding Provider Comparison")
     print("=" * 70)
-
-    # --- Start with the local provider (no API key needed) ---
-    # Once you have API keys, uncomment the other providers below.
 
     providers: list[EmbeddingProvider] = [
         LocalProvider(
             model_name="all-MiniLM-L6-v2",
             expected_dimensions=384,
         ),
-        
+        LocalProvider(
+            model_name="Qwen/Qwen3-Embedding-0.6B",
+            expected_dimensions=1024,
+        ),
         OpenAIProvider(
             model="text-embedding-3-small",
             expected_dimensions=1536,
         ),
-        
         BedrockProvider(
             model_id="amazon.titan-embed-text-v1",
             expected_dimensions=1536,
@@ -120,7 +110,7 @@ def main() -> None:
         run_provider_comparison(provider, SENTENCES)
 
     print("\n" + "=" * 70)
-    print("Done. Compare rankings across providers — do they agree?")
+    print("Done. Provider comparison complete.")
     print("=" * 70)
 
 
