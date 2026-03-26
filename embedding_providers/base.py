@@ -6,17 +6,10 @@ from abc import ABC, abstractmethod
 class EmbeddingProvider(ABC):
     """Base class that all embedding providers must implement.
 
-    Why an abstract class instead of a Protocol?
-    - We want to enforce a contract: every provider MUST implement embed() and
-      expose provider_name and dimensions.
-    - Abstract class gives us clear errors at instantiation time if a method
-      is missing, not at call time.
-
-    Why not just use LangChain's Embeddings base class directly?
-    - We'll wrap these in LangChain later (Phase 2+), but for Phase 1 we want
-      to understand the raw API patterns first.
-    - Keeping our own abstraction means we control the interface and can add
-      provider-specific config (e.g., Bedrock model_id) cleanly.
+    Uses ABC over Protocol to enforce the contract at instantiation time rather
+    than at call time. Provides a provider-agnostic interface independent of
+    LangChain's Embeddings class, allowing provider-specific config (e.g.,
+    Bedrock model_id) while keeping the calling code unchanged.
     """
 
     @property
