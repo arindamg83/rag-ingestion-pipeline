@@ -1,0 +1,49 @@
+name: Claude PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Claude PR Review
+        uses: anthropics/claude-code-action@beta
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          direct_prompt: |
+            Review this PR for the RAG ingestion pipeline. Check for:
+
+            1. **Silent failures** specific to this codebase:
+               - SentenceChunker receiving scanned PDFs
+               - SemanticChunker called with .chunk() instead of await .achunk()
+               - Embedder rate limit exhaustion without retry handling
+               - SHA-256 dedup key collisions causing silent skips
+
+            2. **Architecture violations**:
+               - Env vars read directly instead of via config.py
+               - New models not registered in MODEL_DIMENSIONS
+               - sync embed() called from async context without asyncio.to_thread
+
+            3. **General code quality**:
+               - Missing error handling on external API calls
+               - Missing tests for new code paths
+               - Performance concerns in the embedding or upsert steps
+
+            Format response as:
+            ## Summary
+            ## Issues (Severity: Critical/Major/Minor | File+Line | Problem | Fix)
+            ## Looks Good
