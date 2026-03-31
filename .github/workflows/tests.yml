@@ -20,11 +20,13 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install --upgrade pip setuptools wheel
-          pip install ".[dev]"
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio ruff
 
       - name: Download spacy model
         run: python -m spacy download en_core_web_sm
 
       - name: Run tests
         run: pytest tests/ -v --tb=short
+        env:
+          PYTHONPATH: ${{ github.workspace }}
