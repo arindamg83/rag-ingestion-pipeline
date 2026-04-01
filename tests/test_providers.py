@@ -73,7 +73,8 @@ def openai_provider():
         MagicMock(embedding=[0.1] * 1536),
         MagicMock(embedding=[0.2] * 1536),
     ]
-    with patch.dict(os.environ, {"OPENAI_API_KEY": "sk-test-key"}):
+    with patch("embedding_providers.openai_provider.settings") as mock_settings:
+        mock_settings.openai_api_key = "sk-test-key"
         with patch("embedding_providers.openai_provider.OpenAI") as mock_openai:
             mock_openai.return_value.embeddings.create.return_value = mock_response
             provider = OpenAIProvider(
@@ -118,10 +119,11 @@ def test_openai_embed_passes_correct_model(openai_provider):
     assert call_kwargs["model"] == "text-embedding-3-small"
 
 
-def test_openai_provider_raises_without_api_key(monkeypatch):
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    with pytest.raises(ValueError, match="OPENAI_API_KEY"):
-        OpenAIProvider(model="text-embedding-3-small", expected_dimensions=1536)
+def test_openai_provider_raises_without_api_key():
+    with patch("embedding_providers.openai_provider.settings") as mock_settings:
+        mock_settings.openai_api_key = None
+        with pytest.raises(ValueError, match="OPENAI_API_KEY"):
+            OpenAIProvider(model="text-embedding-3-small", expected_dimensions=1536)
 
 
 # ---------------------------------------------------------------------------
