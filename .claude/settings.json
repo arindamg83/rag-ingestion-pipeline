@@ -1,0 +1,36 @@
+{
+  "model": "claude-sonnet-4-5",
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Write(src/**)",
+      "Write(tests/**)",
+      "Write(CLAUDE.md)",
+      "Bash(pytest:*)",
+      "Bash(ruff:*)",
+      "Bash(git:*)",
+      "Bash(docker-compose:*)",
+      "Bash(uvicorn:*)",
+      "Bash(pip:*)",
+      "Bash(python:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'RAG Pipeline — remember: load→chunk→embed→store. Check CLAUDE.md for fragile areas.'"
+          }
+        ]
+      }
+    ]
+  }
+}
