@@ -19,14 +19,18 @@ Requires numpy:
 """
 
 import asyncio
+import logging
 import re
 
 import numpy as np
 
+from cost_estimation import log_cost_estimate
 from embedding_providers.base import EmbeddingProvider
 
 from .base import BaseChunker
 from .recursive import RecursiveChunker
+
+logger = logging.getLogger(__name__)
 
 _SENTENCE_BOUNDARY_RE = re.compile(r"(?<=[.!?])\s+")
 
@@ -88,6 +92,11 @@ class SemanticChunker(BaseChunker):
 
         if len(sentences) == 1:
             return sentences
+
+        # Log cost estimate before embedding
+        log_cost_estimate(
+            sentences, self._provider.provider_name, operation="semantic chunking (sentence embedding)"
+        )
 
         # Single batched embed call — all sentences at once
         embeddings: list[list[float]] = await asyncio.to_thread(

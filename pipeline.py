@@ -7,14 +7,18 @@ retry/fallback so transient provider errors do not fail the job.
 import asyncio
 import hashlib
 import io
+import logging
 from dataclasses import dataclass
 
 import pypdf
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from chunkers.base import BaseChunker
+from cost_estimation import log_cost_estimate
 from embedding_providers.base import EmbeddingProvider
 from vector_store import ChunkVector, VectorStore
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -104,6 +108,10 @@ async def ingest(
 
     text = load_document(content, filename)
     chunks = await chunker.achunk(text)
+
+    # Log cost estimate before embedding
+    log_cost_estimate(chunks, provider.provider_name, operation="chunk embedding")
+
     vectors = await _embed_with_retry(provider, chunks)
 
     chunk_vectors = [
