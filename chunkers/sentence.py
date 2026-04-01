@@ -12,9 +12,13 @@ Requires the spaCy English model:
     python -m spacy download en_core_web_sm
 """
 
+import logging
+
 import spacy
 
 from .base import BaseChunker
+
+logger = logging.getLogger(__name__)
 
 
 class SentenceChunker(BaseChunker):
@@ -78,18 +82,33 @@ class SentenceChunker(BaseChunker):
 
         chunks: list[str] = []
         current: list[str] = []
-        current_size: int = 0
 
         for sentence in sentences:
-            sentence_size = len(sentence)
-
-            if current and current_size + sentence_size > self.max_chunk_size:
-                chunks.append(" ".join(current))
-                current = current[-self.overlap_sentences :] if self.overlap_sentences else []
-                current_size = sum(len(s) for s in current)
+            # Calculate what the chunk size would be if we add this sentence
+            if current:
+                proposed_chunk = " ".join(current + [sentence])
+                if len(proposed_chunk) > self.max_chunk_size:
+                    # Flush current chunk and start new one with overlap
+                    chunks.append(" ".join(current))
+                    current = current[-self.overlap_sentences :] if self.overlap_sentences else []
 
             current.append(sentence)
-            current_size += sentence_size
+
+            # If the current chunk exceeds max_chunk_size with multiple sentences,
+            # it means overlap + new sentence is too large. Drop overlap.
+            if len(current) > 1:
+                current_text = " ".join(current)
+                if len(current_text) > self.max_chunk_size:
+                    # Keep only the new sentence (last one)
+                    current = [sentence]
+
+            # Warn about single oversized sentences that may hit embedding token limits
+            if len(current) == 1 and len(sentence) > 2 * self.max_chunk_size:
+                logger.warning(
+                    f"Single sentence exceeds 2x max_chunk_size ({len(sentence)} > "
+                    f"{2 * self.max_chunk_size}). May hit embedding model token limits. "
+                    f"Preview: {sentence[:100]}..."
+                )
 
         if current:
             chunks.append(" ".join(current))

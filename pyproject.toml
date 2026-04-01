@@ -50,6 +50,13 @@ asyncio_mode = "auto"
 line-length = 100
 target-version = "py311"
 
+[tool.setuptools]
+py-modules = ["app", "pipeline", "queue_", "config", "vector_store", "embedding_comparison"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["chunkers*", "embedding_providers*"]
+
 [build-system]
 requires = ["setuptools>=68"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
