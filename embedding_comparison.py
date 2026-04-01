@@ -102,7 +102,7 @@ def main() -> None:
         ),
         BedrockProvider(
             model_id="amazon.titan-embed-text-v1",
-            expected_dimensions=1536,
+            expected_dimensions=1024,
         ),
     ]
 
