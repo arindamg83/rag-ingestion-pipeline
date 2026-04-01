@@ -12,9 +12,13 @@ Requires the spaCy English model:
     python -m spacy download en_core_web_sm
 """
 
+import logging
+
 import spacy
 
 from .base import BaseChunker
+
+logger = logging.getLogger(__name__)
 
 
 class SentenceChunker(BaseChunker):
@@ -97,6 +101,14 @@ class SentenceChunker(BaseChunker):
                 if len(current_text) > self.max_chunk_size:
                     # Keep only the new sentence (last one)
                     current = [sentence]
+
+            # Warn about single oversized sentences that may hit embedding token limits
+            if len(current) == 1 and len(sentence) > 2 * self.max_chunk_size:
+                logger.warning(
+                    f"Single sentence exceeds 2x max_chunk_size ({len(sentence)} > "
+                    f"{2 * self.max_chunk_size}). May hit embedding model token limits. "
+                    f"Preview: {sentence[:100]}..."
+                )
 
         if current:
             chunks.append(" ".join(current))
