@@ -1,5 +1,9 @@
 # Design Decisions
 
+**Scope**: These decisions apply across all phases of the project (Phase 0-4).
+
+Phase-specific implementation details vary, but core principles remain constant.
+
 ## Embedding Model Strategy
 
 **One model per deployment. All documents and all queries use the same model.**
