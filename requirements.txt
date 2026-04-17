@@ -26,6 +26,8 @@ asgiref==3.11.1
     # via opentelemetry-instrumentation-asgi
 attrs==25.4.0
     # via aiohttp
+babel==2.18.0
+    # via courlan
 beautifulsoup4==4.14.3
     # via -r requirements.in
 blis==1.3.3
@@ -47,8 +49,12 @@ certifi==2026.2.25
     #   httpx
     #   opensearch-py
     #   requests
+    #   trafilatura
 charset-normalizer==3.4.5
-    # via requests
+    # via
+    #   htmldate
+    #   requests
+    #   trafilatura
 click==8.3.1
     # via
     #   typer
@@ -59,6 +65,8 @@ confection==0.1.5
     # via
     #   thinc
     #   weasel
+courlan==1.3.2
+    # via trafilatura
 cymem==2.0.13
     # via
     #   preshed
@@ -66,13 +74,15 @@ cymem==2.0.13
     #   thinc
 dataclasses-json==0.6.7
     # via langchain-community
+dateparser==1.4.0
+    # via htmldate
 distro==1.9.0
     # via openai
 events==0.5
     # via opensearch-py
-fastapi==0.135.1
+fastapi==0.136.0
     # via -r requirements.in
-filelock==3.25.0
+filelock==3.28.0
     # via
     #   huggingface-hub
     #   torch
@@ -80,18 +90,20 @@ frozenlist==1.8.0
     # via
     #   aiohttp
     #   aiosignal
-fsspec==2026.2.0
+fsspec==2026.3.0
     # via
     #   huggingface-hub
     #   torch
-grpcio==1.78.0
+grpcio==1.80.0
     # via opensearch-protobufs
 h11==0.16.0
     # via
     #   httpcore
     #   uvicorn
-hf-xet==1.3.2
+hf-xet==1.4.3
     # via huggingface-hub
+htmldate==1.9.4
+    # via trafilatura
 httpcore==1.0.9
     # via httpx
 httptools==0.7.1
@@ -103,7 +115,7 @@ httpx==0.28.1
     #   openai
 httpx-sse==0.4.3
     # via langchain-community
-huggingface-hub==1.6.0
+huggingface-hub==1.11.0
     # via
     #   sentence-transformers
     #   tokenizers
@@ -120,7 +132,7 @@ jinja2==3.1.6
     # via
     #   spacy
     #   torch
-jiter==0.13.0
+jiter==0.14.0
     # via openai
 jmespath==1.1.0
     # via
@@ -130,27 +142,39 @@ joblib==1.5.3
     # via scikit-learn
 jsonpatch==1.33
     # via langchain-core
-jsonpointer==3.0.0
+jsonpointer==3.1.1
     # via jsonpatch
-langchain-classic==1.0.2
+justext==3.0.2
+    # via trafilatura
+langchain-classic==1.0.4
     # via langchain-community
 langchain-community==0.4.1
     # via -r requirements.in
-langchain-core==1.2.17
+langchain-core==1.3.0
     # via
     #   langchain-classic
     #   langchain-community
     #   langchain-text-splitters
-langchain-text-splitters==1.1.1
+langchain-text-splitters==1.1.2
     # via
     #   -r requirements.in
     #   langchain-classic
-langsmith==0.7.14
+langsmith==0.7.32
     # via
     #   -r requirements.in
     #   langchain-classic
     #   langchain-community
     #   langchain-core
+llvmlite==0.47.0
+    # via numba
+lxml[html-clean]==6.0.4
+    # via
+    #   htmldate
+    #   justext
+    #   lxml-html-clean
+    #   trafilatura
+lxml-html-clean==0.4.4
+    # via lxml
 markdown-it-py==4.0.0
     # via rich
 markupsafe==3.0.3
@@ -159,6 +183,8 @@ marshmallow==3.26.2
     # via dataclasses-json
 mdurl==0.1.2
     # via markdown-it-py
+more-itertools==11.0.2
+    # via openai-whisper
 mpmath==1.3.0
     # via sympy
 multidict==6.7.1
@@ -174,24 +200,30 @@ mypy-extensions==1.1.0
     # via typing-inspect
 networkx==3.6.1
     # via torch
-numpy==2.4.2
+numba==0.65.0
+    # via openai-whisper
+numpy==2.4.4
     # via
     #   -r requirements.in
     #   blis
     #   langchain-community
+    #   numba
+    #   openai-whisper
     #   scikit-learn
     #   scipy
     #   sentence-transformers
     #   spacy
     #   thinc
     #   transformers
-openai==2.26.0
+openai==2.32.0
+    # via -r requirements.in
+openai-whisper==20250625
     # via -r requirements.in
 opensearch-protobufs==0.19.0
     # via opensearch-py
 opensearch-py==3.1.0
     # via -r requirements.in
-opentelemetry-api==1.40.0
+opentelemetry-api==1.41.0
     # via
     #   -r requirements.in
     #   opentelemetry-instrumentation
@@ -199,40 +231,45 @@ opentelemetry-api==1.40.0
     #   opentelemetry-instrumentation-fastapi
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
-opentelemetry-instrumentation==0.61b0
+opentelemetry-instrumentation==0.62b0
     # via
     #   opentelemetry-instrumentation-asgi
     #   opentelemetry-instrumentation-fastapi
-opentelemetry-instrumentation-asgi==0.61b0
+opentelemetry-instrumentation-asgi==0.62b0
     # via opentelemetry-instrumentation-fastapi
-opentelemetry-instrumentation-fastapi==0.61b0
+opentelemetry-instrumentation-fastapi==0.62b0
     # via -r requirements.in
-opentelemetry-sdk==1.40.0
+opentelemetry-sdk==1.41.0
     # via -r requirements.in
-opentelemetry-semantic-conventions==0.61b0
+opentelemetry-semantic-conventions==0.62b0
     # via
     #   opentelemetry-instrumentation
     #   opentelemetry-instrumentation-asgi
     #   opentelemetry-instrumentation-fastapi
     #   opentelemetry-sdk
-opentelemetry-util-http==0.61b0
+opentelemetry-util-http==0.62b0
     # via
     #   opentelemetry-instrumentation-asgi
     #   opentelemetry-instrumentation-fastapi
-orjson==3.11.7
+orjson==3.11.8
     # via langsmith
-packaging==26.0
+packaging==26.1
     # via
     #   huggingface-hub
     #   langchain-core
     #   langsmith
     #   marshmallow
     #   opentelemetry-instrumentation
+    #   pytesseract
     #   spacy
     #   thinc
     #   transformers
     #   weasel
-preshed==3.0.12
+pillow==12.2.0
+    # via
+    #   -r requirements.in
+    #   pytesseract
+preshed==3.0.13
     # via
     #   spacy
     #   thinc
@@ -240,9 +277,9 @@ propcache==0.4.1
     # via
     #   aiohttp
     #   yarl
-protobuf==7.34.0
+protobuf==7.34.1
     # via opensearch-protobufs
-pydantic==2.12.5
+pydantic==2.13.2
     # via
     #   confection
     #   fastapi
@@ -254,27 +291,35 @@ pydantic==2.12.5
     #   spacy
     #   thinc
     #   weasel
-pydantic-core==2.41.5
+pydantic-core==2.46.2
     # via pydantic
 pydantic-settings==2.13.1
     # via
     #   -r requirements.in
     #   langchain-community
-pygments==2.19.2
+pydub==0.25.1
+    # via -r requirements.in
+pygments==2.20.0
     # via rich
-pypdf==6.9.2
+pypdf==6.10.2
+    # via -r requirements.in
+pytesseract==0.3.13
     # via -r requirements.in
 python-dateutil==2.9.0.post0
     # via
     #   botocore
+    #   dateparser
+    #   htmldate
     #   opensearch-py
 python-dotenv==1.2.2
     # via
     #   -r requirements.in
     #   pydantic-settings
     #   uvicorn
-python-multipart==0.0.22
+python-multipart==0.0.26
     # via -r requirements.in
+pytz==2026.1.post1
+    # via dateparser
 pyyaml==6.0.3
     # via
     #   huggingface-hub
@@ -283,9 +328,12 @@ pyyaml==6.0.3
     #   langchain-core
     #   transformers
     #   uvicorn
-regex==2026.2.28
-    # via transformers
-requests==2.32.5
+regex==2026.4.4
+    # via
+    #   dateparser
+    #   tiktoken
+    #   transformers
+requests==2.33.1
     # via
     #   langchain-classic
     #   langchain-community
@@ -293,10 +341,11 @@ requests==2.32.5
     #   opensearch-py
     #   requests-toolbelt
     #   spacy
+    #   tiktoken
     #   weasel
 requests-toolbelt==1.0.0
     # via langsmith
-rich==14.3.3
+rich==15.0.0
     # via typer
 s3transfer==0.16.0
     # via boto3
@@ -308,13 +357,13 @@ scipy==1.17.1
     # via
     #   scikit-learn
     #   sentence-transformers
-sentence-transformers==5.2.3
+sentence-transformers==5.4.1
     # via -r requirements.in
 shellingham==1.5.4
     # via typer
 six==1.17.0
     # via python-dateutil
-smart-open==7.5.1
+smart-open==7.6.0
     # via weasel
 sniffio==1.3.1
     # via openai
@@ -326,17 +375,17 @@ spacy-legacy==3.0.12
     # via spacy
 spacy-loggers==1.0.5
     # via spacy
-sqlalchemy==2.0.48
+sqlalchemy==2.0.49
     # via
     #   langchain-classic
     #   langchain-community
-srsly==2.5.2
+srsly==2.5.3
     # via
     #   confection
     #   spacy
     #   thinc
     #   weasel
-starlette==0.52.1
+starlette==1.0.0
     # via fastapi
 structlog==25.5.0
     # via -r requirements.in
@@ -347,22 +396,31 @@ tenacity==9.1.4
     #   -r requirements.in
     #   langchain-community
     #   langchain-core
-thinc==8.3.10
+thinc==8.3.11
     # via spacy
 threadpoolctl==3.6.0
     # via scikit-learn
+tiktoken==0.12.0
+    # via openai-whisper
+tld==0.13.2
+    # via courlan
 tokenizers==0.22.2
     # via transformers
-torch==2.10.0
-    # via sentence-transformers
+torch==2.11.0
+    # via
+    #   openai-whisper
+    #   sentence-transformers
 tqdm==4.67.3
     # via
     #   huggingface-hub
     #   openai
+    #   openai-whisper
     #   sentence-transformers
     #   spacy
     #   transformers
-transformers==5.3.0
+trafilatura==2.0.0
+    # via -r requirements.in
+transformers==5.5.4
     # via sentence-transformers
 typer==0.24.1
     # via
@@ -401,16 +459,21 @@ typing-inspection==0.4.2
     #   fastapi
     #   pydantic
     #   pydantic-settings
+tzlocal==5.3.1
+    # via dateparser
 urllib3==2.6.3
     # via
     #   botocore
+    #   courlan
+    #   htmldate
     #   opensearch-py
     #   requests
+    #   trafilatura
 uuid-utils==0.14.1
     # via
     #   langchain-core
     #   langsmith
-uvicorn[standard]==0.41.0
+uvicorn[standard]==0.44.0
     # via -r requirements.in
 uvloop==0.22.1
     # via uvicorn
@@ -425,7 +488,7 @@ weasel==0.4.3
     # via spacy
 websockets==16.0
     # via uvicorn
-wrapt==1.17.3
+wrapt==2.1.2
     # via
     #   opentelemetry-instrumentation
     #   smart-open
@@ -433,7 +496,7 @@ xxhash==3.6.0
     # via langsmith
 yarl==1.23.0
     # via aiohttp
-zipp==3.23.0
+zipp==3.23.1
     # via importlib-metadata
 zstandard==0.25.0
     # via langsmith
