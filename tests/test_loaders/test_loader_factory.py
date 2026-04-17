@@ -1,0 +1,84 @@
+"""Tests for loader factory (get_loader_for_file)."""
+
+from loaders import get_loader_for_file
+from loaders.json_loader import JsonLoader
+from loaders.markdown import MarkdownLoader
+from loaders.pdf import PdfLoader
+from loaders.text import TextLoader
+from loaders.web import WebLoader
+
+
+class TestGetLoaderForFile:
+    """Tests for extension-based loader routing."""
+
+    def test_pdf_extension_returns_pdf_loader(self):
+        loader = get_loader_for_file("document.pdf")
+        assert isinstance(loader, PdfLoader)
+
+    def test_txt_extension_returns_text_loader(self):
+        loader = get_loader_for_file("notes.txt")
+        assert isinstance(loader, TextLoader)
+
+    def test_csv_extension_returns_text_loader(self):
+        loader = get_loader_for_file("data.csv")
+        assert isinstance(loader, TextLoader)
+
+    def test_log_extension_returns_text_loader(self):
+        loader = get_loader_for_file("app.log")
+        assert isinstance(loader, TextLoader)
+
+    def test_case_insensitive_extension(self):
+        loader = get_loader_for_file("REPORT.PDF")
+        assert isinstance(loader, PdfLoader)
+
+        loader = get_loader_for_file("DATA.CSV")
+        assert isinstance(loader, TextLoader)
+
+    def test_unknown_extension_defaults_to_text(self):
+        loader = get_loader_for_file("unknown.xyz")
+        assert isinstance(loader, TextLoader)
+
+    def test_no_extension_defaults_to_text(self):
+        loader = get_loader_for_file("README")
+        assert isinstance(loader, TextLoader)
+
+    def test_multiple_dots_in_filename(self):
+        loader = get_loader_for_file("archive.tar.gz.txt")
+        assert isinstance(loader, TextLoader)
+
+    def test_hidden_file_with_extension(self):
+        loader = get_loader_for_file(".gitignore.txt")
+        assert isinstance(loader, TextLoader)
+
+    def test_json_extension_returns_json_loader(self):
+        loader = get_loader_for_file("data.json")
+        assert isinstance(loader, JsonLoader)
+
+    def test_jsonl_extension_returns_json_loader(self):
+        loader = get_loader_for_file("data.jsonl")
+        assert isinstance(loader, JsonLoader)
+
+    def test_markdown_extension_returns_markdown_loader(self):
+        loader = get_loader_for_file("README.md")
+        assert isinstance(loader, MarkdownLoader)
+
+        loader = get_loader_for_file("doc.markdown")
+        assert isinstance(loader, MarkdownLoader)
+
+    def test_html_extension_returns_web_loader(self):
+        loader = get_loader_for_file("page.html")
+        assert isinstance(loader, WebLoader)
+
+    def test_htm_extension_returns_web_loader(self):
+        loader = get_loader_for_file("index.htm")
+        assert isinstance(loader, WebLoader)
+
+    def test_case_insensitive_new_formats(self):
+        loader = get_loader_for_file("DATA.JSON")
+        assert isinstance(loader, JsonLoader)
+
+        loader = get_loader_for_file("README.MD")
+        assert isinstance(loader, MarkdownLoader)
+
+        loader = get_loader_for_file("INDEX.HTML")
+        assert isinstance(loader, WebLoader)

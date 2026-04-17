@@ -12,6 +12,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 EmbeddingProviderType = Literal["openai", "bedrock", "local"]
 ChunkerType = Literal["fixed", "recursive", "sentence", "structured", "semantic"]
 QueueType = Literal["sqs", "local"]
+LoaderType = Literal["auto", "pdf", "text", "json", "markdown", "web"]
 
 # Canonical dimensions for every supported model.
 # Used to derive the OpenSearch index name when OPENSEARCH_INDEX is not set.
@@ -49,6 +50,17 @@ class Settings(BaseSettings):
 
     # Chunking
     chunker: ChunkerType = "recursive"
+
+    # Loader (auto-detect by extension)
+    loader_type: LoaderType = "auto"
+
+    # Audio loader settings
+    whisper_provider: Literal["api", "local"] = "api"  # api=OpenAI API, local=openai-whisper
+    whisper_model: str = "base"  # Options: tiny, base, small, medium, large (local only)
+    whisper_device: str = "cpu"  # cpu or cuda (local only)
+
+    # Image loader settings (OCR)
+    tesseract_cmd: str | None = None  # Path to tesseract binary (None = use PATH)
 
     # OpenSearch
     opensearch_url: str = "http://localhost:9200"
