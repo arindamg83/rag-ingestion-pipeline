@@ -59,7 +59,7 @@ def create_app(
                 expected_dimensions=MODEL_DIMENSIONS[cfg.embedding_model],
             )
             chunker = RecursiveChunker()
-            _queue = LocalQueue(store=_store, provider=provider, chunker=chunker)
+            _queue = LocalQueue(store=_store, provider=provider, chunker=chunker, settings=cfg)
         yield
 
     app = FastAPI(title="RAG Ingestion Pipeline", lifespan=lifespan)

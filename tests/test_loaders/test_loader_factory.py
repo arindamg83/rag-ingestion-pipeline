@@ -1,6 +1,8 @@
 """Tests for loader factory (get_loader_for_file)."""
 
 from loaders import get_loader_for_file
+from loaders.audio import AudioLoader
+from loaders.image import ImageLoader
 from loaders.json_loader import JsonLoader
 from loaders.markdown import MarkdownLoader
 from loaders.pdf import PdfLoader
@@ -82,3 +84,40 @@ class TestGetLoaderForFile:
 
         loader = get_loader_for_file("INDEX.HTML")
         assert isinstance(loader, WebLoader)
+
+    def test_image_extensions_return_image_loader(self):
+        """Test that all image extensions route to ImageLoader."""
+        image_files = [
+            "photo.png",
+            "scan.jpg",
+            "image.jpeg",
+            "diagram.tiff",
+            "graphic.tif",
+            "icon.bmp",
+            "animation.gif",
+        ]
+        for filename in image_files:
+            loader = get_loader_for_file(filename)
+            assert isinstance(loader, ImageLoader), f"Failed for {filename}"
+
+    def test_audio_extensions_return_audio_loader(self):
+        """Test that all audio extensions route to AudioLoader."""
+        audio_files = [
+            "song.mp3",
+            "recording.wav",
+            "podcast.m4a",
+            "audio.flac",
+            "music.ogg",
+            "voice.wma",
+        ]
+        for filename in audio_files:
+            loader = get_loader_for_file(filename)
+            assert isinstance(loader, AudioLoader), f"Failed for {filename}"
+
+    def test_case_insensitive_image_and_audio(self):
+        """Test case-insensitive routing for image and audio files."""
+        loader = get_loader_for_file("PHOTO.PNG")
+        assert isinstance(loader, ImageLoader)
+
+        loader = get_loader_for_file("SONG.MP3")
+        assert isinstance(loader, AudioLoader)

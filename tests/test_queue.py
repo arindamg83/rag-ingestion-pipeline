@@ -4,12 +4,18 @@ import asyncio
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from config import Settings
 from queue_ import JobStatus, LocalQueue
 
 
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
+@pytest.fixture
+def mock_settings():
+    return Settings()
+
 
 @pytest.fixture
 def mock_store():
@@ -27,8 +33,8 @@ def mock_chunker():
 
 
 @pytest.fixture
-def queue(mock_store, mock_provider, mock_chunker):
-    return LocalQueue(store=mock_store, provider=mock_provider, chunker=mock_chunker)
+def queue(mock_store, mock_provider, mock_chunker, mock_settings):
+    return LocalQueue(store=mock_store, provider=mock_provider, chunker=mock_chunker, settings=mock_settings)
 
 
 # ---------------------------------------------------------------------------
