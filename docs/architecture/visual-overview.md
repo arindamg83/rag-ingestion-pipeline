@@ -71,37 +71,37 @@ sequenceDiagram
     participant OS as OpenSearch
 
     Client->>FastAPI: POST /ingest (multipart file)
-    FastAPI->>FastAPI: file.read() → bytes
+    FastAPI->>FastAPI: file.read() returns bytes
     FastAPI->>Queue: enqueue(content, filename)
-    Queue->>Queue: uuid4() → job_id; status = QUEUED
+    Queue->>Queue: uuid4() returns job_id, status = QUEUED
     Queue-->>FastAPI: job_id
-    FastAPI-->>Client: 202 Accepted { job_id }
+    FastAPI-->>Client: 202 Accepted with job_id
 
     Note over Queue,Pipeline: background asyncio task
 
     Queue->>Pipeline: ingest(content, filename, store, provider, chunker)
     Queue->>Queue: status = PROCESSING
 
-    Pipeline->>Pipeline: SHA-256(bytes) → document_id
+    Pipeline->>Pipeline: SHA-256(bytes) returns document_id
     Pipeline->>Store: document_exists(document_id)
-    Store->>OS: term query { document_id }
+    Store->>OS: term query on document_id
     OS-->>Store: hits.total
     alt Already indexed
         Store-->>Pipeline: True
-        Pipeline-->>Queue: IngestionResult(already_existed=True)
+        Pipeline-->>Queue: IngestionResult already_existed=True
     else New document
         Store-->>Pipeline: False
         Pipeline->>Pipeline: load_document(content, filename)
-        Note right of Pipeline: PDF → pypdf; else UTF-8 decode
+        Note right of Pipeline: PDF uses pypdf, else UTF-8 decode
         Pipeline->>Chunker: achunk(text)
-        Chunker-->>Pipeline: list[str] chunks
+        Chunker-->>Pipeline: list of chunk strings
         Pipeline->>Pipeline: log_cost_estimate(chunks, provider)
         Pipeline->>Provider: asyncio.to_thread(embed, chunks)
-        Provider-->>Pipeline: list[list[float]] vectors
-        Pipeline->>Pipeline: build ChunkVectors [{chunk_id}-{i}, doc_id, text, vector, meta}]
+        Provider-->>Pipeline: list of float vectors
+        Pipeline->>Pipeline: build ChunkVectors with doc_id and index
         Pipeline->>Store: bulk_upsert(chunk_vectors)
-        Store->>OS: bulk index alternating [action, doc]
-        OS-->>Store: response (check errors)
+        Store->>OS: bulk index action+doc pairs
+        OS-->>Store: response, check for errors
         Store-->>Pipeline: count
         Pipeline-->>Queue: IngestionResult(doc_id, chunk_count, provider)
     end
