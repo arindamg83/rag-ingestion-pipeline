@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from chunkers.base import BaseChunker
+from config import Settings
 from embedding_providers.base import EmbeddingProvider
 from pipeline import IngestionResult, ingest
 from vector_store import VectorStore
@@ -55,6 +56,7 @@ class LocalQueue:
         store: Initialised VectorStore for vector writes.
         provider: Embedding provider to generate vectors.
         chunker: Chunking strategy for splitting document text.
+        settings: Configuration settings for loaders (audio, image).
     """
 
     def __init__(
@@ -62,10 +64,12 @@ class LocalQueue:
         store: VectorStore,
         provider: EmbeddingProvider,
         chunker: BaseChunker,
+        settings: Settings,
     ) -> None:
         self._store = store
         self._provider = provider
         self._chunker = chunker
+        self._settings = settings
         self._jobs: dict[str, JobResult] = {}
 
     async def enqueue(self, content: bytes, filename: str) -> str:
@@ -95,7 +99,7 @@ class LocalQueue:
         self._jobs[job_id] = JobResult(status=JobStatus.PROCESSING)
         try:
             result: IngestionResult = await ingest(
-                content, filename, self._store, self._provider, self._chunker
+                content, filename, self._store, self._provider, self._chunker, self._settings
             )
             self._jobs[job_id] = JobResult(
                 status=JobStatus.COMPLETE,

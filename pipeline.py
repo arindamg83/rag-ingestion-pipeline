@@ -6,16 +6,16 @@ retry/fallback so transient provider errors do not fail the job.
 
 import asyncio
 import hashlib
-import io
 import logging
 from dataclasses import dataclass
 
-import pypdf
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from chunkers.base import BaseChunker
+from config import Settings
 from cost_estimation import log_cost_estimate
 from embedding_providers.base import EmbeddingProvider
+from loaders import get_loader_for_file
 from vector_store import ChunkVector, VectorStore
 
 logger = logging.getLogger(__name__)
@@ -50,22 +50,22 @@ def compute_document_id(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def load_document(content: bytes, filename: str) -> str:
-    """Extract plain text from file bytes.
+def load_document(content: bytes, filename: str, settings: Settings) -> str:
+    """Extract plain text from file bytes using loader pattern.
 
-    Supports PDF (via pypdf), plain text, and CSV. Unknown extensions are
-    treated as plain text with UTF-8 decoding.
+    Supports: PDF, plain text, CSV, JSON, Markdown, HTML, images, audio.
+    Uses appropriate loader based on file extension.
 
     Args:
         content: Raw file bytes.
         filename: Original filename — used to determine file type by extension.
+        settings: Configuration settings for loaders (audio, image).
+
+    Returns:
+        Extracted text as string.
     """
-    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "txt"
-    if ext == "pdf":
-        reader = pypdf.PdfReader(io.BytesIO(content))
-        pages = [page.extract_text() or "" for page in reader.pages]
-        return "\n".join(pages)
-    return content.decode("utf-8", errors="replace")
+    loader = get_loader_for_file(filename, settings)
+    return loader.load(content, filename)
 
 
 async def ingest(
@@ -74,6 +74,7 @@ async def ingest(
     store: VectorStore,
     provider: EmbeddingProvider,
     chunker: BaseChunker,
+    settings: Settings,
 ) -> IngestionResult:
     """Run the full ingestion pipeline for a single document.
 
@@ -91,6 +92,7 @@ async def ingest(
         store: Initialised VectorStore to check existence and write vectors.
         provider: Embedding provider to generate vectors.
         chunker: Chunking strategy to split extracted text.
+        settings: Configuration settings for loaders (audio, image).
 
     Returns:
         IngestionResult with document_id, chunk_count, provider name, and
@@ -106,7 +108,7 @@ async def ingest(
             already_existed=True,
         )
 
-    text = load_document(content, filename)
+    text = load_document(content, filename, settings)
     chunks = await chunker.achunk(text)
 
     # Log cost estimate before embedding
