@@ -102,11 +102,11 @@ For detailed architecture, component diagrams, and design decisions, see [docs/A
 
 ### Vector Store / Upsert
 - Dedup key is SHA-256 of document content — if upstream changes how content is extracted, existing documents won't be re-ingested even if content changed
-- Index name encodes model dimensions (`embeddings-{dims}`) — switching models requires full re-ingestion and index migration
+- Index name encodes model name and dimensions (`embeddings-{model}-{dims}`) — switching models requires full re-ingestion and index migration
 - `bulk_upsert` raises `RuntimeError` on any item-level failure — the successful items are still committed; only the error is surfaced
 
 ### Config
-- `opensearch_index` is derived from model dimensions when not set — easy to accidentally write to the wrong index when testing with a different model
+- `opensearch_index` is derived from model name + dimensions when not set — a startup warning fires if you override it explicitly, bypassing the safety naming
 - `MODEL_DIMENSIONS` in config.py is the single source of truth — new models must be registered here or dimension derivation silently uses wrong values
 
 ## Slash Commands
@@ -125,6 +125,7 @@ For detailed architecture, component diagrams, and design decisions, see [docs/A
 - Never read env vars directly — always go through `config.py`
 - PR reviews should flag missing retry logic on any external API call
 - **Keep this file in sync with the code** — stale CLAUDE.md is a defect
+- **Clean up agent worktrees after applying their changes** — `git worktree remove .claude/worktrees/<id>` then `git branch -d <branch>`; worktrees are temporary workspaces, not long-lived branches
 
 ## Testing Notes
 

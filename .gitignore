@@ -23,3 +23,6 @@ test_env/
 
 # Demo/Notes
 demo/
+
+# Claude Code worktrees (temporary agent workspaces)
+.claude/worktrees/
