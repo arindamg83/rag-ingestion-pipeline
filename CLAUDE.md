@@ -4,6 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **IMPORTANT: Keep code and documentation in sync.** Any structural change to the pipeline, extension points, config, or fragile behaviors must be reflected here before the PR is merged.
 
+## Documentation
+
+- **[Architecture](docs/ARCHITECTURE.md)** — System design, component details, phase evolution, diagrams
+- **[Demo Guide](docs/DEMO-GUIDE.md)** — Phase-based presentation scripts for different audiences
+- **[Daily Log](docs/DAILY-LOG.md)** — Development journal, session summaries, what's next
+
 ## Commands
 
 ```bash
@@ -52,18 +58,15 @@ For Phase 1 loaders specifically:
 
 **Documentation sync rule**: if you add/change a loader, chunker, embedding provider, or config field, update the matching section in this file in the same commit.
 
-## Architecture
+## Architecture Overview
 
-The pipeline follows a strict linear flow: **load → chunk → embed → store**.
+The pipeline follows a strict linear flow: **load → chunk → embed → store**
 
-- **`app.py`** — FastAPI entry point. Uses `create_app()` factory for dependency injection (queue, store, settings). In production, `create_app()` is called with no args and builds from env config. In tests, mock queue/store instances are injected.
-- **`pipeline.py`** — Core `ingest()` function. `load_document()` dispatches to the correct loader via `get_loader_for_file()`. Handles idempotency via SHA-256 document_id checked against OpenSearch before doing any work. Embedding runs in a thread pool (`asyncio.to_thread`) with tenacity retry/backoff.
-- **`loaders/`** — Registry-based loader pattern. `LOADER_REGISTRY` maps file extensions to loader classes. `get_loader_for_file()` returns the right loader instance, injecting `Settings` for `AudioLoader` and `ImageLoader`. Supports: PDF, TXT, CSV, JSON, Markdown, HTML, images (PNG/JPG/TIFF/BMP/GIF), audio (MP3/WAV/M4A/FLAC/OGG/WMA).
-- **`queue_.py`** — `LocalQueue` wraps pipeline.ingest as asyncio background tasks. For production, swap with an `SQSQueue` implementing the same `enqueue`/`get_status` interface.
-- **`config.py`** — Single source of truth for all env vars via pydantic-settings. No other module reads env vars directly. `opensearch_index` is derived from model dimensions (`embeddings-{dims}`) when not explicitly set. Add new models to `MODEL_DIMENSIONS` here.
-- **`vector_store.py`** — Async OpenSearch client; manages index creation (HNSW k-NN) and bulk upserts.
+**Core modules:** `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (8 formats), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings)
 
-### Extension points
+For detailed architecture, component diagrams, and design decisions, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+### Extension Points
 
 **Adding a loader**: subclass `BaseLoader` in `loaders/`, implement `load(bytes, str) -> str` and the `supported_extensions` and `loader_name` properties. Register extensions in `LOADER_REGISTRY` in `loaders/__init__.py`. If the loader needs config (like `AudioLoader`/`ImageLoader`), update the injection block in `get_loader_for_file()` and add the config fields to `Settings` in `config.py`.
 

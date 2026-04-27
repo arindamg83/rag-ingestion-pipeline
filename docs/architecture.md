@@ -1,36 +1,17 @@
 # Architecture
 
-This project evolves through 4 phases, each with different architectural characteristics.
+## Overview
 
----
+The RAG Ingestion Pipeline transforms unstructured documents into searchable vector embeddings following a strict linear flow:
 
-## Phase 0: Current Implementation ✅
+```
+load → chunk → embed → store
+```
 
-- [Component Diagram](architecture/components-phase0.md) — FastAPI server with LocalQueue and OpenSearch
-- [Ingestion Flow](architecture/flow-phase0.md) — Synchronous pipeline in single process
-- **Status**: Implemented and deployed for development
-- **Suitable for**: Local development, testing, small-scale demos
-- **Limitations**: In-memory queue, single server, no persistence
+**Current State:** Phase 0 (development-grade, single-server)  
+**Target State:** Phase 4 (production-grade, distributed)
 
----
-
-## Phase 4: Production Architecture 🚧
-
-- [Component Diagram](architecture/components-phase4.md) — AWS infrastructure with ECS, SQS, S3, Lambda
-- [Ingestion Flow](architecture/flow-phase4.md) — Distributed workers with async processing
-- **Status**: Planned (Phases 1-3 are intermediate steps)
-- **Suitable for**: Production deployments, high scale, fault tolerance
-- **Features**: Horizontal scaling, durable queues, persistent storage, API security
-
----
-
-## Common Across All Phases
-
-- [Design Decisions](architecture/decisions.md) — Core design rationale, embedding model strategy, key tradeoffs
-
----
-
-## Evolution Path
+### Evolution Path
 
 ```
 Phase 0 (Current)          Phase 1             Phase 2              Phase 3              Phase 4
@@ -41,4 +22,593 @@ PDF/text only              DOCX/audio/OCR       7 LLM providers      ECS Fargate
 Development-grade          Content expansion    Complete RAG         Infrastructure       Production-ready
 ```
 
-See [../demo/README.md](../demo/README.md) for detailed demo guides for each phase.
+---
+
+## Core Components
+
+### FastAPI Server (`app.py`)
+- **Entry point**: `create_app()` factory pattern
+- **Endpoints**: 
+  - `POST /ingest` - Upload document, returns job_id
+  - `GET /status/{job_id}` - Check ingestion status
+  - `GET /health` - Health check
+- **Dependencies injected**: `LocalQueue`, `VectorStore`, `Settings`
+
+### Pipeline (`pipeline.py`)
+- **Core function**: `async def ingest(...) -> IngestionResult`
+- **Flow**:
+  1. Compute SHA-256 document_id
+  2. Check OpenSearch for duplicate (early return if exists)
+  3. Load document (extract text from bytes)
+  4. Chunk text (5 strategies available)
+  5. Embed chunks (retry with tenacity on rate limits)
+  6. Bulk upsert to OpenSearch
+- **Idempotency**: Content-addressed via SHA-256 hash
+
+### Chunkers (`chunkers/`)
+Five strategies for splitting text:
+
+| Strategy | Description | Use Case | Tradeoff |
+|----------|-------------|----------|----------|
+| **Fixed** | Character-based splits with overlap | Predictable token counts | May split mid-sentence |
+| **Recursive** (default) | Smart boundary detection (paragraphs → sentences → words) | General purpose | Not topic-aware |
+| **Sentence** | spaCy NLP sentence boundaries | Legal docs, academic papers | Slower, breaks on garbled text |
+| **Semantic** | Topic-based with cosine similarity | Research papers | 2-3x more expensive (double-embeds) |
+| **Structured** | Markdown/HTML aware | Documentation, wikis | Slight parsing overhead |
+
+### Embedding Providers (`embedding_providers/`)
+Three provider types with automatic dimension detection:
+
+| Provider | Models | Dimensions | Cost | Quality |
+|----------|--------|------------|------|---------|
+| **OpenAI** | text-embedding-3-small/large | 1536/3072 | $0.02/$0.13 per 1M tokens | Industry leading |
+| **Bedrock** | Titan, Cohere | 1024 | $0.10 per 1M tokens | Enterprise-grade, no batching |
+| **Local** | MiniLM, MPNet, BGE | 384/768/1024 | $0 | 85-95% of OpenAI quality |
+
+**Key**: All providers implement sync `embed()` method; async handled via `asyncio.to_thread()` in pipeline.
+
+### Vector Store (`vector_store.py`)
+- **OpenSearch client**: Async aiohttp-based
+- **Index management**: Auto-creates index with HNSW settings
+- **Index naming**: `embeddings-{dimensions}` (derived from model)
+- **Operations**:
+  - `document_exists()` - Check if SHA-256 exists
+  - `bulk_upsert()` - Insert chunk vectors with metadata
+
+### Config (`config.py`)
+- **Pydantic Settings**: Type-safe env var management
+- **Single source of truth**: No other module reads env vars directly
+- **Model dimensions registry**: `MODEL_DIMENSIONS` dict
+- **Derived settings**: `opensearch_index` auto-derived if not set
+
+---
+
+## Design Decisions
+
+### Embedding Model Strategy
+**One model per deployment.** All documents and all queries use the same model.
+
+The embedding model is set at the deployment level via `EMBEDDING_PROVIDER` env var. Every document ingested into a deployment is embedded with that model, and every query is vectorized with the same model before searching. This is a hard requirement — vector spaces are model-specific and incompatible across providers.
+
+```
+Dev deployment:   EMBEDDING_PROVIDER=local   → all docs use MiniLM (384d), free, no API calls
+Prod deployment:  EMBEDDING_PROVIDER=openai  → all docs use text-embedding-3-small (1536d)
+```
+
+**Switching models requires re-ingesting the entire corpus.** Use index aliases so the cutover is atomic: build the new index in the background, validate retrieval quality, then flip the alias.
+
+The multi-provider abstraction exists for:
+- **Dev/prod parity without cost** — use a local model in dev, cloud provider in prod, same interface
+- **A/B evaluation** — run the same corpus through two providers into separate indices, compare retrieval quality
+- **Future migration** — swap providers without rewriting pipeline code
+
+It does **not** mean documents can be mixed across providers in a single searchable corpus.
+
+### Key Decisions
+
+| Decision | Choice | Alternative Rejected | Reason |
+|---|---|---|---|
+| Embedding model scope | One model per deployment | Per-request provider selection | Mixed providers fragment the corpus — queries can only search documents indexed with the same model |
+| Compute for embeddings | ECS Fargate | Lambda only | Local models exceed 250MB Lambda limit; cold starts hurt latency |
+| Async ingestion | SQS + job polling | Synchronous HTTP | Large files cannot block HTTP; enables retry without client reconnect |
+| Vector store client | Raw `opensearch-py` | LangChain `OpenSearchVectorSearch` | Full control over HNSW settings, bulk indexing, and error handling |
+| Idempotency | SHA-256 content hash | UUID per upload | Re-uploading the same document must not duplicate vectors |
+| Index switchover | Alias flip | In-place re-index | Zero-downtime model migration; instant rollback to previous index |
+| Observability | OpenTelemetry + LangSmith | LangSmith only | OTel is the production standard for infra traces; LangSmith for LLM-specific evals |
+
+---
+
+## Phase 0 (Current Implementation)
+
+### Architecture
+
+```mermaid
+graph TB
+    subgraph Client
+        CL[HTTP Client]
+    end
+
+    subgraph "Local/Docker Development"
+        subgraph FastAPI_Server["FastAPI Server (uvicorn)"]
+            API[app.py - create_app factory]
+            QUEUE[LocalQueue - in-memory tasks]
+            API --> QUEUE
+        end
+
+        subgraph Pipeline["Pipeline (pipeline.py)"]
+            LD[load_document<br/>PDF/text/CSV]
+            CT[chunker.achunk<br/>5 strategies]
+            EC[provider.embed<br/>3 providers]
+            SV[store.bulk_upsert<br/>OpenSearch]
+            LD --> CT --> EC --> SV
+        end
+
+        QUEUE --> Pipeline
+
+        subgraph VectorStore["OpenSearch (Docker)"]
+            IDX[embeddings-{dims}<br/>HNSW k-NN index]
+        end
+
+        Pipeline --> IDX
+    end
+
+    subgraph "Embedding Providers"
+        OAI[OpenAI API<br/>text-embedding-3-small/large<br/>1536/3072 dims]
+        BED[Bedrock API<br/>Titan/Cohere<br/>1024 dims]
+        LOC[Local Models<br/>sentence-transformers<br/>384/768/1024 dims]
+    end
+
+    CL -->|POST /ingest| API
+    CL -->|GET /status/:job_id| API
+    CL -->|GET /health| API
+
+    API -->|202 + job_id| CL
+
+    EC -.->|async, tenacity retry| OAI
+    EC -.->|async, tenacity retry| BED
+    EC -.->|sync, no API calls| LOC
+
+    style FastAPI_Server fill:#e1f5ff
+    style Pipeline fill:#fff4e1
+    style VectorStore fill:#e8f5e9
+```
+
+### Request Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant FastAPI as FastAPI (app.py)
+    participant Queue as LocalQueue (queue_.py)
+    participant Pipeline as pipeline.ingest()
+    participant Store as VectorStore
+    participant Chunker as Chunker (achunk)
+    participant Provider as EmbeddingProvider (embed)
+    participant OS as OpenSearch
+
+    Client->>FastAPI: POST /ingest (multipart file)
+    FastAPI->>FastAPI: file.read() returns bytes
+    FastAPI->>Queue: enqueue(content, filename)
+    Queue->>Queue: uuid4() returns job_id, status = QUEUED
+    Queue-->>FastAPI: job_id
+    FastAPI-->>Client: 202 Accepted with job_id
+
+    Note over Queue,Pipeline: background asyncio task
+
+    Queue->>Pipeline: ingest(content, filename, store, provider, chunker)
+    Queue->>Queue: status = PROCESSING
+
+    Pipeline->>Pipeline: SHA-256(bytes) returns document_id
+    Pipeline->>Store: document_exists(document_id)
+    Store->>OS: term query on document_id
+    OS-->>Store: hits.total
+    alt Already indexed
+        Store-->>Pipeline: True
+        Pipeline-->>Queue: IngestionResult already_existed=True
+    else New document
+        Store-->>Pipeline: False
+        Pipeline->>Pipeline: load_document(content, filename)
+        Note right of Pipeline: PDF uses pypdf, else UTF-8 decode
+        Pipeline->>Chunker: achunk(text)
+        Chunker-->>Pipeline: list of chunk strings
+        Pipeline->>Pipeline: log_cost_estimate(chunks, provider)
+        Pipeline->>Provider: asyncio.to_thread(embed, chunks)
+        Provider-->>Pipeline: list of float vectors
+        Pipeline->>Pipeline: build ChunkVectors with doc_id and index
+        Pipeline->>Store: bulk_upsert(chunk_vectors)
+        Store->>OS: bulk index action+doc pairs
+        OS-->>Store: response, check for errors
+        Store-->>Pipeline: count
+        Pipeline-->>Queue: IngestionResult(doc_id, chunk_count, provider)
+    end
+
+    Queue->>Queue: status = COMPLETE / FAILED
+
+    Client->>FastAPI: GET /ingest/{job_id}
+    FastAPI->>Queue: get_status(job_id)
+    Queue-->>FastAPI: JobResult
+    FastAPI-->>Client: { status, document_id, chunk_count, provider }
+```
+
+### Timing Breakdown
+
+**Typical 100-page PDF ingestion:**
+
+| Step | Time | % of Total | Notes |
+|------|------|------------|-------|
+| Upload + enqueue | 50ms | <1% | FastAPI accepts file |
+| SHA-256 compute | 10ms | <1% | Hash raw bytes |
+| OpenSearch check | 20ms | <1% | Query by document_id |
+| PDF text extraction | 200ms | 2% | pypdf parsing |
+| Chunking (Recursive) | 120ms | 1% | Regex splitting |
+| **Embedding (OpenAI)** | **8s** | **80%** | 300 chunks, batched API |
+| OpenSearch upsert | 500ms | 5% | Bulk index 300 docs |
+| **Total** | **~10s** | 100% | **Embedding dominates** |
+
+### Strengths
+
+✅ **Simple architecture** - Easy to understand and debug  
+✅ **Fast iteration** - No queue polling delay  
+✅ **Type-safe config** - Pydantic validation  
+✅ **Provider agnostic** - Swap embeddings via env var  
+✅ **Idempotent** - SHA-256 dedup prevents re-processing  
+✅ **Well-tested** - 146 passing tests  
+✅ **Cost transparent** - Logs estimate before API calls
+
+### Limitations
+
+| Limitation | Impact | Fixed In |
+|------------|--------|----------|
+| In-memory queue | Jobs lost on restart | Phase 4 (SQSQueue) |
+| Single server | No horizontal scaling | Phase 3 (ECS Fargate) |
+| No S3 storage | Documents in request memory | Phase 4 (S3DocumentStore) |
+| Sync blocking | Large embeddings block API | Phase 4 (Worker separation) |
+| No API auth | Anyone can ingest | Phase 4 (API keys) |
+| No rate limiting | DoS vulnerability | Phase 4 (slowapi) |
+| Local only | Can't deploy to prod | Phase 3 (AWS infra) |
+
+---
+
+## Phase 4 (Production Target)
+
+### Architecture
+
+```mermaid
+graph TB
+    subgraph Client
+        CL[HTTP Client]
+    end
+
+    subgraph AWS["AWS Cloud"]
+        subgraph API_Layer["API Layer"]
+            APIGW[API Gateway]
+            LAMBDA[FastAPI Lambda]
+        end
+
+        subgraph Queue
+            SQS[SQS Queue]
+            DLQ[Dead Letter Queue]
+        end
+
+        S3[S3 Document Store]
+
+        subgraph Worker["Worker — ECS Fargate"]
+            LD[load_document]
+            CT[chunk_text]
+            EC[embed_chunks]
+            SV[store_vectors]
+            LD --> CT --> EC --> SV
+        end
+
+        subgraph VectorStore["OpenSearch — Multi-AZ"]
+            IDX[embeddings index]
+        end
+
+        subgraph Observability
+            OT[OpenTelemetry Collector]
+            CW[CloudWatch]
+        end
+    end
+
+    subgraph Providers["Embedding Providers"]
+        OAI[OpenAI 1536d]
+        BED[Bedrock 1024d]
+        LOC[Local 384d]
+    end
+
+    LS[LangSmith]
+
+    CL -->|POST /ingest| APIGW
+    CL -->|GET /ingest/job_id| APIGW
+    APIGW --> LAMBDA
+    LAMBDA --> SQS
+    LAMBDA --> S3
+    LAMBDA -->|202 + job_id| CL
+
+    SQS --> Worker
+    SQS -->|after 3 failures| DLQ
+    S3 --> LD
+
+    EC -->|circuit breaker + retry| OAI
+    EC -->|circuit breaker + retry| BED
+    EC -->|circuit breaker + retry| LOC
+
+    SV --> IDX
+
+    LAMBDA --> OT
+    Worker --> OT
+    OT --> CW
+    EC --> LS
+```
+
+### Request Flow
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant API as FastAPI (Lambda)
+    participant SQS as AWS SQS
+    participant W as Worker (Fargate)
+    participant E as Embedding Provider
+    participant OS as OpenSearch
+
+    C->>API: POST /ingest (file)
+    API->>API: SHA-256 → check if already indexed
+    alt already indexed
+        API-->>C: 200 {status: "exists", document_id}
+    else new document
+        API->>S3: upload file
+        API->>SQS: enqueue {document_id, s3_key}
+        API-->>C: 202 {job_id}
+    end
+
+    C->>API: GET /ingest/{job_id}
+    API-->>C: {status: "processing"}
+
+    SQS->>W: dequeue job
+    W->>W: load_document()
+    W->>W: chunk_text() via configured chunking strategy
+    W->>E: embed_chunks() — tenacity retry, fallback provider on failure
+    E-->>W: vectors[]
+    W->>OS: bulk upsert
+    W->>SQS: ack (delete message)
+
+    alt success
+        C->>API: GET /ingest/{job_id}
+        API-->>C: {status: "complete", chunks: N, provider, trace_url}
+    else all retries exhausted
+        SQS->>SQS: route to Dead Letter Queue
+        C->>API: GET /ingest/{job_id}
+        API-->>C: {status: "failed", reason}
+    end
+```
+
+### Key Differences from Phase 0
+
+| Aspect | Phase 0 | Phase 4 |
+|--------|---------|---------|
+| **Queue** | LocalQueue (in-memory) | SQS (durable) |
+| **Job store** | Python dict | DynamoDB |
+| **Document store** | Request memory | S3 |
+| **Worker** | Same process as API | Separate Fargate service |
+| **Scalability** | Single server | Horizontal (10+ workers) |
+| **Fault tolerance** | Lost on restart | DLQ + retries |
+| **Response time** | 50ms (enqueue) | 50ms (enqueue) |
+| **Processing time** | 2-15s (background) | 2-15s (background) |
+
+**Key insight**: Phase 0 works for development, but Phase 4 is required for production scale and reliability.
+
+---
+
+## Visual Diagrams
+
+### Class Hierarchy
+
+```mermaid
+classDiagram
+    class BaseChunker {
+        <<abstract>>
+        +chunk(text: str) list[str]*
+        +achunk(text: str) list[str]
+    }
+    class FixedSizeChunker {
+        +chunk_size: int = 500
+        +overlap: int = 50
+        +chunk(text) list[str]
+    }
+    class RecursiveChunker {
+        +separators: list[str]
+        +chunk_size: int = 1000
+        +chunk(text) list[str]
+    }
+    class SentenceChunker {
+        +max_chunk_size: int = 1000
+        +overlap: int = 1
+        -nlp: spacy.Language (lazy)
+        +chunk(text) list[str]
+    }
+    class StructuredChunker {
+        +max_chunk_size: int = 1000
+        +chunk(text) list[str]
+        -_chunk_markdown(text) list[str]
+        -_chunk_html(text) list[str]
+    }
+    class SemanticChunker {
+        +threshold: float = 0.8
+        +max_chunk_size: int = 1000
+        +chunk(text) NotImplementedError
+        +achunk(text) list[str]
+    }
+
+    BaseChunker <|-- FixedSizeChunker
+    BaseChunker <|-- RecursiveChunker
+    BaseChunker <|-- SentenceChunker
+    BaseChunker <|-- StructuredChunker
+    BaseChunker <|-- SemanticChunker
+    StructuredChunker --> RecursiveChunker : fallback
+
+    class EmbeddingProvider {
+        <<abstract>>
+        +provider_name: str*
+        +dimensions: int*
+        +embed(texts: list[str]) list[list[float]]*
+    }
+    class LocalProvider {
+        +model_name: str
+        +provider_name = "local"
+        +dimensions: int
+        +embed(texts) list[list[float]]
+    }
+    class OpenAIProvider {
+        +model: str
+        +provider_name = "openai"
+        +dimensions: int
+        +embed(texts) list[list[float]]
+    }
+    class BedrockProvider {
+        +model_id: str
+        +provider_name = "bedrock"
+        +dimensions: int
+        +embed(texts) list[list[float]]
+        note: N sequential HTTP calls (no batch)
+    }
+
+    EmbeddingProvider <|-- LocalProvider
+    EmbeddingProvider <|-- OpenAIProvider
+    EmbeddingProvider <|-- BedrockProvider
+
+    class VectorStore {
+        -client: AsyncOpenSearch
+        -index_name: str
+        -dims: int
+        +ensure_index()
+        +document_exists(doc_id) bool
+        +bulk_upsert(chunks) int
+        +health() bool
+    }
+
+    class ChunkVector {
+        +chunk_id: str
+        +document_id: str
+        +text: str
+        +vector: list[float]
+        +metadata: dict
+    }
+
+    VectorStore --> ChunkVector : stores
+
+    class LocalQueue {
+        -_jobs: dict[str, JobResult]
+        +enqueue(content, filename) str
+        +get_status(job_id) JobResult|None
+        -_process(job_id, ...) coro
+    }
+    class JobResult {
+        +status: JobStatus
+        +document_id: str?
+        +chunk_count: int?
+        +provider: str?
+        +error: str?
+    }
+    class JobStatus {
+        <<enumeration>>
+        queued
+        processing
+        complete
+        failed
+    }
+
+    LocalQueue --> JobResult : manages
+    JobResult --> JobStatus : has
+```
+
+### Module Dependencies
+
+```mermaid
+graph LR
+    app["app.py\nFastAPI entry"] --> queue_["queue_.py"]
+    app --> config["config.py\nSettings"]
+    app --> vector_store["vector_store.py"]
+
+    queue_ --> pipeline["pipeline.py"]
+
+    pipeline --> vector_store
+    pipeline --> cost_estimation["cost_estimation.py"]
+    pipeline --> chunkers_base["chunkers/base.py"]
+    pipeline --> providers_base["embedding_providers/base.py"]
+
+    chunkers_fixed["chunkers/fixed.py"] --> chunkers_base
+    chunkers_recursive["chunkers/recursive.py"] --> chunkers_base
+    chunkers_sentence["chunkers/sentence.py"] --> chunkers_base
+    chunkers_structured["chunkers/structured.py"] --> chunkers_base
+    chunkers_structured --> chunkers_recursive
+    chunkers_semantic["chunkers/semantic.py"] --> chunkers_base
+    chunkers_semantic --> chunkers_recursive
+    chunkers_semantic --> cost_estimation
+
+    providers_local["embedding_providers/local.py"] --> providers_base
+    providers_openai["embedding_providers/openai.py"] --> providers_base
+    providers_bedrock["embedding_providers/bedrock.py"] --> providers_base
+
+    config -.->|MODEL_DIMENSIONS| vector_store
+    config -.->|settings singleton| app
+
+    style chunkers_recursive fill:#d4edda,stroke:#28a745
+    style config fill:#fff3cd,stroke:#ffc107
+    style pipeline fill:#cce5ff,stroke:#004085
+```
+
+> **Legend:** Green = default strategy, Yellow = single source of truth for config, Blue = core orchestrator
+
+### OpenSearch Index Schema
+
+```mermaid
+erDiagram
+    OPENSEARCH_INDEX {
+        keyword chunk_id PK "format: {sha256}-{i}"
+        keyword document_id FK "SHA-256 of raw file bytes"
+        text text "chunk plain text"
+        knn_vector vector "float32[dims] — HNSW cosinesimil"
+        keyword filename "original upload filename"
+        integer chunk_index "position within document"
+    }
+```
+
+**Index settings:**
+- Engine: `nmslib`, space type: `cosinesimil`
+- `ef_construction: 128`, `m: 16`
+- 1 shard, 2 replicas
+- Index name auto-derived: `embeddings-{dims}` (e.g. `embeddings-384`, `embeddings-1536`)
+
+### Chunker Strategy Decision Tree
+
+```mermaid
+flowchart TD
+    START([Document text]) --> Q1{Content type?}
+
+    Q1 -->|Plain prose / unknown| RC[RecursiveChunker\n✓ default\nLangChain RCTS cascades separators]
+    Q1 -->|Markdown or HTML| STR[StructuredChunker\nauto-detects via regex\nsplits on headers/block elements]
+    Q1 -->|Fixed byte budget needed| FX[FixedSizeChunker\npure character slicing\nno NLP awareness]
+    Q1 -->|Sentence integrity critical| SC[SentenceChunker\nspaCy en_core_web_sm\nno mid-sentence cuts]
+    Q1 -->|Semantic coherence critical\nhigher cost OK| SEM[SemanticChunker\ncosine-sim between adjacent sentences\nembeds text TWICE per document\nasync only]
+
+    STR -->|plain text fallback| RC
+    SEM -->|oversized chunk| RC
+
+    style RC fill:#d4edda,stroke:#28a745
+    style SEM fill:#fff3cd,stroke:#ffc107
+```
+
+---
+
+## Technology Stack
+
+- **Python**: 3.12+
+- **Web framework**: FastAPI + uvicorn
+- **Async runtime**: asyncio
+- **Vector store**: OpenSearch 2.11+ (HNSW k-NN)
+- **Config**: pydantic-settings
+- **Embedding**: sentence-transformers, openai, boto3
+- **Chunking**: spaCy (sentence), custom implementations
+- **Testing**: pytest
+- **Observability**: structlog, OpenTelemetry (instrumented but not exported)
