@@ -3,10 +3,15 @@
 All config is parsed here. No other module reads env vars directly.
 """
 
+import logging
+import re
 from typing import Literal
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+logger = logging.getLogger(__name__)
 
 
 EmbeddingProviderType = Literal["openai", "bedrock", "local"]
@@ -82,7 +87,15 @@ class Settings(BaseSettings):
             ValueError: If embedding_model is not in MODEL_DIMENSIONS and
                 opensearch_index has not been set explicitly.
         """
-        if self.opensearch_index is None:
+        if self.opensearch_index is not None:
+            logger.warning(
+                "OPENSEARCH_INDEX is explicitly set to '%s'. Ensure this index is "
+                "compatible with embedding model '%s' — bypassing automatic model-based "
+                "naming can cause vector space corruption.",
+                self.opensearch_index,
+                self.embedding_model,
+            )
+        else:
             if self.embedding_model not in MODEL_DIMENSIONS:
                 raise ValueError(
                     f"Unknown embedding model '{self.embedding_model}'. "
@@ -90,7 +103,8 @@ class Settings(BaseSettings):
                     f"or set OPENSEARCH_INDEX explicitly."
                 )
             dims = MODEL_DIMENSIONS[self.embedding_model]
-            self.opensearch_index = f"embeddings-{dims}"
+            sanitized = re.sub(r"[^a-z0-9]+", "-", self.embedding_model.lower()).strip("-")
+            self.opensearch_index = f"embeddings-{sanitized}-{dims}"
         return self
 
 

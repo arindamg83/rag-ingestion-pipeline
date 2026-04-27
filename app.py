@@ -13,11 +13,42 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import JSONResponse
 
-from config import Settings, settings as default_settings
+from config import ChunkerType, Settings, settings as default_settings
 from queue_ import LocalQueue
 from vector_store import VectorStore
+
+
+def _build_chunker(chunker_type: ChunkerType, provider: Any) -> Any:
+    """Instantiate the correct chunker based on config.
+
+    Args:
+        chunker_type: One of the ``ChunkerType`` literals from config.
+        provider: An ``EmbeddingProvider`` instance — required by
+            ``SemanticChunker``; ignored by all other chunker types.
+
+    Raises:
+        ValueError: If ``chunker_type`` is not recognised.
+    """
+    if chunker_type == "fixed":
+        from chunkers.fixed import FixedSizeChunker
+        return FixedSizeChunker()
+    if chunker_type == "recursive":
+        from chunkers.recursive import RecursiveChunker
+        return RecursiveChunker()
+    if chunker_type == "sentence":
+        from chunkers.sentence import SentenceChunker
+        return SentenceChunker()
+    if chunker_type == "structured":
+        from chunkers.structured import StructuredChunker
+        return StructuredChunker()
+    if chunker_type == "semantic":
+        from chunkers.semantic import SemanticChunker
+        return SemanticChunker(provider=provider)
+    raise ValueError(
+        f"Unrecognised chunker type '{chunker_type}'. "
+        f"Valid values are: fixed, recursive, sentence, structured, semantic."
+    )
 
 
 def create_app(
@@ -52,13 +83,12 @@ def create_app(
             _store = VectorStore(client=client, index_name=cfg.opensearch_index, dims=dims)
             await _store.ensure_index()
         if _queue is None:
-            from chunkers.recursive import RecursiveChunker
             from embedding_providers.local_provider import LocalProvider
             provider = LocalProvider(
                 model_name=cfg.embedding_model,
                 expected_dimensions=MODEL_DIMENSIONS[cfg.embedding_model],
             )
-            chunker = RecursiveChunker()
+            chunker = _build_chunker(cfg.chunker, provider)
             _queue = LocalQueue(store=_store, provider=provider, chunker=chunker, settings=cfg)
         yield
 
