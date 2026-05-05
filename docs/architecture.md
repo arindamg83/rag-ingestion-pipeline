@@ -8,18 +8,18 @@ The RAG Ingestion Pipeline transforms unstructured documents into searchable vec
 load → chunk → embed → store
 ```
 
-**Current State:** Phase 0 (development-grade, single-server)  
+**Current State:** Phase 1 → Phase 2 transition (query layer development)  
 **Target State:** Phase 4 (production-grade, distributed)
 
 ### Evolution Path
 
 ```
-Phase 0 (Current)          Phase 1             Phase 2              Phase 3              Phase 4
-─────────────────          ───────             ───────              ───────              ───────
-FastAPI + LocalQueue   →   + Multi-format   →  + LLM query     →   + Docker/AWS     →  + SQS/Workers
-OpenSearch                 loaders              /query endpoint      Terraform            DynamoDB
-PDF/text only              DOCX/audio/OCR       7 LLM providers      ECS Fargate          S3 storage
-Development-grade          Content expansion    Complete RAG         Infrastructure       Production-ready
+Phase 0 (✓ Done)           Phase 1 (✓ Done)    Phase 2 (In Progress)   Phase 3 (Planned)    Phase 4 (Planned)
+────────────────           ────────────        ─────────────────       ─────────────       ─────────────
+FastAPI + LocalQueue   →   + Multi-format   →  + LLM query         →  + Docker/AWS     →  + SQS/Workers
+OpenSearch                 loaders              /query endpoint        Terraform            DynamoDB
+PDF/text only              DOCX/audio/OCR       3 LLM providers        ECS Fargate          S3 storage
+Development-grade          Content expansion    Complete RAG           Infrastructure       Production-ready
 ```
 
 ---
@@ -31,6 +31,8 @@ Development-grade          Content expansion    Complete RAG         Infrastruct
 - **Endpoints**: 
   - `POST /ingest` - Upload document, returns job_id
   - `GET /status/{job_id}` - Check ingestion status
+  - `POST /query` - RAG query (Phase 2, in development)
+  - `GET /query/stream` - Streaming RAG query with SSE (Phase 2, planned)
   - `GET /health` - Health check
 - **Dependencies injected**: `LocalQueue`, `VectorStore`, `Settings`
 
@@ -67,19 +69,40 @@ Three provider types with automatic dimension detection:
 
 **Key**: All providers implement sync `embed()` method; async handled via `asyncio.to_thread()` in pipeline.
 
+### LLM Providers (`llm_providers/`) - Phase 2
+Three cloud provider types for text generation in RAG query:
+
+| Provider | Models | Use Case | Features |
+|----------|--------|----------|----------|
+| **Anthropic** | Claude Sonnet 4.5, Opus 4.7 | Default for RAG | Sync generate(), async stream() |
+| **OpenAI** | GPT-4, GPT-4 Turbo | Alternative provider | Sync generate(), async stream() |
+| **Bedrock** | Claude (via AWS), Titan Text | Enterprise AWS deployments | Reuses Bedrock auth from embeddings |
+
+**Architecture**: `BaseLLMProvider` ABC with `generate(prompt, max_tokens) -> str` and `stream(prompt, max_tokens) -> AsyncIterator[str]`. All providers implement sync `generate()` first; streaming is added in Day 3.
+
+**Key difference from embeddings**: LLM provider can be selected per-query via config (`LLM_PROVIDER` env var), while embedding provider is fixed per deployment (vector space constraint).
+
 ### Vector Store (`vector_store.py`)
 - **OpenSearch client**: Async aiohttp-based
 - **Index management**: Auto-creates index with HNSW settings
-- **Index naming**: `embeddings-{dimensions}` (derived from model)
+- **Index naming**: `embeddings-{model}-{dimensions}` (derived from embedding model)
 - **Operations**:
-  - `document_exists()` - Check if SHA-256 exists
-  - `bulk_upsert()` - Insert chunk vectors with metadata
+  - `document_exists()` - Check if SHA-256 exists (ingestion)
+  - `bulk_upsert()` - Insert chunk vectors with metadata (ingestion)
+  - `search()` - k-NN similarity search with optional metadata filtering (Phase 2)
+- **Data types**:
+  - `ChunkVector` - Document chunk with embedding (for ingestion)
+  - `SearchResult` - Query result with score + metadata (Phase 2)
 
 ### Config (`config.py`)
 - **Pydantic Settings**: Type-safe env var management
 - **Single source of truth**: No other module reads env vars directly
 - **Model dimensions registry**: `MODEL_DIMENSIONS` dict
 - **Derived settings**: `opensearch_index` auto-derived if not set
+- **Phase 2 additions**:
+  - `llm_provider`: anthropic | openai | bedrock (default: anthropic)
+  - `llm_model`: Model identifier (default: claude-sonnet-4-5)
+  - `anthropic_api_key`, `openai_api_key`: Provider credentials
 
 ---
 
