@@ -95,7 +95,26 @@ class AnthropicProvider(BaseLLMProvider):
             Text chunks as they are generated.
 
         Raises:
-            NotImplementedError: Stub implementation - will be implemented on Day 3.
+            ValueError: If prompt is empty or max_tokens is invalid.
+            ConnectionError: If the Anthropic API is unreachable.
+            RuntimeError: If the API returns an error response.
         """
-        raise NotImplementedError("AnthropicProvider.stream() - to be implemented on Day 3")
-        yield  # Make this a generator to satisfy type checker
+        if not prompt or not prompt.strip():
+            raise ValueError("Prompt cannot be empty")
+
+        if max_tokens <= 0:
+            raise ValueError(f"max_tokens must be positive, got {max_tokens}")
+
+        try:
+            with self._client.messages.stream(
+                model=self._model,
+                max_tokens=max_tokens,
+                messages=[{"role": "user", "content": prompt}],
+            ) as stream:
+                for text in stream.text_stream:
+                    yield text
+
+        except Exception as e:
+            if "connection" in str(e).lower():
+                raise ConnectionError(f"Failed to reach Anthropic API: {e}") from e
+            raise RuntimeError(f"Anthropic API error: {e}") from e

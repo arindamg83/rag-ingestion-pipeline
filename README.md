@@ -1,45 +1,61 @@
 # RAG Ingestion Pipeline
 
-A production-grade document ingestion pipeline for Retrieval-Augmented Generation. Accepts PDFs, text files, and CSVs; chunks them intelligently; generates embeddings via a provider-agnostic abstraction; and stores vectors in OpenSearch.
+A production-grade RAG system with document ingestion, vector storage, and query APIs. Ingest documents (PDFs, text, CSVs, images, audio), chunk intelligently, generate embeddings, store in OpenSearch, and query with LLM-powered synthesis from retrieved context.
 
 ## Architecture
 
+### Ingestion Flow
 ```
 POST /ingest
     │
     ▼
-[FastAPI]  →  enqueue job  →  [SQS / thread pool]
+[FastAPI]  →  enqueue job  →  [LocalQueue / SQS]
                                       │
                                       ▼
-                              load_document
+                              load_document  (8 loaders: PDF, text, CSV, JSON, Markdown, HTML, image, audio)
                                       │
                                       ▼
-                              chunk_text  (strategy selected by CHUNKER env var)
+                              chunk_text  (5 strategies: fixed, recursive, sentence, structured, semantic)
                                       │
                                       ▼
-                              embed_chunks  (provider selected by EMBEDDING_PROVIDER)
+                              embed_chunks  (3 providers: local, OpenAI, Bedrock)
                                       │
                                       ▼
-                              store_vectors  (OpenSearch bulk upsert)
+                              store_vectors  (OpenSearch bulk upsert with HNSW)
 ```
 
-- **Lambda** handles HTTP ingestion requests
-- **Fargate** handles heavy embedding workloads (local models exceed Lambda's 250MB package limit)
-- **OpenSearch** stores vectors with HNSW indexing (k-NN)
-- **SQS** decouples ingestion from embedding; DLQ after 3 retries
+### Query Flow (Phase 2)
+```
+POST /query
+    │
+    ▼
+embed_query  →  k-NN search  →  format_context  →  LLM generate
+                      │                                   │
+                      ▼                                   ▼
+               [OpenSearch]                      [Anthropic/OpenAI/Bedrock]
+                                                         │
+                                                         ▼
+                                              synthesized answer + sources
+```
 
-For full component diagrams and design decisions, see [`docs/architecture.md`](docs/architecture.md).
+- **OpenSearch** stores vectors with HNSW indexing (k-NN search with ~0.95 recall at 10x speedup vs brute-force)
+- **LocalQueue** for development; **SQS** for production async job processing
+- **RAG Orchestrator** coordinates: embed query → search → format context → LLM synthesis
+- **Streaming** via Server-Sent Events for real-time response delivery
+
+For full component diagrams and design decisions, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Project Structure
 
 ```
 rag-ingestion-pipeline/
-├── app.py                    # FastAPI: /ingest, /ingest/{job_id}, /health
-├── pipeline.py               # Core logic: load → chunk → embed → store
+├── app.py                    # FastAPI: /ingest, /query, /query/stream, /health
+├── pipeline.py               # Ingestion: load → chunk → embed → store
+├── rag.py                    # RAG orchestrator: query → search → synthesize
 ├── config.py                 # All env var parsing via pydantic-settings
-├── vector_store.py           # opensearch-py client: index mgmt, bulk upsert
-├── queue.py                  # SQS producer/consumer (local: thread pool)
-├── evals.py                  # LangSmith retrieval evaluation
+├── vector_store.py           # OpenSearch client: index mgmt, upsert, k-NN search
+├── queue_.py                 # LocalQueue (dev) / SQSQueue (prod)
+├── loaders/                  # 8 document loaders (PDF, text, CSV, JSON, Markdown, HTML, image, audio)
 ├── chunkers/
 │   ├── base.py               # BaseChunker ABC
 │   ├── fixed.py              # Fixed character windows
@@ -52,7 +68,12 @@ rag-ingestion-pipeline/
 │   ├── openai_provider.py    # text-embedding-3-small / 3-large
 │   ├── bedrock_provider.py   # Titan / Cohere via AWS Bedrock
 │   └── local_provider.py     # all-MiniLM-L6-v2 (no API cost)
-└── tests/
+├── llm_providers/            # Phase 2: LLM abstraction for RAG synthesis
+│   ├── base.py               # BaseLLMProvider ABC
+│   ├── anthropic.py          # Claude 3.5 Sonnet / Opus / Haiku (streaming)
+│   ├── openai.py             # GPT-4 / GPT-3.5 (streaming)
+│   └── bedrock.py            # Claude via AWS Bedrock (streaming)
+└── tests/                    # 308 tests (pytest + pytest-asyncio)
 ```
 
 ## Quickstart
@@ -103,18 +124,27 @@ pytest tests/ -v
 
 All config is via environment variables (see `.env.example`):
 
+### Ingestion Settings
 | Variable | Default | Description |
 |---|---|---|
 | `EMBEDDING_PROVIDER` | `local` | `openai` \| `bedrock` \| `local` |
+| `EMBEDDING_MODEL` | provider-specific | Model name (e.g., `text-embedding-3-small`) |
 | `CHUNKER` | `recursive` | `fixed` \| `recursive` \| `sentence` \| `structured` \| `semantic` |
-| `OPENAI_API_KEY` | — | Required when `EMBEDDING_PROVIDER=openai` |
-| `AWS_REGION` | `us-east-1` | Required when `EMBEDDING_PROVIDER=bedrock` |
 | `OPENSEARCH_URL` | `http://localhost:9200` | OpenSearch endpoint |
-| `OPENSEARCH_INDEX` | derived from provider | Override index name |
+| `OPENSEARCH_INDEX` | derived from model | Override index name |
 | `QUEUE_TYPE` | `local` | `sqs` \| `local` |
 | `SQS_QUEUE_URL` | — | Required when `QUEUE_TYPE=sqs` |
 
-**One provider per deployment.** Switching providers requires re-ingesting the corpus (vector spaces are model-specific).
+### Query Settings (Phase 2)
+| Variable | Default | Description |
+|---|---|---|
+| `LLM_PROVIDER` | `anthropic` | `anthropic` \| `openai` \| `bedrock` |
+| `LLM_MODEL` | `claude-sonnet-4-5` | Model name (e.g., `gpt-4`, `claude-opus-4-7`) |
+| `ANTHROPIC_API_KEY` | — | Required when `LLM_PROVIDER=anthropic` |
+| `OPENAI_API_KEY` | — | Required for OpenAI embedding or LLM |
+| `AWS_REGION` | `us-east-1` | Required for Bedrock embedding or LLM |
+
+**One embedding provider per deployment.** Switching providers requires re-ingesting the corpus (vector spaces are model-specific).
 
 ## Embedding Providers
 
@@ -127,6 +157,19 @@ All config is via environment variables (see `.env.example`):
 | `openai` | text-embedding-3-large | 3072 | Pay-per-token |
 | `bedrock` | amazon.titan-embed-text-v1 | 1024 | Pay-per-token |
 | `bedrock` | cohere.embed-english-v3 | 1024 | Pay-per-token |
+
+## LLM Providers (Phase 2)
+
+| Provider | Model | Context Window | Streaming | Cost |
+|---|---|---|---|---|
+| `anthropic` | claude-sonnet-4-5 | 200K | ✓ | $3/$15 per 1M tokens |
+| `anthropic` | claude-opus-4-7 | 200K | ✓ | $15/$75 per 1M tokens |
+| `anthropic` | claude-haiku-4-5 | 200K | ✓ | $0.80/$4 per 1M tokens |
+| `openai` | gpt-4 | 8K | ✓ | $30/$60 per 1M tokens |
+| `openai` | gpt-4-turbo | 128K | ✓ | $10/$30 per 1M tokens |
+| `openai` | gpt-3.5-turbo | 16K | ✓ | $0.50/$1.50 per 1M tokens |
+| `bedrock` | anthropic.claude-3-sonnet | 200K | ✓ | AWS Bedrock pricing |
+| `bedrock` | anthropic.claude-3-opus | 200K | ✓ | AWS Bedrock pricing |
 
 ## Chunking Strategies
 
@@ -142,16 +185,89 @@ All config is via environment variables (see `.env.example`):
 
 ## API
 
-```
+### Ingestion
+```bash
+# Upload a document for ingestion
 POST /ingest
     Body: multipart/form-data with file
-    Returns: 202 { "job_id": "..." }
+    Returns: 202 { "job_id": "uuid" }
 
+# Poll ingestion job status
 GET /ingest/{job_id}
-    Returns: { "status": "queued|processing|complete|failed", "detail": "..." }
+    Returns: {
+        "status": "pending|processing|completed|failed",
+        "document_id": "sha256-hash",
+        "chunk_count": 42,
+        "provider": "openai text-embedding-3-small",
+        "error": null
+    }
+```
 
+### Query (Phase 2)
+```bash
+# Query the knowledge base with RAG
+POST /query
+    Body: {
+        "query": "What is retrieval augmented generation?",
+        "k": 5,              # number of chunks to retrieve (default: 5)
+        "max_tokens": 1024   # max tokens in LLM response (default: 1024)
+    }
+    Returns: {
+        "query": "...",
+        "answer": "Synthesized answer from LLM using retrieved context",
+        "sources": [
+            {
+                "text": "chunk text",
+                "score": 0.85,
+                "metadata": { "filename": "doc.pdf", "page": 3 },
+                "chunk_id": "uuid"
+            }
+        ],
+        "model": "claude-sonnet-4-5"
+    }
+
+# Stream query response in real-time (SSE)
+GET /query/stream?query=...&k=5&max_tokens=1024
+    Returns: text/event-stream
+    Events:
+        event: sources
+        data: [{ "text": "...", "score": 0.85, ... }]
+        
+        event: content
+        data: { "text": "partial answer chunk" }
+        
+        event: done
+        data: { "model": "claude-sonnet-4-5" }
+```
+
+### Health
+```bash
 GET /health
-    Returns: { "opensearch": "ok|error", "embedding_provider": "ok|error" }
+    Returns: { "opensearch": "ok|error" }
+```
+
+### Usage Example
+```bash
+# Ingest a document
+curl -X POST http://localhost:8000/ingest \
+  -F "file=@paper.pdf"
+# {"job_id":"550e8400-e29b-41d4-a716-446655440000"}
+
+# Check status
+curl http://localhost:8000/ingest/550e8400-e29b-41d4-a716-446655440000
+# {"status":"completed","chunk_count":15,"provider":"local all-MiniLM-L6-v2"}
+
+# Query with RAG
+curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "What are the main findings?",
+    "k": 3,
+    "max_tokens": 512
+  }'
+
+# Stream response
+curl -N http://localhost:8000/query/stream?query=What+are+the+main+findings&k=3
 ```
 
 ## Dependency Management
