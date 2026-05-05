@@ -145,10 +145,23 @@ def test_generate_uses_custom_model():
 # AnthropicProvider - stream()
 # ---------------------------------------------------------------------------
 
-async def test_stream_raises_not_implemented():
-    """stream() should raise NotImplementedError until Day 3."""
-    provider = AnthropicProvider(api_key="test-key")
+async def test_stream_yields_text_chunks():
+    """stream() should yield text chunks from streaming API."""
+    mock_client = MagicMock()
 
-    with pytest.raises(NotImplementedError, match="Day 3"):
-        async for _ in provider.stream("test prompt"):
-            pass
+    # Mock the streaming context manager
+    mock_stream = MagicMock()
+    mock_stream.text_stream = ["Hello", " ", "world", "!"]
+    mock_stream.__enter__ = MagicMock(return_value=mock_stream)
+    mock_stream.__exit__ = MagicMock(return_value=None)
+    mock_client.messages.stream.return_value = mock_stream
+
+    provider = AnthropicProvider(api_key="test-key")
+    provider._client = mock_client
+
+    chunks = []
+    async for chunk in provider.stream("test prompt"):
+        chunks.append(chunk)
+
+    assert chunks == ["Hello", " ", "world", "!"]
+    mock_client.messages.stream.assert_called_once()
