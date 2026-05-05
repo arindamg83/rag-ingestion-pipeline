@@ -171,3 +171,160 @@ async def test_health_returns_true_when_reachable(store, mock_client):
 async def test_health_returns_false_when_unreachable(store, mock_client):
     mock_client.ping.side_effect = Exception("connection refused")
     assert await store.health() is False
+
+
+# ---------------------------------------------------------------------------
+# search
+# ---------------------------------------------------------------------------
+
+async def test_search_returns_results_ordered_by_score(store, mock_client):
+    """Search should return results ordered by descending relevance score."""
+    mock_client.search.return_value = {
+        "hits": {
+            "hits": [
+                {
+                    "_score": 0.95,
+                    "_source": {
+                        "chunk_id": "doc1-0",
+                        "document_id": "doc1",
+                        "text": "highly relevant",
+                        "metadata": {"filename": "file1.txt"},
+                    },
+                },
+                {
+                    "_score": 0.75,
+                    "_source": {
+                        "chunk_id": "doc2-0",
+                        "document_id": "doc2",
+                        "text": "less relevant",
+                        "metadata": {"filename": "file2.txt"},
+                    },
+                },
+            ]
+        }
+    }
+
+    query_embedding = [0.1] * 384
+    results = await store.search(query_embedding, k=2)
+
+    assert len(results) == 2
+    assert results[0].score == 0.95
+    assert results[0].text == "highly relevant"
+    assert results[1].score == 0.75
+    assert results[1].text == "less relevant"
+
+
+async def test_search_uses_knn_query(store, mock_client):
+    """Search should use k-NN query with the provided embedding."""
+    mock_client.search.return_value = {"hits": {"hits": []}}
+
+    query_embedding = [0.2] * 384
+    await store.search(query_embedding, k=5)
+
+    _, kwargs = mock_client.search.call_args
+    body = kwargs["body"]
+    assert "knn" in body["query"]
+    assert body["query"]["knn"]["vector"]["vector"] == query_embedding
+    assert body["query"]["knn"]["vector"]["k"] == 5
+
+
+async def test_search_returns_empty_list_when_no_results(store, mock_client):
+    """Search should return empty list when index has no matching documents."""
+    mock_client.search.return_value = {"hits": {"hits": []}}
+
+    query_embedding = [0.1] * 384
+    results = await store.search(query_embedding, k=5)
+
+    assert results == []
+
+
+async def test_search_raises_on_dimension_mismatch(store, mock_client):
+    """Search should raise ValueError if query embedding dimensions don't match index."""
+    wrong_dims_embedding = [0.1] * 512  # index expects 384
+
+    with pytest.raises(ValueError, match="384"):
+        await store.search(wrong_dims_embedding, k=5)
+
+
+async def test_search_respects_k_parameter(store, mock_client):
+    """Search should request exactly k results."""
+    mock_client.search.return_value = {"hits": {"hits": []}}
+
+    query_embedding = [0.1] * 384
+    await store.search(query_embedding, k=10)
+
+    _, kwargs = mock_client.search.call_args
+    body = kwargs["body"]
+    assert body["size"] == 10
+
+
+async def test_search_includes_metadata_in_results(store, mock_client):
+    """Search results should include metadata from stored chunks."""
+    mock_client.search.return_value = {
+        "hits": {
+            "hits": [
+                {
+                    "_score": 0.9,
+                    "_source": {
+                        "chunk_id": "doc-0",
+                        "document_id": "doc",
+                        "text": "test",
+                        "metadata": {"filename": "test.pdf", "page": 5},
+                    },
+                }
+            ]
+        }
+    }
+
+    query_embedding = [0.1] * 384
+    results = await store.search(query_embedding, k=1)
+
+    assert results[0].metadata == {"filename": "test.pdf", "page": 5}
+
+
+async def test_search_with_metadata_filter(store, mock_client):
+    """Search should apply metadata filters when provided."""
+    mock_client.search.return_value = {"hits": {"hits": []}}
+
+    query_embedding = [0.1] * 384
+    filter = {"filename": "important.pdf"}
+    await store.search(query_embedding, k=5, filter=filter)
+
+    _, kwargs = mock_client.search.call_args
+    body = kwargs["body"]
+
+    # Should wrap k-NN in a bool query with filter
+    assert "bool" in body["query"]
+    assert "must" in body["query"]["bool"]
+    assert "filter" in body["query"]["bool"]
+
+    # Filter should target metadata.filename
+    filters = body["query"]["bool"]["filter"]
+    assert any(
+        "metadata.filename" in f.get("term", {}) and f["term"]["metadata.filename"] == "important.pdf"
+        for f in filters
+    )
+
+
+async def test_search_handles_missing_metadata_gracefully(store, mock_client):
+    """Search should handle chunks without metadata field."""
+    mock_client.search.return_value = {
+        "hits": {
+            "hits": [
+                {
+                    "_score": 0.8,
+                    "_source": {
+                        "chunk_id": "doc-0",
+                        "document_id": "doc",
+                        "text": "no metadata",
+                        # metadata field is missing
+                    },
+                }
+            ]
+        }
+    }
+
+    query_embedding = [0.1] * 384
+    results = await store.search(query_embedding, k=1)
+
+    assert results[0].metadata == {}  # Should default to empty dict
