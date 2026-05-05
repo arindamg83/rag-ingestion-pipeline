@@ -7,8 +7,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Documentation
 
 - **[Architecture](docs/ARCHITECTURE.md)** — System design, component details, phase evolution, diagrams
-- **[Demo Guide](docs/DEMO-GUIDE.md)** — Phase-based presentation scripts for different audiences
-- **[Daily Log](docs/DAILY-LOG.md)** — Development journal, session summaries, what's next
 
 ## Commands
 

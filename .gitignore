@@ -26,3 +26,7 @@ demo/
 
 # Claude Code worktrees (temporary agent workspaces)
 .claude/worktrees/
+
+# Internal working docs (keep in Google Drive)
+docs/DAILY-LOG.md
+docs/DEMO-GUIDE.md
