@@ -77,7 +77,12 @@ class Settings(BaseSettings):
 
     # Provider credentials
     openai_api_key: str | None = None
+    anthropic_api_key: str | None = None
     aws_region: str = "us-east-1"
+
+    # LLM provider settings (for RAG query)
+    llm_provider: Literal["anthropic", "openai", "bedrock"] = "anthropic"
+    llm_model: str = "claude-sonnet-4-5"
 
     @model_validator(mode="after")
     def derive_opensearch_index(self) -> "Settings":

@@ -30,6 +30,25 @@ class ChunkVector:
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
+@dataclass
+class SearchResult:
+    """A search result with relevance score.
+
+    Args:
+        chunk_id: Unique identifier for this chunk.
+        document_id: SHA-256 of the source document.
+        text: The raw text of this chunk.
+        score: Relevance score (higher is better). Range depends on similarity metric.
+        metadata: Arbitrary key/value pairs (filename, page number, etc.).
+    """
+
+    chunk_id: str
+    document_id: str
+    text: str
+    score: float
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
 class VectorStore:
     """Wraps AsyncOpenSearch with index management, upsert, and search.
 
@@ -131,6 +150,74 @@ class VectorStore:
             raise RuntimeError(f"bulk upsert failed for {len(failed)} item(s): {failed}")
 
         return len(chunks)
+
+    async def search(
+        self,
+        query_embedding: list[float],
+        k: int = 5,
+        filter: dict[str, Any] | None = None,
+    ) -> list[SearchResult]:
+        """Search for the k most similar chunks to the query embedding.
+
+        Uses k-NN search with HNSW index and cosine similarity.
+
+        Args:
+            query_embedding: Embedding vector for the query. Must have length self._dims.
+            k: Number of results to return. Defaults to 5.
+            filter: Optional metadata filter (e.g., {"filename": "doc.pdf"}).
+
+        Returns:
+            List of SearchResult objects, ordered by descending relevance score.
+
+        Raises:
+            ValueError: If query_embedding dimensions don't match index dimensions.
+            RuntimeError: If OpenSearch returns an error.
+        """
+        if len(query_embedding) != self._dims:
+            raise ValueError(
+                f"Query embedding has {len(query_embedding)} dimensions, "
+                f"but index expects {self._dims}"
+            )
+
+        # Build k-NN query body
+        body: dict[str, Any] = {
+            "size": k,
+            "_source": ["chunk_id", "document_id", "text", "metadata"],
+            "query": {
+                "knn": {
+                    "vector": {
+                        "vector": query_embedding,
+                        "k": k,
+                    }
+                }
+            },
+        }
+
+        # Add metadata filter if provided
+        if filter:
+            body["query"] = {
+                "bool": {
+                    "must": [body["query"]],
+                    "filter": [{"term": {f"metadata.{key}": value}} for key, value in filter.items()],
+                }
+            }
+
+        response = await self._client.search(index=self._index_name, body=body)
+
+        results = []
+        for hit in response["hits"]["hits"]:
+            source = hit["_source"]
+            results.append(
+                SearchResult(
+                    chunk_id=source["chunk_id"],
+                    document_id=source["document_id"],
+                    text=source["text"],
+                    score=hit["_score"],
+                    metadata=source.get("metadata", {}),
+                )
+            )
+
+        return results
 
     async def health(self) -> bool:
         """Return True if OpenSearch is reachable, False otherwise."""
