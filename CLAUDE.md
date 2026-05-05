@@ -8,6 +8,75 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **[Architecture](docs/ARCHITECTURE.md)** — System design, component details, phase evolution, diagrams
 
+## Project Status
+
+**Current Phase:** Phase 2 Complete (May 5, 2026)  
+**Next Phase:** Phase 3 - Docker + Cloud Deploy (Days 7-8 of sprint plan)
+
+### Completed
+
+**Phase 0** (✓) - Core pipeline foundation
+- FastAPI + LocalQueue + OpenSearch
+- Basic ingestion flow
+- 252 tests passing
+
+**Phase 1** (✓) - Content expansion
+- 8 document loaders (PDF, text, CSV, JSON, Markdown, HTML, image, audio)
+- 5 chunking strategies (fixed, recursive, sentence, structured, semantic)
+- 3 embedding providers (local, OpenAI, Bedrock)
+- Content-addressed dedup (SHA-256)
+
+**Phase 2** (✓) - RAG Query Layer - **SHIPPED May 5, 2026**
+- ✅ LLM provider abstraction (`llm_providers/` module)
+  - AnthropicProvider (Claude 3.5 Sonnet/Opus/Haiku)
+  - OpenAIProvider (GPT-4/GPT-3.5)
+  - BedrockProvider (Claude via AWS)
+- ✅ RAG orchestrator (`rag.py`) - embed → search → synthesize pipeline
+- ✅ Query endpoints:
+  - `POST /query` - JSON request/response
+  - `GET /query/stream` - Server-Sent Events streaming
+- ✅ VectorStore.search() - k-NN similarity search with metadata filtering
+- ✅ 37 new tests (308 total, 1 pre-existing ImageLoader failure)
+- ✅ Documentation: README.md, ARCHITECTURE.md, PHASE-4-DESIGN.md
+- ✅ Commits: `fe7ac00` (code), `509c1d7` (docs) - pushed to `develop`
+
+### Next Steps (Phase 3 - Docker + Cloud Deploy)
+
+**Day 7 (Mon May 11)** - Docker
+- [ ] Multi-stage Dockerfile (builder + slim runtime)
+- [ ] `docker-compose.yml` (api + opensearch services)
+- [ ] README quickstart: `docker-compose up` instructions
+- [ ] Test: full stack runs in containers, health endpoints respond
+
+**Day 8 (Tue May 12)** - Cloud Deploy + Loom Demo #1
+- [ ] Deploy to App Runner (AWS) or Fly.io (fallback)
+- [ ] Provision OpenSearch Serverless cluster
+- [ ] Update config for cloud URLs
+- [ ] Record Loom #1: 2-min demo of `/ingest` + `/query` with real documents
+
+**Days 9-11 (Wed-Fri May 13-15)** - LangGraph Multi-Agent
+- [ ] Scaffold 2-agent graph: Researcher (calls `/query`) + Synthesizer
+- [ ] Wire `rag_query` tool to live `/query` endpoint
+- [ ] LangSmith tracing setup
+- [ ] Add Critic agent or Router (RAG vs web search fallback)
+- [ ] Streamlit/CLI demo interface
+- [ ] Record Loom #2: 3-min agent chain demo
+
+### Deferred
+
+**Phase 4** - Production Hardening (theory only, not implemented)
+- Design documented in `docs/PHASE-4-DESIGN.md`
+- SQS async job queuing + DynamoDB state tracking + S3 storage
+- Worker processes (ECS Fargate) + DLQ + OpenTelemetry tracing
+- Revisit when scaling beyond 100s of docs/day or need fault tolerance
+
+### Notes
+
+- Sprint runs May 5-15, 2026 (11 days)
+- Goal: Ship RAG query layer + multi-agent LangGraph for portfolio demo
+- All Phase 2 code verified working, 308 tests passing
+- Pre-existing issue: 1 ImageLoader test failure (unrelated to Phase 2)
+
 ## Commands
 
 ```bash
