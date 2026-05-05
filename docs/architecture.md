@@ -8,18 +8,18 @@ The RAG Ingestion Pipeline transforms unstructured documents into searchable vec
 load → chunk → embed → store
 ```
 
-**Current State:** Phase 1 → Phase 2 transition (query layer development)  
+**Current State:** Phase 2 Complete (RAG query layer with 3 LLM providers, streaming)  
 **Target State:** Phase 4 (production-grade, distributed)
 
 ### Evolution Path
 
 ```
-Phase 0 (✓ Done)           Phase 1 (✓ Done)    Phase 2 (In Progress)   Phase 3 (Planned)    Phase 4 (Planned)
-────────────────           ────────────        ─────────────────       ─────────────       ─────────────
-FastAPI + LocalQueue   →   + Multi-format   →  + LLM query         →  + Docker/AWS     →  + SQS/Workers
-OpenSearch                 loaders              /query endpoint        Terraform            DynamoDB
-PDF/text only              DOCX/audio/OCR       3 LLM providers        ECS Fargate          S3 storage
-Development-grade          Content expansion    Complete RAG           Infrastructure       Production-ready
+Phase 0 (✓ Done)           Phase 1 (✓ Done)    Phase 2 (✓ Done)       Phase 3 (Planned)    Phase 4 (Planned)
+────────────────           ────────────        ────────────           ─────────────       ─────────────
+FastAPI + LocalQueue   →   + Multi-format   →  + LLM query        →  + Docker/AWS     →  + SQS/Workers
+OpenSearch                 loaders              /query endpoints      Terraform            DynamoDB
+PDF/text only              DOCX/audio/OCR       3 LLM providers       ECS Fargate          S3 storage
+Development-grade          Content expansion    Complete RAG          Infrastructure       Production-ready
 ```
 
 ---
@@ -30,11 +30,11 @@ Development-grade          Content expansion    Complete RAG           Infrastru
 - **Entry point**: `create_app()` factory pattern
 - **Endpoints**: 
   - `POST /ingest` - Upload document, returns job_id
-  - `GET /status/{job_id}` - Check ingestion status
-  - `POST /query` - RAG query (Phase 2, in development)
-  - `GET /query/stream` - Streaming RAG query with SSE (Phase 2, planned)
+  - `GET /ingest/{job_id}` - Check ingestion status
+  - `POST /query` - RAG query with JSON request/response (Phase 2 ✓)
+  - `GET /query/stream` - Streaming RAG query with SSE (Phase 2 ✓)
   - `GET /health` - Health check
-- **Dependencies injected**: `LocalQueue`, `VectorStore`, `Settings`
+- **Dependencies injected**: `LocalQueue`, `VectorStore`, `RAGOrchestrator`, `Settings`
 
 ### Pipeline (`pipeline.py`)
 - **Core function**: `async def ingest(...) -> IngestionResult`
@@ -81,6 +81,36 @@ Three cloud provider types for text generation in RAG query:
 **Architecture**: `BaseLLMProvider` ABC with `generate(prompt, max_tokens) -> str` and `stream(prompt, max_tokens) -> AsyncIterator[str]`. All providers implement sync `generate()` first; streaming is added in Day 3.
 
 **Key difference from embeddings**: LLM provider can be selected per-query via config (`LLM_PROVIDER` env var), while embedding provider is fixed per deployment (vector space constraint).
+
+### RAG Orchestrator (`rag.py`) - Phase 2
+Coordinates the end-to-end RAG query flow: embed query → search → synthesize.
+
+**Core class**: `RAGOrchestrator(embedding_provider, vector_store, llm_provider)`
+
+**Query flow**:
+```python
+async def query(self, query: str, k: int = 5, max_tokens: int = 1024) -> RAGResponse:
+    # 1. Embed the user's query
+    query_embedding = self._embedding_provider.embed([query])[0]
+    
+    # 2. Search for k most similar chunks
+    search_results = await self._vector_store.search(query_embedding, k=k)
+    
+    # 3. Format retrieved chunks as context
+    context = self._format_context(search_results)  # Numbered list with metadata
+    
+    # 4. Build prompt with context + query
+    prompt = self._build_prompt(query, context)
+    
+    # 5. Generate answer with LLM
+    answer = self._llm_provider.generate(prompt, max_tokens=max_tokens)
+    
+    return RAGResponse(query=query, answer=answer, sources=search_results, model=...)
+```
+
+**Streaming support**: `stream()` method returns `AsyncIterator[str]` using LLM provider's streaming API. The `/query/stream` endpoint uses this for real-time response delivery via Server-Sent Events.
+
+**Source attribution**: All responses include the retrieved chunks with scores and metadata, enabling citation verification and retrieval quality debugging.
 
 ### Vector Store (`vector_store.py`)
 - **OpenSearch client**: Async aiohttp-based
