@@ -54,30 +54,39 @@ Two complementary paths, depending on whether you want to **read** or **explore*
 | File | Purpose |
 |---|---|
 | [`README.md`](README.md) | Quick start, configuration, API surface (you're here) |
+| [`docs/ONBOARDING.md`](docs/ONBOARDING.md) | New-contributor walkthrough — layers, key concepts, complexity hotspots |
 | [`docs/architecture.md`](docs/architecture.md) | Component diagrams, design decisions, phase evolution |
 | [`CLAUDE.md`](CLAUDE.md) | Project status, fragile areas, extension points (also primes Claude Code) |
 | [`TESTING.md`](TESTING.md) | How to run unit / integration / end-to-end tests |
 | [`docs/SPRINT.md`](docs/SPRINT.md) | Day-by-day execution log of the build sprints |
 | [`docs/PHASE-4-DESIGN.md`](docs/PHASE-4-DESIGN.md) | Future-state production architecture (theory only) |
 
-Recommended order for a new contributor: README → CLAUDE.md → architecture.md → pick a fragile area to explore.
+Recommended order for a new contributor: README → ONBOARDING.md → CLAUDE.md → architecture.md → pick a fragile area to explore.
 
-### Explore the knowledge graph (interactive, structural)
+### Explore the knowledge graph (interactive)
 
-The repo ships an [Understand-Anything](https://github.com/Lum1104/Understand-Anything) knowledge graph at `.understand-anything/knowledge-graph.json`. It captures every file, class, function, and the import/contains/inherits/tested_by edges between them — plus a 12-step guided tour and 10 architectural layers.
+The repo ships two [Understand-Anything](https://github.com/Lum1104/Understand-Anything) graphs:
+
+- **`.understand-anything/knowledge-graph.json`** — structural view: every file, class, function, and the import/contains/inherits/tested_by edges (188 nodes, 369 edges, 10 layers, 12-step guided tour).
+- **`.understand-anything/domain-graph.json`** — domain view: 5 business domains (Document Ingestion, RAG Query, Provider Configuration, Vector Persistence, Job Lifecycle) decomposed into 7 flows and 30 process steps that link back to the implementing files.
 
 ```bash
-# Launch the interactive dashboard
+# Launch the interactive dashboard (toggle structural / domain view in the UI)
 /understand-anything:understand-dashboard
 ```
 
-Use this when you want to see *which test exercises which class*, *which loaders inherit from `BaseLoader`*, or *what depends on `config.py`* — questions a linear doc can't answer cleanly.
+Use the **structural view** when you want to see *which test exercises which class*, *which loaders inherit from `BaseLoader`*, or *what depends on `config.py`*. Use the **domain view** when you want to see *what business flow this code participates in* — questions a linear doc can't answer cleanly.
 
-To regenerate after significant changes:
+### Other useful skill commands
 
-```bash
-/understand-anything:understand --full
-```
+| Command | When to use |
+|---|---|
+| `/understand-anything:understand-explain <path>` | Deep-dive on a specific file or function — useful for PR review |
+| `/understand-anything:understand-diff` | See which parts of the system your uncommitted changes affect |
+| `/understand-anything:understand-chat` | Ask natural-language questions over the graph ("which parts handle auth?") |
+| `/understand-anything:understand --full` | Regenerate both graphs after significant code or doc changes |
+| `/understand-anything:understand-onboard` | Regenerate `docs/ONBOARDING.md` after the architecture shifts |
+| `/understand-anything:understand-domain` | Regenerate the domain graph if business flows change |
 
 ## Project Structure
 
