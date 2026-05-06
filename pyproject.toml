@@ -47,6 +47,11 @@ dev = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+markers = [
+    "integration: tests that require external services (OpenSearch, network). Run with `pytest -m integration`. Skipped by default unless invoked explicitly.",
+]
+# Skip integration tests by default — they need docker-compose services running.
+addopts = "-m 'not integration'"
 
 [tool.ruff]
 line-length = 100

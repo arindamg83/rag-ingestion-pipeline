@@ -7,11 +7,18 @@ Coordinates the retrieval augmented generation flow:
 4. Generate a response using the LLM provider
 """
 
+import asyncio
+import logging
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from embedding_providers.base import EmbeddingProvider
 from llm_providers.base import BaseLLMProvider
 from vector_store import SearchResult, VectorStore
+
+logger = logging.getLogger(__name__)
+
+NO_RESULTS_MESSAGE = "No relevant documents found in the knowledge base."
 
 
 @dataclass
@@ -27,6 +34,18 @@ class RAGResponse:
 
     query: str
     answer: str
+    sources: list[SearchResult]
+    model: str
+
+
+@dataclass
+class RAGStreamPrelude:
+    """Initial event from a streaming RAG query, sent before the first content chunk.
+
+    Carries the retrieved sources so the client can render attribution while the
+    LLM is still streaming. Yielded once, before any text chunks.
+    """
+
     sources: list[SearchResult]
     model: str
 
@@ -75,43 +94,35 @@ class RAGOrchestrator:
             ValueError: If query is empty or k is invalid.
             RuntimeError: If embedding, search, or generation fails.
         """
-        if not query or not query.strip():
-            raise ValueError("Query cannot be empty")
+        self._validate(query, k)
 
-        if k <= 0:
-            raise ValueError(f"k must be positive, got {k}")
+        search_results = await self._retrieve(query, k)
 
-        # Step 1: Embed the query
-        try:
-            query_embedding = self._embedding_provider.embed([query])[0]
-        except Exception as e:
-            raise RuntimeError(f"Failed to embed query: {e}") from e
-
-        # Step 2: Search for relevant chunks
-        try:
-            search_results = await self._vector_store.search(query_embedding, k=k)
-        except Exception as e:
-            raise RuntimeError(f"Failed to search vector store: {e}") from e
-
-        # If no results found, return empty answer
         if not search_results:
+            logger.info("RAG query returned no results: query=%r", query[:80])
             return RAGResponse(
                 query=query,
-                answer="No relevant documents found in the knowledge base.",
+                answer=NO_RESULTS_MESSAGE,
                 sources=[],
                 model=self._llm_provider.model,
             )
 
-        # Step 3: Format context from search results
-        context = self._format_context(search_results)
-
-        # Step 4: Generate response using LLM
-        prompt = self._build_prompt(query, context)
+        prompt = self._build_prompt(query, self._format_context(search_results))
 
         try:
-            answer = self._llm_provider.generate(prompt, max_tokens=max_tokens)
+            # Wrap sync generate() in to_thread so it does not block the event loop.
+            answer = await asyncio.to_thread(
+                self._llm_provider.generate, prompt, max_tokens
+            )
         except Exception as e:
             raise RuntimeError(f"Failed to generate LLM response: {e}") from e
+
+        logger.info(
+            "RAG query complete: chunks=%d, model=%s, query=%r",
+            len(search_results),
+            self._llm_provider.model,
+            query[:80],
+        )
 
         return RAGResponse(
             query=query,
@@ -120,35 +131,81 @@ class RAGOrchestrator:
             model=self._llm_provider.model,
         )
 
-    def _format_context(self, results: list[SearchResult]) -> str:
-        """Format search results into context string for LLM.
+    async def stream(
+        self,
+        query: str,
+        k: int = 5,
+        max_tokens: int = 1024,
+    ) -> AsyncIterator[RAGStreamPrelude | str]:
+        """Stream a RAG response.
 
-        Args:
-            results: Search results with text and metadata.
+        Yields a single ``RAGStreamPrelude`` (sources + model) followed by zero
+        or more ``str`` content chunks. Callers serialise these into whatever
+        transport format they need (SSE, websocket, etc.).
 
-        Returns:
-            Formatted context string with numbered chunks.
-        """
-        context_parts = []
-        for i, result in enumerate(results, 1):
-            # Include chunk text and metadata (filename, page, etc.)
-            metadata_str = ", ".join(f"{k}={v}" for k, v in result.metadata.items())
-            context_parts.append(
-                f"[{i}] {result.text}\n    Source: {metadata_str} (score: {result.score:.3f})"
-            )
-
-        return "\n\n".join(context_parts)
-
-    def _build_prompt(self, query: str, context: str) -> str:
-        """Build the prompt for the LLM.
+        If no documents match, yields the prelude with empty sources and a
+        single content chunk containing ``NO_RESULTS_MESSAGE``.
 
         Args:
             query: User's question.
-            context: Formatted context from search results.
+            k: Number of chunks to retrieve.
+            max_tokens: Maximum tokens for LLM response.
 
-        Returns:
-            Complete prompt for the LLM.
+        Raises:
+            ValueError: If query is empty or k is invalid.
+            RuntimeError: If embedding, search, or generation fails.
         """
+        self._validate(query, k)
+
+        search_results = await self._retrieve(query, k)
+
+        yield RAGStreamPrelude(sources=search_results, model=self._llm_provider.model)
+
+        if not search_results:
+            yield NO_RESULTS_MESSAGE
+            return
+
+        prompt = self._build_prompt(query, self._format_context(search_results))
+
+        try:
+            async for chunk in self._llm_provider.stream(prompt, max_tokens=max_tokens):
+                yield chunk
+        except Exception as e:
+            raise RuntimeError(f"Failed to stream LLM response: {e}") from e
+
+    @staticmethod
+    def _validate(query: str, k: int) -> None:
+        if not query or not query.strip():
+            raise ValueError("Query cannot be empty")
+        if k <= 0:
+            raise ValueError(f"k must be positive, got {k}")
+
+    async def _retrieve(self, query: str, k: int) -> list[SearchResult]:
+        """Embed the query and search the vector store. Common to query/stream."""
+        try:
+            query_embedding = await asyncio.to_thread(
+                lambda: self._embedding_provider.embed([query])[0]
+            )
+        except Exception as e:
+            raise RuntimeError(f"Failed to embed query: {e}") from e
+
+        try:
+            return await self._vector_store.search(query_embedding, k=k)
+        except Exception as e:
+            raise RuntimeError(f"Failed to search vector store: {e}") from e
+
+    def _format_context(self, results: list[SearchResult]) -> str:
+        """Format search results into context string for LLM."""
+        parts = []
+        for i, result in enumerate(results, 1):
+            metadata_str = ", ".join(f"{k}={v}" for k, v in result.metadata.items())
+            parts.append(
+                f"[{i}] {result.text}\n    Source: {metadata_str} (score: {result.score:.3f})"
+            )
+        return "\n\n".join(parts)
+
+    def _build_prompt(self, query: str, context: str) -> str:
+        """Build the prompt for the LLM."""
         return f"""Answer the following question using only the context provided below.
 If the context doesn't contain enough information to answer the question, say so clearly.
 Cite the source numbers [1], [2], etc. when referencing specific information.

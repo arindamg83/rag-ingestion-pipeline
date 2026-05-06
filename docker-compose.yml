@@ -1,4 +1,5 @@
-version: '3.8'
+# Local development stack — OpenSearch only.
+# Production deployment uses managed OpenSearch (see docs/PHASE-4-DESIGN.md).
 
 services:
   opensearch:
@@ -7,8 +8,10 @@ services:
     environment:
       - discovery.type=single-node
       - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
-      - DISABLE_SECURITY_PLUGIN=true  # For local dev only
-      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=Admin123!"  # Required for OpenSearch 2.12+
+      # Security plugin disabled for local dev. With it disabled,
+      # OPENSEARCH_INITIAL_ADMIN_PASSWORD is irrelevant — do not set it
+      # (the two are mutually exclusive). Re-enable for production-like testing.
+      - DISABLE_SECURITY_PLUGIN=true
     ports:
       - "9200:9200"
       - "9600:9600"

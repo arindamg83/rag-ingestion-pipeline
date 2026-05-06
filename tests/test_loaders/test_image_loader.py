@@ -121,7 +121,11 @@ class TestImageLoader:
                 loader.load(b"bytes", "img.png")
 
     def test_load_requires_pillow(self):
-        with patch("loaders.image.Image", None):
+        # Patch pytesseract to a non-None sentinel so the pytesseract check
+        # passes and execution reaches the Pillow check (which we want to test).
+        # Without this, when pytesseract is not installed in the dev env it is
+        # already None at module level and the wrong RuntimeError fires first.
+        with patch("loaders.image.pytesseract", MagicMock()), patch("loaders.image.Image", None):
             loader = ImageLoader()
             with pytest.raises(RuntimeError, match="Pillow is required"):
                 loader.load(b"bytes", "img.png")

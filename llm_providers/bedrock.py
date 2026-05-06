@@ -91,10 +91,6 @@ class BedrockProvider(BaseLLMProvider):
             if error_code in ["NetworkingError", "EndpointConnectionError"]:
                 raise ConnectionError(f"Failed to reach Bedrock API: {e}") from e
             raise RuntimeError(f"Bedrock API error: {e}") from e
-        except Exception as e:
-            if "connection" in str(e).lower():
-                raise ConnectionError(f"Failed to reach Bedrock API: {e}") from e
-            raise RuntimeError(f"Bedrock API error: {e}") from e
 
     async def stream(self, prompt: str, max_tokens: int = 1024) -> AsyncIterator[str]:
         """Generate text completion with streaming (asynchronous).
@@ -144,9 +140,5 @@ class BedrockProvider(BaseLLMProvider):
         except ClientError as e:
             error_code = e.response.get("Error", {}).get("Code", "")
             if error_code in ["NetworkingError", "EndpointConnectionError"]:
-                raise ConnectionError(f"Failed to reach Bedrock API: {e}") from e
-            raise RuntimeError(f"Bedrock API error: {e}") from e
-        except Exception as e:
-            if "connection" in str(e).lower():
                 raise ConnectionError(f"Failed to reach Bedrock API: {e}") from e
             raise RuntimeError(f"Bedrock API error: {e}") from e
