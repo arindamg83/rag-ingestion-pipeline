@@ -108,7 +108,7 @@ async def ingest(
             already_existed=True,
         )
 
-    text = load_document(content, filename, settings)
+    text = await asyncio.to_thread(load_document, content, filename, settings)
     chunks = await chunker.achunk(text)
 
     # Log cost estimate before embedding

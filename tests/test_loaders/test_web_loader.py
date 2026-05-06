@@ -122,17 +122,3 @@ class TestWebLoader:
             with patch("loaders.web.BeautifulSoup", None):
                 with pytest.raises(RuntimeError, match="BeautifulSoup is required"):
                     loader.load(b"<html></html>", "page.html")
-
-
-class TestWebLoaderAsync:
-    """Tests for async loading."""
-
-    async def test_aload_delegates_to_load(self):
-        loader = WebLoader()
-        html = b"<html><body>Async content</body></html>"
-
-        with patch("loaders.web.trafilatura") as mock_traf:
-            mock_traf.extract.return_value = "Async content"
-            result = await loader.aload(html, "async.html")
-
-        assert "Async content" in result

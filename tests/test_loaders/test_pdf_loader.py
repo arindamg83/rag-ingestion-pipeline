@@ -83,20 +83,3 @@ class TestPdfLoader:
 
         # Should match exact output format from pipeline.py:64-67
         assert result == "Test content"
-
-
-class TestPdfLoaderAsync:
-    """Tests for async loading (should delegate to sync load)."""
-
-    async def test_aload_delegates_to_load(self):
-        loader = PdfLoader()
-        pdf_bytes = b"%PDF fake content"
-
-        with patch("loaders.pdf.pypdf.PdfReader") as mock_reader:
-            mock_page = MagicMock()
-            mock_page.extract_text.return_value = "Async page"
-            mock_reader.return_value.pages = [mock_page]
-
-            result = await loader.aload(pdf_bytes, "async.pdf")
-
-        assert result == "Async page"

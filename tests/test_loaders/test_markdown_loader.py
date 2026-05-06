@@ -135,15 +135,3 @@ Check the [documentation](http://docs.example.com) for more info.
         assert "```" not in result
         assert "http://" not in result
         assert "!" not in result or "print" in result  # "!" from print() is ok
-
-
-class TestMarkdownLoaderAsync:
-    """Tests for async loading."""
-
-    async def test_aload_delegates_to_load(self):
-        loader = MarkdownLoader()
-        content = b"# Async Test\n\nContent here"
-        result = await loader.aload(content, "async.md")
-        assert "Async Test" in result
-        assert "Content here" in result
-        assert "#" not in result

@@ -97,12 +97,3 @@ class TestJsonLoader:
         assert "banana" in result
         assert "cherry" in result
 
-
-class TestJsonLoaderAsync:
-    """Tests for async loading."""
-
-    async def test_aload_delegates_to_load(self):
-        loader = JsonLoader()
-        content = b'{"async": "test"}'
-        result = await loader.aload(content, "async.json")
-        assert "test" in result

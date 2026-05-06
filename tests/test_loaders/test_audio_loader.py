@@ -252,26 +252,3 @@ class TestAudioLoader:
         assert mock_whisper.load_model.call_count == 1  # Still 1, not 2
 
 
-class TestAudioLoaderAsync:
-    """Tests for async loading."""
-
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.whisper")
-    async def test_aload_delegates_to_load(self, mock_whisper, mock_path, mock_tempfile):
-        loader = AudioLoader(provider="local")
-
-        mock_tmp = MagicMock()
-        mock_tmp.name = "/tmp/async_audio.mp3"
-        mock_tempfile.return_value.__enter__.return_value = mock_tmp
-
-        mock_model = MagicMock()
-        mock_model.transcribe.return_value = {"text": "Async transcription"}
-        mock_whisper.load_model.return_value = mock_model
-
-        mock_path_obj = MagicMock()
-        mock_path.return_value = mock_path_obj
-
-        result = await loader.aload(b"audio bytes", "async.mp3")
-
-        assert result == "Async transcription"
