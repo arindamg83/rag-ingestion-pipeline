@@ -23,7 +23,7 @@ day-by-day execution calendar; this section tracks state, not schedule.
 | 0 | Core pipeline (FastAPI, LocalQueue, OpenSearch) | `app.py`, `pipeline.py`, `vector_store.py` |
 | 1 | Content expansion (8 loaders, 5 chunkers, 3 embedding providers) | `loaders/`, `chunkers/`, `embedding_providers/` |
 | 2 | RAG query layer (3 LLM providers, `/query`, `/query/stream`, source attribution) | `rag.py`, `llm_providers/`, `app.py:/query` |
-| 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; ~360 tests |
+| 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; 335 unit tests + 5 integration tests |
 
 ### Open Phases
 
@@ -93,7 +93,9 @@ For detailed architecture, component diagrams, and design decisions, see [docs/A
 
 **Adding a chunker**: subclass `BaseChunker` in `chunkers/`, implement `chunk(text) -> list[str]`. Override `achunk()` only if the strategy requires async I/O (like `SemanticChunker`). Register the new key in `ChunkerType` in `config.py`.
 
-**Adding an embedding provider**: subclass `EmbeddingProvider` in `embedding_providers/`, implement `embed()`, `provider_name`, and `dimensions`. Add the model name(s) and dimension counts to `MODEL_DIMENSIONS` in `config.py`.
+**Adding an embedding provider**: subclass `EmbeddingProvider` in `embedding_providers/`, implement `embed()`, `provider_name`, and `dimensions`. Add the model name(s) and dimension counts to `MODEL_DIMENSIONS` in `config.py`. Add a dispatch branch to `EmbeddingProviderFactory.create()` in `embedding_providers/__init__.py`.
+
+**Adding an LLM provider**: subclass `BaseLLMProvider` in `llm_providers/`, implement sync `generate(prompt, max_tokens) -> str`, async `stream(prompt, max_tokens) -> AsyncIterator[str]`, and the `provider_name`/`model` properties. Add a dispatch branch to `LLMProviderFactory.create()` in `llm_providers/__init__.py`. Catch the SDK's typed connection/API exceptions — never string-match on exception messages. Add a `Literal` value to `Settings.llm_provider` in `config.py`.
 
 ### Key design constraints
 

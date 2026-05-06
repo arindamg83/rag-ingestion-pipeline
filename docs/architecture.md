@@ -68,50 +68,53 @@ Three provider types with automatic dimension detection:
 | **Bedrock** | Titan, Cohere | 1024 | $0.10 per 1M tokens | Enterprise-grade, no batching |
 | **Local** | MiniLM, MPNet, BGE | 384/768/1024 | $0 | 85-95% of OpenAI quality |
 
-**Key**: All providers implement sync `embed()` method; async handled via `asyncio.to_thread()` in pipeline.
+**Key**: `embed()` is synchronous on every provider. Async callers (`pipeline.py`, `rag.py`) wrap it in `asyncio.to_thread` so the FastAPI event loop is never blocked.
 
-### LLM Providers (`llm_providers/`) - Phase 2
-Three cloud provider types for text generation in RAG query:
+**Construction**: `EmbeddingProviderFactory.create(settings)` dispatches on `settings.embedding_provider`. Use the factory; do not instantiate concrete providers directly outside tests.
+
+### LLM Providers (`llm_providers/`)
+Three cloud provider types for text generation in the RAG query layer:
 
 | Provider | Models | Use Case | Features |
 |----------|--------|----------|----------|
-| **Anthropic** | Claude Sonnet 4.5, Opus 4.7 | Default for RAG | Sync generate(), async stream() |
-| **OpenAI** | GPT-4, GPT-4 Turbo | Alternative provider | Sync generate(), async stream() |
-| **Bedrock** | Claude (via AWS), Titan Text | Enterprise AWS deployments | Reuses Bedrock auth from embeddings |
+| **Anthropic** | Claude Sonnet 4.5, Opus 4.7 | Default for RAG | Sync `generate()`, async `stream()` |
+| **OpenAI** | GPT-4, GPT-4 Turbo | Alternative provider | Sync `generate()`, async `stream()` |
+| **Bedrock** | Claude (via AWS) | Enterprise AWS deployments | Reuses AWS auth from embeddings |
 
-**Architecture**: `BaseLLMProvider` ABC with `generate(prompt, max_tokens) -> str` and `stream(prompt, max_tokens) -> AsyncIterator[str]`. All providers implement sync `generate()` first; streaming is added in Day 3.
+**Architecture**: `BaseLLMProvider` ABC with `generate(prompt, max_tokens) -> str` and `stream(prompt, max_tokens) -> AsyncIterator[str]`. All providers raise:
+- `ValueError` for empty prompt or non-positive `max_tokens`
+- `ConnectionError` for typed network failures (Anthropic `APIConnectionError`, OpenAI `APIConnectionError`, Bedrock `NetworkingError`/`EndpointConnectionError`)
+- `RuntimeError` for empty responses or other API errors
 
-**Key difference from embeddings**: LLM provider can be selected per-query via config (`LLM_PROVIDER` env var), while embedding provider is fixed per deployment (vector space constraint).
+**Construction**: `LLMProviderFactory.create(settings)` dispatches on `settings.llm_provider`. Mirrors `EmbeddingProviderFactory`. Used in `app.py`'s lifespan to wire the orchestrator.
 
-### RAG Orchestrator (`rag.py`) - Phase 2
+**Key difference from embeddings**: LLM provider can be swapped per deployment via `LLM_PROVIDER` without re-ingesting the corpus. Embedding provider is fixed per deployment (vector-space constraint).
+
+### RAG Orchestrator (`rag.py`)
 Coordinates the end-to-end RAG query flow: embed query → search → synthesize.
 
 **Core class**: `RAGOrchestrator(embedding_provider, vector_store, llm_provider)`
 
+**Public API:**
+- `async query(query, k, max_tokens) -> RAGResponse` — returns answer + sources synchronously after generation completes.
+- `async stream(query, k, max_tokens) -> AsyncIterator[RAGStreamPrelude | str]` — yields exactly one `RAGStreamPrelude(sources, model)` then zero or more `str` content chunks. Powers `/query/stream`; transport (SSE/websocket) is the caller's concern.
+
 **Query flow**:
 ```python
-async def query(self, query: str, k: int = 5, max_tokens: int = 1024) -> RAGResponse:
-    # 1. Embed the user's query
-    query_embedding = self._embedding_provider.embed([query])[0]
-    
-    # 2. Search for k most similar chunks
-    search_results = await self._vector_store.search(query_embedding, k=k)
-    
-    # 3. Format retrieved chunks as context
-    context = self._format_context(search_results)  # Numbered list with metadata
-    
-    # 4. Build prompt with context + query
-    prompt = self._build_prompt(query, context)
-    
-    # 5. Generate answer with LLM
-    answer = self._llm_provider.generate(prompt, max_tokens=max_tokens)
-    
-    return RAGResponse(query=query, answer=answer, sources=search_results, model=...)
+async def query(self, query, k=5, max_tokens=1024) -> RAGResponse:
+    self._validate(query, k)
+    sources = await self._retrieve(query, k)            # embed → search
+    if not sources:
+        return RAGResponse(answer=NO_RESULTS_MESSAGE, sources=[], ...)
+    prompt = self._build_prompt(query, self._format_context(sources))
+    # Sync generate() runs in a worker thread so it never blocks the event loop.
+    answer = await asyncio.to_thread(self._llm_provider.generate, prompt, max_tokens)
+    return RAGResponse(query=query, answer=answer, sources=sources, model=...)
 ```
 
-**Streaming support**: `stream()` method returns `AsyncIterator[str]` using LLM provider's streaming API. The `/query/stream` endpoint uses this for real-time response delivery via Server-Sent Events.
+**Empty-result short-circuit**: If retrieval returns nothing, the orchestrator skips the LLM call entirely — saves cost, avoids hallucination, and yields a fixed `NO_RESULTS_MESSAGE`.
 
-**Source attribution**: All responses include the retrieved chunks with scores and metadata, enabling citation verification and retrieval quality debugging.
+**Source attribution**: All responses (and the streaming prelude) include retrieved chunks with scores and metadata, enabling citation verification and retrieval-quality debugging.
 
 ### Vector Store (`vector_store.py`)
 - **OpenSearch client**: Async aiohttp-based
