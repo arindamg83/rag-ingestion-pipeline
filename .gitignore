@@ -30,3 +30,9 @@ demo/
 # Internal working docs (keep in Google Drive)
 docs/DAILY-LOG.md
 docs/DEMO-GUIDE.md
+
+# Understand-Anything plugin (commit knowledge-graph.json + meta.json + fingerprints.json;
+# ignore per-run scratch and per-developer diff overlays)
+.understand-anything/intermediate/
+.understand-anything/tmp/
+.understand-anything/diff-overlay.json

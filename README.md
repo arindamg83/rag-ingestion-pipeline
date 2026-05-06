@@ -1,6 +1,6 @@
 # RAG Ingestion Pipeline
 
-A production-grade RAG system with document ingestion, vector storage, and query APIs. Ingest documents (PDFs, text, CSVs, images, audio), chunk intelligently, generate embeddings, store in OpenSearch, and query with LLM-powered synthesis from retrieved context.
+A production-grade RAG system with document ingestion, vector storage, and query APIs. Ingest documents (PDF, text, JSON, Markdown, HTML, images, audio), chunk intelligently, generate embeddings, store in OpenSearch, and query with LLM-powered synthesis from retrieved context.
 
 ## Architecture
 
@@ -12,7 +12,7 @@ POST /ingest
 [FastAPI]  →  enqueue job  →  [LocalQueue / SQS]
                                       │
                                       ▼
-                              load_document  (8 loaders: PDF, text, CSV, JSON, Markdown, HTML, image, audio)
+                              load_document  (7 loaders: PDF, text, JSON, Markdown, HTML, image, audio)
                                       │
                                       ▼
                               chunk_text  (5 strategies: fixed, recursive, sentence, structured, semantic)
@@ -24,7 +24,7 @@ POST /ingest
                               store_vectors  (OpenSearch bulk upsert with HNSW)
 ```
 
-### Query Flow (Phase 2)
+### Query Flow
 ```
 POST /query
     │
@@ -43,7 +43,41 @@ embed_query  →  k-NN search  →  format_context  →  LLM generate
 - **RAG Orchestrator** coordinates: embed query → search → format context → LLM synthesis
 - **Streaming** via Server-Sent Events for real-time response delivery
 
-For full component diagrams and design decisions, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+For full component diagrams and design decisions, see [`docs/architecture.md`](docs/architecture.md).
+
+## Understanding this codebase
+
+Two complementary paths, depending on whether you want to **read** or **explore**.
+
+### Read the docs (linear, narrative)
+
+| File | Purpose |
+|---|---|
+| [`README.md`](README.md) | Quick start, configuration, API surface (you're here) |
+| [`docs/architecture.md`](docs/architecture.md) | Component diagrams, design decisions, phase evolution |
+| [`CLAUDE.md`](CLAUDE.md) | Project status, fragile areas, extension points (also primes Claude Code) |
+| [`TESTING.md`](TESTING.md) | How to run unit / integration / end-to-end tests |
+| [`docs/SPRINT.md`](docs/SPRINT.md) | Day-by-day execution log of the build sprints |
+| [`docs/PHASE-4-DESIGN.md`](docs/PHASE-4-DESIGN.md) | Future-state production architecture (theory only) |
+
+Recommended order for a new contributor: README → CLAUDE.md → architecture.md → pick a fragile area to explore.
+
+### Explore the knowledge graph (interactive, structural)
+
+The repo ships an [Understand-Anything](https://github.com/Lum1104/Understand-Anything) knowledge graph at `.understand-anything/knowledge-graph.json`. It captures every file, class, function, and the import/contains/inherits/tested_by edges between them — plus a 12-step guided tour and 10 architectural layers.
+
+```bash
+# Launch the interactive dashboard
+/understand-anything:understand-dashboard
+```
+
+Use this when you want to see *which test exercises which class*, *which loaders inherit from `BaseLoader`*, or *what depends on `config.py`* — questions a linear doc can't answer cleanly.
+
+To regenerate after significant changes:
+
+```bash
+/understand-anything:understand --full
+```
 
 ## Project Structure
 
@@ -55,7 +89,7 @@ rag-ingestion-pipeline/
 ├── config.py                 # All env var parsing via pydantic-settings
 ├── vector_store.py           # OpenSearch client: index mgmt, upsert, k-NN search
 ├── queue_.py                 # LocalQueue (dev) / SQSQueue (prod)
-├── loaders/                  # 8 document loaders (PDF, text, CSV, JSON, Markdown, HTML, image, audio)
+├── loaders/                  # 7 document loaders (PDF, text, JSON, Markdown, HTML, image, audio)
 ├── chunkers/
 │   ├── base.py               # BaseChunker ABC
 │   ├── fixed.py              # Fixed character windows
@@ -146,7 +180,7 @@ All config is via environment variables (see `.env.example`):
 | `QUEUE_TYPE` | `local` | `sqs` \| `local` |
 | `SQS_QUEUE_URL` | — | Required when `QUEUE_TYPE=sqs` |
 
-### Query Settings (Phase 2)
+### Query Settings
 | Variable | Default | Description |
 |---|---|---|
 | `LLM_PROVIDER` | `anthropic` | `anthropic` \| `openai` \| `bedrock` |
@@ -169,7 +203,7 @@ All config is via environment variables (see `.env.example`):
 | `bedrock` | amazon.titan-embed-text-v1 | 1024 | Pay-per-token |
 | `bedrock` | cohere.embed-english-v3 | 1024 | Pay-per-token |
 
-## LLM Providers (Phase 2)
+## LLM Providers
 
 | Provider | Model | Context Window | Streaming | Cost |
 |---|---|---|---|---|
@@ -214,7 +248,7 @@ GET /ingest/{job_id}
     }
 ```
 
-### Query (Phase 2)
+### Query
 ```bash
 # Query the knowledge base with RAG
 POST /query

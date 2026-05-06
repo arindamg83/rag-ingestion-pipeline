@@ -1,5 +1,4 @@
 {
-  "model": "claude-sonnet-4-5",
   "permissions": {
     "allow": [
       "Read(**)",
@@ -20,6 +19,7 @@
       "Bash(wget:*)"
     ]
   },
+  "model": "claude-sonnet-4-5",
   "hooks": {
     "SessionStart": [
       {
@@ -32,5 +32,8 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "understand-anything@understand-anything": true
   }
 }

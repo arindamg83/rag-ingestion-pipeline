@@ -1,0 +1,5274 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-05-06T17:10:34.573Z",
+  "files": {
+    ".env.example": {
+      "filePath": ".env.example",
+      "contentHash": "687a3b6b5146ac17929aa7fcdaa00c3ac98b57d98d753a4e24e55e768904fa4f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 86,
+      "hasStructuralAnalysis": true
+    },
+    "app.py": {
+      "filePath": "app.py",
+      "contentHash": "0793c26cff4776366a6e78fcb904c89eefed449e99a0a85a2b43517897d62690",
+      "functions": [
+        {
+          "name": "_build_chunker",
+          "params": [
+            "chunker_type",
+            "provider"
+          ],
+          "returnType": "Any",
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "create_app",
+          "params": [
+            "queue",
+            "store",
+            "rag_orchestrator",
+            "app_settings"
+          ],
+          "returnType": "FastAPI",
+          "exported": true,
+          "lineCount": 198
+        }
+      ],
+      "classes": [
+        {
+          "name": "QueryRequest",
+          "methods": [],
+          "properties": [
+            "query",
+            "k",
+            "max_tokens"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "QueryResponse",
+          "methods": [],
+          "properties": [
+            "query",
+            "answer",
+            "sources",
+            "model"
+          ],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "contextlib",
+          "specifiers": [
+            "asynccontextmanager"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "FastAPI",
+            "File",
+            "HTTPException",
+            "Query",
+            "UploadFile"
+          ]
+        },
+        {
+          "source": "fastapi.responses",
+          "specifiers": [
+            "StreamingResponse"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "ChunkerType",
+            "Settings",
+            "default_settings"
+          ]
+        },
+        {
+          "source": "queue_",
+          "specifiers": [
+            "LocalQueue"
+          ]
+        },
+        {
+          "source": "rag",
+          "specifiers": [
+            "RAGOrchestrator",
+            "RAGStreamPrelude"
+          ]
+        },
+        {
+          "source": "vector_store",
+          "specifiers": [
+            "VectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        "QueryRequest",
+        "QueryResponse",
+        "_build_chunker",
+        "create_app"
+      ],
+      "totalLines": 278,
+      "hasStructuralAnalysis": true
+    },
+    "chunkers/__init__.py": {
+      "filePath": "chunkers/__init__.py",
+      "contentHash": "3895a23bd0c444e933579e5081a8533a23ff712e00174cecec9534cbf7bbc552",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": ".base",
+          "specifiers": [
+            "BaseChunker"
+          ]
+        },
+        {
+          "source": ".fixed",
+          "specifiers": [
+            "FixedSizeChunker"
+          ]
+        },
+        {
+          "source": ".recursive",
+          "specifiers": [
+            "RecursiveChunker"
+          ]
+        },
+        {
+          "source": ".semantic",
+          "specifiers": [
+            "SemanticChunker"
+          ]
+        },
+        {
+          "source": ".sentence",
+          "specifiers": [
+            "SentenceChunker"
+          ]
+        },
+        {
+          "source": ".structured",
+          "specifiers": [
+            "StructuredChunker"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "chunkers/base.py": {
+      "filePath": "chunkers/base.py",
+      "contentHash": "fa261f95cae68668eb34f7205e89e6156183b65c543868d0cfdc9880e68816d4",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BaseChunker",
+          "methods": [
+            "chunk",
+            "achunk"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 26
+        }
+      ],
+      "imports": [
+        {
+          "source": "abc",
+          "specifiers": [
+            "ABC",
+            "abstractmethod"
+          ]
+        }
+      ],
+      "exports": [
+        "BaseChunker"
+      ],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "chunkers/fixed.py": {
+      "filePath": "chunkers/fixed.py",
+      "contentHash": "7ad482b11c2b187ad82157aa582f0e62816e247d24938746e5d709fc2ede15e7",
+      "functions": [],
+      "classes": [
+        {
+          "name": "FixedSizeChunker",
+          "methods": [
+            "__init__",
+            "chunk"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 44
+        }
+      ],
+      "imports": [
+        {
+          "source": ".base",
+          "specifiers": [
+            "BaseChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "FixedSizeChunker"
+      ],
+      "totalLines": 76,
+      "hasStructuralAnalysis": true
+    },
+    "chunkers/recursive.py": {
+      "filePath": "chunkers/recursive.py",
+      "contentHash": "4b73786119d2c61b0c8d8b636e4ac898efa2ce52df5758fbc7c691e25998dd20",
+      "functions": [],
+      "classes": [
+        {
+          "name": "RecursiveChunker",
+          "methods": [
+            "__init__",
+            "chunk"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 34
+        }
+      ],
+      "imports": [
+        {
+          "source": "langchain_text_splitters",
+          "specifiers": [
+            "RecursiveCharacterTextSplitter"
+          ]
+        },
+        {
+          "source": ".base",
+          "specifiers": [
+            "BaseChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "RecursiveChunker"
+      ],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "chunkers/semantic.py": {
+      "filePath": "chunkers/semantic.py",
+      "contentHash": "c02e1662235d6b9b9ecda01fede1e67670005e88a9bdba76894c56387011b924",
+      "functions": [],
+      "classes": [
+        {
+          "name": "SemanticChunker",
+          "methods": [
+            "__init__",
+            "chunk",
+            "achunk"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 105
+        }
+      ],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "cost_estimation",
+          "specifiers": [
+            "log_cost_estimate"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        },
+        {
+          "source": ".base",
+          "specifiers": [
+            "BaseChunker"
+          ]
+        },
+        {
+          "source": ".recursive",
+          "specifiers": [
+            "RecursiveChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "SemanticChunker"
+      ],
+      "totalLines": 143,
+      "hasStructuralAnalysis": true
+    },
+    "chunkers/sentence.py": {
+      "filePath": "chunkers/sentence.py",
+      "contentHash": "d3e3ec73d2e1f52ed9fbde04afb9204bda0e2e94b9c0b3fc1c7c1d3e9217c1f4",
+      "functions": [],
+      "classes": [
+        {
+          "name": "SentenceChunker",
+          "methods": [
+            "__init__",
+            "nlp",
+            "chunk"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 93
+        }
+      ],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "spacy",
+          "specifiers": [
+            "spacy"
+          ]
+        },
+        {
+          "source": ".base",
+          "specifiers": [
+            "BaseChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "SentenceChunker"
+      ],
+      "totalLines": 117,
+      "hasStructuralAnalysis": true
+    },
+    "chunkers/structured.py": {
+      "filePath": "chunkers/structured.py",
+      "contentHash": "0d02412b1cc528e9259158b29a96165a5ed684f80650c25d1241eacc48c75359",
+      "functions": [],
+      "classes": [
+        {
+          "name": "_DocType",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "StructuredChunker",
+          "methods": [
+            "__init__",
+            "_detect_type",
+            "_chunk_markdown",
+            "_chunk_html",
+            "chunk"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 102
+        }
+      ],
+      "imports": [
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "enum",
+          "specifiers": [
+            "Enum",
+            "auto"
+          ]
+        },
+        {
+          "source": ".base",
+          "specifiers": [
+            "BaseChunker"
+          ]
+        },
+        {
+          "source": ".recursive",
+          "specifiers": [
+            "RecursiveChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "_DocType",
+        "StructuredChunker"
+      ],
+      "totalLines": 140,
+      "hasStructuralAnalysis": true
+    },
+    "config.py": {
+      "filePath": "config.py",
+      "contentHash": "877853fbc6e32e6794bfd24b00825fde9c972e11c1eb31f9faa896b69f162b9e",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Settings",
+          "methods": [
+            "derive_opensearch_index"
+          ],
+          "properties": [
+            "embedding_provider",
+            "embedding_model",
+            "chunker",
+            "loader_type",
+            "whisper_provider",
+            "whisper_model",
+            "whisper_device",
+            "tesseract_cmd",
+            "opensearch_url",
+            "opensearch_index",
+            "queue_type",
+            "sqs_queue_url",
+            "openai_api_key",
+            "anthropic_api_key",
+            "aws_region",
+            "llm_provider",
+            "llm_model"
+          ],
+          "exported": true,
+          "lineCount": 75
+        }
+      ],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Literal"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "model_validator"
+          ]
+        },
+        {
+          "source": "pydantic_settings",
+          "specifiers": [
+            "BaseSettings",
+            "SettingsConfigDict"
+          ]
+        }
+      ],
+      "exports": [
+        "Settings"
+      ],
+      "totalLines": 118,
+      "hasStructuralAnalysis": true
+    },
+    "cost_estimation.py": {
+      "filePath": "cost_estimation.py",
+      "contentHash": "e2ab8e568c17be6af452e5e050c36bad39fa1cd7e0954ea1963b6a21fa201d66",
+      "functions": [
+        {
+          "name": "estimate_tokens",
+          "params": [
+            "texts"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "get_provider_key",
+          "params": [
+            "provider_name"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "estimate_cost",
+          "params": [
+            "texts",
+            "provider_name"
+          ],
+          "returnType": "CostEstimate",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "log_cost_estimate",
+          "params": [
+            "texts",
+            "provider_name",
+            "operation"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 27
+        }
+      ],
+      "classes": [
+        {
+          "name": "CostEstimate",
+          "methods": [],
+          "properties": [
+            "num_texts",
+            "total_chars",
+            "estimated_tokens",
+            "estimated_cost_usd",
+            "provider_key"
+          ],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        }
+      ],
+      "exports": [
+        "CostEstimate",
+        "estimate_tokens",
+        "get_provider_key",
+        "estimate_cost",
+        "log_cost_estimate"
+      ],
+      "totalLines": 124,
+      "hasStructuralAnalysis": true
+    },
+    "embedding_comparison.py": {
+      "filePath": "embedding_comparison.py",
+      "contentHash": "2065e2fee3705fb8bde014aded1cf10f483ff396751dcea26ca300363ee87168",
+      "functions": [
+        {
+          "name": "cosine_similarity",
+          "params": [
+            "vec_a",
+            "vec_b"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "run_provider_comparison",
+          "params": [
+            "provider",
+            "sentences"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 29
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "dotenv",
+          "specifiers": [
+            "load_dotenv"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        },
+        {
+          "source": "embedding_providers.bedrock_provider",
+          "specifiers": [
+            "BedrockProvider"
+          ]
+        },
+        {
+          "source": "embedding_providers.local_provider",
+          "specifiers": [
+            "LocalProvider"
+          ]
+        },
+        {
+          "source": "embedding_providers.openai_provider",
+          "specifiers": [
+            "OpenAIProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "cosine_similarity",
+        "run_provider_comparison",
+        "main"
+      ],
+      "totalLines": 119,
+      "hasStructuralAnalysis": true
+    },
+    "embedding_providers/__init__.py": {
+      "filePath": "embedding_providers/__init__.py",
+      "contentHash": "56d62570a0ad4d5c0a7ea5925fe13b4feea5ce0c2456489a9aee20323e9ae342",
+      "functions": [],
+      "classes": [
+        {
+          "name": "EmbeddingProviderFactory",
+          "methods": [
+            "create"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 44
+        }
+      ],
+      "imports": [
+        {
+          "source": "config",
+          "specifiers": [
+            "MODEL_DIMENSIONS",
+            "Settings"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        },
+        {
+          "source": "embedding_providers.bedrock_provider",
+          "specifiers": [
+            "BedrockProvider"
+          ]
+        },
+        {
+          "source": "embedding_providers.local_provider",
+          "specifiers": [
+            "LocalProvider"
+          ]
+        },
+        {
+          "source": "embedding_providers.openai_provider",
+          "specifiers": [
+            "OpenAIProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "EmbeddingProviderFactory"
+      ],
+      "totalLines": 67,
+      "hasStructuralAnalysis": true
+    },
+    "embedding_providers/base.py": {
+      "filePath": "embedding_providers/base.py",
+      "contentHash": "48d52cbaa9f02ab963d3f425a39036be48083688350672f3f0a229431e32e3fb",
+      "functions": [],
+      "classes": [
+        {
+          "name": "EmbeddingProvider",
+          "methods": [
+            "provider_name",
+            "dimensions",
+            "embed"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 37
+        }
+      ],
+      "imports": [
+        {
+          "source": "abc",
+          "specifiers": [
+            "ABC",
+            "abstractmethod"
+          ]
+        }
+      ],
+      "exports": [
+        "EmbeddingProvider"
+      ],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "embedding_providers/bedrock_provider.py": {
+      "filePath": "embedding_providers/bedrock_provider.py",
+      "contentHash": "dff2dc0ca86ecf6c16510b684ea6f198c8f61fa40f44e83d348ed802c3f023d2",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BedrockProvider",
+          "methods": [
+            "__init__",
+            "provider_name",
+            "dimensions",
+            "embed"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 53
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "boto3",
+          "specifiers": [
+            "boto3"
+          ]
+        },
+        {
+          "source": "botocore.exceptions",
+          "specifiers": [
+            "ClientError"
+          ]
+        },
+        {
+          "source": "tenacity",
+          "specifiers": [
+            "retry",
+            "stop_after_attempt",
+            "wait_exponential",
+            "retry_if_exception_type"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "settings"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "BedrockProvider"
+      ],
+      "totalLines": 66,
+      "hasStructuralAnalysis": true
+    },
+    "embedding_providers/local_provider.py": {
+      "filePath": "embedding_providers/local_provider.py",
+      "contentHash": "357e32f174cf3591f94641159e5d542dafbb7f89adc37511e3943eeb3ef0d64d",
+      "functions": [],
+      "classes": [
+        {
+          "name": "LocalProvider",
+          "methods": [
+            "__init__",
+            "provider_name",
+            "dimensions",
+            "embed"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 33
+        }
+      ],
+      "imports": [
+        {
+          "source": "sentence_transformers",
+          "specifiers": [
+            "SentenceTransformer"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "LocalProvider"
+      ],
+      "totalLines": 41,
+      "hasStructuralAnalysis": true
+    },
+    "embedding_providers/openai_provider.py": {
+      "filePath": "embedding_providers/openai_provider.py",
+      "contentHash": "b0167e010b10381e798ad43d23b89ceef84a4e9bfd0ba4959a8363097fe441ac",
+      "functions": [],
+      "classes": [
+        {
+          "name": "OpenAIProvider",
+          "methods": [
+            "__init__",
+            "provider_name",
+            "dimensions",
+            "embed"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 42
+        }
+      ],
+      "imports": [
+        {
+          "source": "openai",
+          "specifiers": [
+            "OpenAI",
+            "RateLimitError"
+          ]
+        },
+        {
+          "source": "tenacity",
+          "specifiers": [
+            "retry",
+            "stop_after_attempt",
+            "wait_exponential",
+            "retry_if_exception_type"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "settings"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "OpenAIProvider"
+      ],
+      "totalLines": 52,
+      "hasStructuralAnalysis": true
+    },
+    "llm_providers/__init__.py": {
+      "filePath": "llm_providers/__init__.py",
+      "contentHash": "ed44315f9250ee6079e3db23f97924ade8ed3357f0890b74d959c9b81f6cfd94",
+      "functions": [],
+      "classes": [
+        {
+          "name": "LLMProviderFactory",
+          "methods": [
+            "create"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 37
+        }
+      ],
+      "imports": [
+        {
+          "source": "config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "llm_providers.anthropic",
+          "specifiers": [
+            "AnthropicProvider"
+          ]
+        },
+        {
+          "source": "llm_providers.base",
+          "specifiers": [
+            "BaseLLMProvider"
+          ]
+        },
+        {
+          "source": "llm_providers.bedrock",
+          "specifiers": [
+            "BedrockProvider"
+          ]
+        },
+        {
+          "source": "llm_providers.openai",
+          "specifiers": [
+            "OpenAIProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "LLMProviderFactory"
+      ],
+      "totalLines": 56,
+      "hasStructuralAnalysis": true
+    },
+    "llm_providers/anthropic.py": {
+      "filePath": "llm_providers/anthropic.py",
+      "contentHash": "635cfec254710a6f27926262291552211f254758a31af7433eaee2f471aab495",
+      "functions": [],
+      "classes": [
+        {
+          "name": "AnthropicProvider",
+          "methods": [
+            "__init__",
+            "provider_name",
+            "model",
+            "generate",
+            "stream"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 110
+        }
+      ],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "AsyncIterator"
+          ]
+        },
+        {
+          "source": "anthropic",
+          "specifiers": [
+            "Anthropic",
+            "APIConnectionError",
+            "APIError"
+          ]
+        },
+        {
+          "source": "llm_providers.base",
+          "specifiers": [
+            "BaseLLMProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "AnthropicProvider"
+      ],
+      "totalLines": 121,
+      "hasStructuralAnalysis": true
+    },
+    "llm_providers/base.py": {
+      "filePath": "llm_providers/base.py",
+      "contentHash": "5eb12acbc1cfe97bf3cef13ef1a7bee95513df0c52e3b750e84db83a50fe28c5",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BaseLLMProvider",
+          "methods": [
+            "provider_name",
+            "model",
+            "generate",
+            "stream"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 56
+        }
+      ],
+      "imports": [
+        {
+          "source": "abc",
+          "specifiers": [
+            "ABC",
+            "abstractmethod"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "AsyncIterator"
+          ]
+        }
+      ],
+      "exports": [
+        "BaseLLMProvider"
+      ],
+      "totalLines": 63,
+      "hasStructuralAnalysis": true
+    },
+    "llm_providers/bedrock.py": {
+      "filePath": "llm_providers/bedrock.py",
+      "contentHash": "0bdef1cb82be955f845ac3421358c7fb86503f1965dac105697e16a5de759e63",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BedrockProvider",
+          "methods": [
+            "__init__",
+            "provider_name",
+            "model",
+            "generate",
+            "stream"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 133
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "AsyncIterator"
+          ]
+        },
+        {
+          "source": "boto3",
+          "specifiers": [
+            "boto3"
+          ]
+        },
+        {
+          "source": "botocore.exceptions",
+          "specifiers": [
+            "ClientError"
+          ]
+        },
+        {
+          "source": "llm_providers.base",
+          "specifiers": [
+            "BaseLLMProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "BedrockProvider"
+      ],
+      "totalLines": 145,
+      "hasStructuralAnalysis": true
+    },
+    "llm_providers/openai.py": {
+      "filePath": "llm_providers/openai.py",
+      "contentHash": "4576dc3a671c48acc390f6a0b145b5f94eae5cad5f299cbb0efe9218254f7575",
+      "functions": [],
+      "classes": [
+        {
+          "name": "OpenAIProvider",
+          "methods": [
+            "__init__",
+            "provider_name",
+            "model",
+            "generate",
+            "stream"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 117
+        }
+      ],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "AsyncIterator"
+          ]
+        },
+        {
+          "source": "openai",
+          "specifiers": [
+            "APIConnectionError",
+            "APIError",
+            "OpenAI"
+          ]
+        },
+        {
+          "source": "llm_providers.base",
+          "specifiers": [
+            "BaseLLMProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "OpenAIProvider"
+      ],
+      "totalLines": 128,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/__init__.py": {
+      "filePath": "loaders/__init__.py",
+      "contentHash": "61b12202b1a6c1dc698d69e443306c086628fb532575c9e77952d234d36f3966",
+      "functions": [
+        {
+          "name": "get_loader_for_file",
+          "params": [
+            "filename",
+            "settings"
+          ],
+          "returnType": "BaseLoader",
+          "exported": true,
+          "lineCount": 41
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "typing",
+          "specifiers": [
+            "TYPE_CHECKING"
+          ]
+        },
+        {
+          "source": "loaders.audio",
+          "specifiers": [
+            "AudioLoader"
+          ]
+        },
+        {
+          "source": "loaders.base",
+          "specifiers": [
+            "BaseLoader"
+          ]
+        },
+        {
+          "source": "loaders.image",
+          "specifiers": [
+            "ImageLoader"
+          ]
+        },
+        {
+          "source": "loaders.json_loader",
+          "specifiers": [
+            "JsonLoader"
+          ]
+        },
+        {
+          "source": "loaders.markdown",
+          "specifiers": [
+            "MarkdownLoader"
+          ]
+        },
+        {
+          "source": "loaders.pdf",
+          "specifiers": [
+            "PdfLoader"
+          ]
+        },
+        {
+          "source": "loaders.text",
+          "specifiers": [
+            "TextLoader"
+          ]
+        },
+        {
+          "source": "loaders.web",
+          "specifiers": [
+            "WebLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "get_loader_for_file"
+      ],
+      "totalLines": 108,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/audio.py": {
+      "filePath": "loaders/audio.py",
+      "contentHash": "51a798b444accbe87bbbd6f8e97e4581e2711b98d4ce89cb18f2535059aab50d",
+      "functions": [],
+      "classes": [
+        {
+          "name": "AudioLoader",
+          "methods": [
+            "__init__",
+            "supported_extensions",
+            "loader_name",
+            "load",
+            "_estimate_audio_duration",
+            "_transcribe_with_api",
+            "_transcribe_with_local"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 170
+        }
+      ],
+      "imports": [
+        {
+          "source": "io",
+          "specifiers": [
+            "io"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "loaders.base",
+          "specifiers": [
+            "BaseLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "AudioLoader"
+      ],
+      "totalLines": 200,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/base.py": {
+      "filePath": "loaders/base.py",
+      "contentHash": "20008529a7ef9a41d758ea9049445d8e77728f6bea920a22b871d75bbe486a87",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BaseLoader",
+          "methods": [
+            "supported_extensions",
+            "loader_name",
+            "load"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 38
+        }
+      ],
+      "imports": [
+        {
+          "source": "abc",
+          "specifiers": [
+            "ABC",
+            "abstractmethod"
+          ]
+        }
+      ],
+      "exports": [
+        "BaseLoader"
+      ],
+      "totalLines": 49,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/image.py": {
+      "filePath": "loaders/image.py",
+      "contentHash": "4d8d7f1e5c7b8919d0854027f5050bea0145d82ff2d451ba7a913f5ce099de7f",
+      "functions": [],
+      "classes": [
+        {
+          "name": "ImageLoader",
+          "methods": [
+            "__init__",
+            "supported_extensions",
+            "loader_name",
+            "load",
+            "_preprocess_image"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 98
+        }
+      ],
+      "imports": [
+        {
+          "source": "io",
+          "specifiers": [
+            "io"
+          ]
+        },
+        {
+          "source": "loaders.base",
+          "specifiers": [
+            "BaseLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "ImageLoader"
+      ],
+      "totalLines": 120,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/json_loader.py": {
+      "filePath": "loaders/json_loader.py",
+      "contentHash": "f5f51ee9bae48a62413f5550379534485af4d75b4b56dd69ad9fdfdb444c096d",
+      "functions": [],
+      "classes": [
+        {
+          "name": "JsonLoader",
+          "methods": [
+            "supported_extensions",
+            "loader_name",
+            "load",
+            "_extract_text"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 73
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "loaders.base",
+          "specifiers": [
+            "BaseLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "JsonLoader"
+      ],
+      "totalLines": 81,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/markdown.py": {
+      "filePath": "loaders/markdown.py",
+      "contentHash": "aac9f9e5d8761a3335387c063b541bae60ce9ab22adee2b11534d21f409c7523",
+      "functions": [],
+      "classes": [
+        {
+          "name": "MarkdownLoader",
+          "methods": [
+            "supported_extensions",
+            "loader_name",
+            "load"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 59
+        }
+      ],
+      "imports": [
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "loaders.base",
+          "specifiers": [
+            "BaseLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "MarkdownLoader"
+      ],
+      "totalLines": 67,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/pdf.py": {
+      "filePath": "loaders/pdf.py",
+      "contentHash": "e6e9029a36a462bb2f1e0474c60213c7aef43f0c893a893d3ac4d883eb950359",
+      "functions": [],
+      "classes": [
+        {
+          "name": "PdfLoader",
+          "methods": [
+            "supported_extensions",
+            "loader_name",
+            "load"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 28
+        }
+      ],
+      "imports": [
+        {
+          "source": "io",
+          "specifiers": [
+            "io"
+          ]
+        },
+        {
+          "source": "pypdf",
+          "specifiers": [
+            "pypdf"
+          ]
+        },
+        {
+          "source": "loaders.base",
+          "specifiers": [
+            "BaseLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "PdfLoader"
+      ],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/text.py": {
+      "filePath": "loaders/text.py",
+      "contentHash": "178b5105f69c85e3402182d33d0f461b08236a54e3f3e36f395a3e34e1360d5e",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TextLoader",
+          "methods": [
+            "supported_extensions",
+            "loader_name",
+            "load"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 26
+        }
+      ],
+      "imports": [
+        {
+          "source": "loaders.base",
+          "specifiers": [
+            "BaseLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TextLoader"
+      ],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "loaders/web.py": {
+      "filePath": "loaders/web.py",
+      "contentHash": "2d605dfc7244303117f92a97b1a8191f2263406b6fe75db3d9a03a484b36dc75",
+      "functions": [],
+      "classes": [
+        {
+          "name": "WebLoader",
+          "methods": [
+            "supported_extensions",
+            "loader_name",
+            "load"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 56
+        }
+      ],
+      "imports": [
+        {
+          "source": "loaders.base",
+          "specifiers": [
+            "BaseLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "WebLoader"
+      ],
+      "totalLines": 72,
+      "hasStructuralAnalysis": true
+    },
+    "pipeline.py": {
+      "filePath": "pipeline.py",
+      "contentHash": "435d0a958190a213b0d7a0bb0ba80e5769a3b11f411bbf31a9b622b9d9d3ec3c",
+      "functions": [
+        {
+          "name": "compute_document_id",
+          "params": [
+            "content"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "load_document",
+          "params": [
+            "content",
+            "filename",
+            "settings"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "ingest",
+          "params": [
+            "content",
+            "filename",
+            "store",
+            "provider",
+            "chunker",
+            "settings"
+          ],
+          "returnType": "IngestionResult",
+          "exported": true,
+          "lineCount": 67
+        },
+        {
+          "name": "_embed_with_retry",
+          "params": [
+            "provider",
+            "texts"
+          ],
+          "returnType": "list[list[float]]",
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "IngestionResult",
+          "methods": [],
+          "properties": [
+            "document_id",
+            "chunk_count",
+            "provider",
+            "already_existed"
+          ],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "tenacity",
+          "specifiers": [
+            "retry",
+            "stop_after_attempt",
+            "wait_exponential"
+          ]
+        },
+        {
+          "source": "chunkers.base",
+          "specifiers": [
+            "BaseChunker"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "cost_estimation",
+          "specifiers": [
+            "log_cost_estimate"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        },
+        {
+          "source": "loaders",
+          "specifiers": [
+            "get_loader_for_file"
+          ]
+        },
+        {
+          "source": "vector_store",
+          "specifiers": [
+            "ChunkVector",
+            "VectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        "IngestionResult",
+        "compute_document_id",
+        "load_document",
+        "ingest",
+        "_embed_with_retry"
+      ],
+      "totalLines": 155,
+      "hasStructuralAnalysis": true
+    },
+    "queue_.py": {
+      "filePath": "queue_.py",
+      "contentHash": "4b0077271e21a234fa00209d8cb2678626b4098aae0e2d368a657229f18e885f",
+      "functions": [],
+      "classes": [
+        {
+          "name": "JobStatus",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "JobResult",
+          "methods": [],
+          "properties": [
+            "status",
+            "document_id",
+            "chunk_count",
+            "provider",
+            "error"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "LocalQueue",
+          "methods": [
+            "__init__",
+            "enqueue",
+            "get_status",
+            "_process"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 66
+        }
+      ],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass",
+            "field"
+          ]
+        },
+        {
+          "source": "enum",
+          "specifiers": [
+            "Enum"
+          ]
+        },
+        {
+          "source": "chunkers.base",
+          "specifiers": [
+            "BaseChunker"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        },
+        {
+          "source": "pipeline",
+          "specifiers": [
+            "IngestionResult",
+            "ingest"
+          ]
+        },
+        {
+          "source": "vector_store",
+          "specifiers": [
+            "VectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        "JobStatus",
+        "JobResult",
+        "LocalQueue"
+      ],
+      "totalLines": 115,
+      "hasStructuralAnalysis": true
+    },
+    "rag.py": {
+      "filePath": "rag.py",
+      "contentHash": "4d8dfcf7ce2118b00d9928a272ba53349dd35974ae55e60d153b2eeb7cdb827c",
+      "functions": [],
+      "classes": [
+        {
+          "name": "RAGResponse",
+          "methods": [],
+          "properties": [
+            "query",
+            "answer",
+            "sources",
+            "model"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "RAGStreamPrelude",
+          "methods": [],
+          "properties": [
+            "sources",
+            "model"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "RAGOrchestrator",
+          "methods": [
+            "__init__",
+            "query",
+            "stream",
+            "_validate",
+            "_retrieve",
+            "_format_context",
+            "_build_prompt"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 166
+        }
+      ],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "AsyncIterator"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        },
+        {
+          "source": "llm_providers.base",
+          "specifiers": [
+            "BaseLLMProvider"
+          ]
+        },
+        {
+          "source": "vector_store",
+          "specifiers": [
+            "SearchResult",
+            "VectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        "RAGResponse",
+        "RAGStreamPrelude",
+        "RAGOrchestrator"
+      ],
+      "totalLines": 219,
+      "hasStructuralAnalysis": true
+    },
+    "requirements.in": {
+      "filePath": "requirements.in",
+      "contentHash": "6075c253a9d8c2a874b8d00ba3be2f904229c3e25e9827c130056a4c72c986c4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 31,
+      "hasStructuralAnalysis": false
+    },
+    "smoke_test_day1.py": {
+      "filePath": "smoke_test_day1.py",
+      "contentHash": "34feb6d6663cadfbf177fd52bb08bd4dcb1f4da4bd2085d3976b48da7c069f90",
+      "functions": [
+        {
+          "name": "main",
+          "params": [],
+          "exported": true,
+          "lineCount": 142
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "opensearchpy._async.client",
+          "specifiers": [
+            "AsyncOpenSearch"
+          ]
+        },
+        {
+          "source": "chunkers",
+          "specifiers": [
+            "ChunkerFactory"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "embedding_providers",
+          "specifiers": [
+            "EmbeddingProviderFactory"
+          ]
+        },
+        {
+          "source": "llm_providers",
+          "specifiers": [
+            "AnthropicProvider"
+          ]
+        },
+        {
+          "source": "vector_store",
+          "specifiers": [
+            "ChunkVector",
+            "VectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 168,
+      "hasStructuralAnalysis": true
+    },
+    "tests/__init__.py": {
+      "filePath": "tests/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_app.py": {
+      "filePath": "tests/test_app.py",
+      "contentHash": "03792a2ba4d0abafb2f7199ee2c0aa2c15da8d851e8221f8c65170830a5f4c34",
+      "functions": [
+        {
+          "name": "mock_queue",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "mock_store",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "app",
+          "params": [
+            "mock_queue",
+            "mock_store"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "client",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_ingest_returns_202",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ingest_returns_job_id",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ingest_calls_enqueue_with_file_content",
+          "params": [
+            "client",
+            "mock_queue"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ingest_without_file_returns_422",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_get_job_status_returns_200",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_get_job_status_returns_status_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_get_job_status_returns_chunk_count",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_get_job_status_returns_404_for_unknown_job",
+          "params": [
+            "client",
+            "mock_queue"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_health_returns_200",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_health_reports_opensearch_ok",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_health_reports_opensearch_error_when_unreachable",
+          "params": [
+            "client",
+            "mock_store"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_health_returns_200_even_when_degraded",
+          "params": [
+            "client",
+            "mock_store"
+          ],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "ASGITransport",
+            "AsyncClient"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock",
+            "MagicMock"
+          ]
+        },
+        {
+          "source": "app",
+          "specifiers": [
+            "create_app"
+          ]
+        },
+        {
+          "source": "queue_",
+          "specifiers": [
+            "JobResult",
+            "JobStatus"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_queue",
+        "mock_store",
+        "app",
+        "client",
+        "test_ingest_returns_202",
+        "test_ingest_returns_job_id",
+        "test_ingest_calls_enqueue_with_file_content",
+        "test_ingest_without_file_returns_422",
+        "test_get_job_status_returns_200",
+        "test_get_job_status_returns_status_field",
+        "test_get_job_status_returns_chunk_count",
+        "test_get_job_status_returns_404_for_unknown_job",
+        "test_health_returns_200",
+        "test_health_reports_opensearch_ok",
+        "test_health_reports_opensearch_error_when_unreachable",
+        "test_health_returns_200_even_when_degraded"
+      ],
+      "totalLines": 129,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_app_query.py": {
+      "filePath": "tests/test_app_query.py",
+      "contentHash": "0103de15df563349770bef5e522aa4db94e9a2d61009acddf93cbf8e7e4dfffd",
+      "functions": [
+        {
+          "name": "mock_rag_orchestrator",
+          "params": [],
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "mock_store",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "mock_queue",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "app",
+          "params": [
+            "mock_queue",
+            "mock_store",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "client",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_query_returns_200",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_query_returns_answer_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_query_returns_query_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_query_returns_model_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_query_returns_sources_list",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_query_source_format",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "test_query_calls_rag_orchestrator",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_query_uses_default_k_value",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_query_uses_default_max_tokens",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_query_returns_400_on_empty_query",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_query_returns_422_on_missing_query",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_query_returns_422_on_invalid_k",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_query_returns_422_on_invalid_max_tokens",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_query_returns_400_on_value_error",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_query_returns_500_on_runtime_error",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_query_returns_500_on_unexpected_error",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_query_with_no_results",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "test_query_integration_with_multiple_sources",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 60
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "ASGITransport",
+            "AsyncClient"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock",
+            "MagicMock"
+          ]
+        },
+        {
+          "source": "app",
+          "specifiers": [
+            "create_app"
+          ]
+        },
+        {
+          "source": "rag",
+          "specifiers": [
+            "RAGResponse"
+          ]
+        },
+        {
+          "source": "vector_store",
+          "specifiers": [
+            "SearchResult"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_rag_orchestrator",
+        "mock_store",
+        "mock_queue",
+        "app",
+        "client",
+        "test_query_returns_200",
+        "test_query_returns_answer_field",
+        "test_query_returns_query_field",
+        "test_query_returns_model_field",
+        "test_query_returns_sources_list",
+        "test_query_source_format",
+        "test_query_calls_rag_orchestrator",
+        "test_query_uses_default_k_value",
+        "test_query_uses_default_max_tokens",
+        "test_query_returns_400_on_empty_query",
+        "test_query_returns_422_on_missing_query",
+        "test_query_returns_422_on_invalid_k",
+        "test_query_returns_422_on_invalid_max_tokens",
+        "test_query_returns_400_on_value_error",
+        "test_query_returns_500_on_runtime_error",
+        "test_query_returns_500_on_unexpected_error",
+        "test_query_with_no_results",
+        "test_query_integration_with_multiple_sources"
+      ],
+      "totalLines": 373,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_config.py": {
+      "filePath": "tests/test_config.py",
+      "contentHash": "c5c2d4473a07727ee01b9bba594cc888cf0b4871dcc16aae174538761fdbac8b",
+      "functions": [
+        {
+          "name": "clean_env",
+          "params": [
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "make",
+          "params": [
+            "**kwargs"
+          ],
+          "returnType": "Settings",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_default_embedding_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_default_embedding_model",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_default_chunker",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_default_queue_type",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_default_opensearch_url",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_invalid_embedding_provider_raises",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_invalid_chunker_raises",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_invalid_queue_type_raises",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_unknown_model_without_explicit_index_raises",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_index_derived_local_minilm",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_index_derived_local_mpnet",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_index_derived_local_bge",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_index_derived_openai_small",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_index_derived_openai_large",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_index_derived_bedrock_titan",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_index_derived_bedrock_cohere",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_explicit_index_overrides_derivation",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_unknown_model_allowed_when_index_explicit",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_explicit_index_logs_warning",
+          "params": [
+            "caplog"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_derived_index_does_not_log_warning",
+          "params": [
+            "caplog"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "ValidationError"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "Settings"
+          ]
+        }
+      ],
+      "exports": [
+        "clean_env",
+        "make",
+        "test_default_embedding_provider",
+        "test_default_embedding_model",
+        "test_default_chunker",
+        "test_default_queue_type",
+        "test_default_opensearch_url",
+        "test_invalid_embedding_provider_raises",
+        "test_invalid_chunker_raises",
+        "test_invalid_queue_type_raises",
+        "test_unknown_model_without_explicit_index_raises",
+        "test_index_derived_local_minilm",
+        "test_index_derived_local_mpnet",
+        "test_index_derived_local_bge",
+        "test_index_derived_openai_small",
+        "test_index_derived_openai_large",
+        "test_index_derived_bedrock_titan",
+        "test_index_derived_bedrock_cohere",
+        "test_explicit_index_overrides_derivation",
+        "test_unknown_model_allowed_when_index_explicit",
+        "test_explicit_index_logs_warning",
+        "test_derived_index_does_not_log_warning"
+      ],
+      "totalLines": 152,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_cost_estimation.py": {
+      "filePath": "tests/test_cost_estimation.py",
+      "contentHash": "f0294eafda28ff840a456728db6527ae9e9f31bf54fc88adf43e7e4b56733ad6",
+      "functions": [
+        {
+          "name": "test_estimate_tokens_empty_list",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_estimate_tokens_single_text",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_estimate_tokens_multiple_texts",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_get_provider_key_openai_small",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_get_provider_key_openai_large",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_get_provider_key_bedrock_titan",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_get_provider_key_bedrock_cohere",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_get_provider_key_local",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_get_provider_key_unknown",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_estimate_cost_local_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_estimate_cost_openai_small",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_estimate_cost_openai_large",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_log_cost_estimate_local",
+          "params": [
+            "caplog"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_log_cost_estimate_openai",
+          "params": [
+            "caplog"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_log_cost_estimate_warns_on_high_cost",
+          "params": [
+            "caplog"
+          ],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "cost_estimation",
+          "specifiers": [
+            "estimate_cost",
+            "estimate_tokens",
+            "get_provider_key",
+            "log_cost_estimate"
+          ]
+        }
+      ],
+      "exports": [
+        "test_estimate_tokens_empty_list",
+        "test_estimate_tokens_single_text",
+        "test_estimate_tokens_multiple_texts",
+        "test_get_provider_key_openai_small",
+        "test_get_provider_key_openai_large",
+        "test_get_provider_key_bedrock_titan",
+        "test_get_provider_key_bedrock_cohere",
+        "test_get_provider_key_local",
+        "test_get_provider_key_unknown",
+        "test_estimate_cost_local_provider",
+        "test_estimate_cost_openai_small",
+        "test_estimate_cost_openai_large",
+        "test_log_cost_estimate_local",
+        "test_log_cost_estimate_openai",
+        "test_log_cost_estimate_warns_on_high_cost"
+      ],
+      "totalLines": 107,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_fixed_chunker.py": {
+      "filePath": "tests/test_fixed_chunker.py",
+      "contentHash": "1c99042c28e3260db927eeb8a1c32a320b7682c92588cd56169e07f6f56f2491",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestFixedSizeChunker",
+          "methods": [
+            "test_empty_string_returns_empty_list",
+            "test_text_shorter_than_chunk_size_returns_single_chunk",
+            "test_1000_chars_produces_3_chunks",
+            "test_overlap_content_matches_between_consecutive_chunks",
+            "test_last_chunk_contains_remaining_text",
+            "test_exact_chunk_size_produces_trailing_overlap_chunk",
+            "test_no_overlap_produces_clean_splits"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 44
+        },
+        {
+          "name": "TestFixedSizeChunkerValidation",
+          "methods": [
+            "test_zero_chunk_size_raises",
+            "test_negative_overlap_raises",
+            "test_overlap_equal_to_chunk_size_raises",
+            "test_overlap_greater_than_chunk_size_raises"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "chunkers.fixed",
+          "specifiers": [
+            "FixedSizeChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "TestFixedSizeChunker",
+        "TestFixedSizeChunkerValidation"
+      ],
+      "totalLines": 72,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_integration.py": {
+      "filePath": "tests/test_integration.py",
+      "contentHash": "f64a64aea9405f452a0d9c63e23343def2ca7cc88ac965384e332e75cf96966a",
+      "functions": [
+        {
+          "name": "opensearch_available",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "_require_opensearch",
+          "params": [
+            "opensearch_available"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "embedding_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "vector_store",
+          "params": [
+            "embedding_provider"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "test_search_finds_semantically_similar_chunks",
+          "params": [
+            "vector_store",
+            "embedding_provider"
+          ],
+          "exported": true,
+          "lineCount": 39
+        },
+        {
+          "name": "test_rag_orchestrator_end_to_end",
+          "params": [
+            "vector_store",
+            "embedding_provider"
+          ],
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "test_rag_query_returns_no_results_message_for_empty_index",
+          "params": [
+            "vector_store",
+            "embedding_provider"
+          ],
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "test_bulk_upsert_overwrites_same_chunk_id",
+          "params": [
+            "vector_store",
+            "embedding_provider"
+          ],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "test_rag_stream_yields_prelude_then_content",
+          "params": [
+            "vector_store",
+            "embedding_provider"
+          ],
+          "exported": true,
+          "lineCount": 45
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        }
+      ],
+      "exports": [
+        "opensearch_available",
+        "_require_opensearch",
+        "embedding_provider",
+        "vector_store",
+        "test_search_finds_semantically_similar_chunks",
+        "test_rag_orchestrator_end_to_end",
+        "test_rag_query_returns_no_results_message_for_empty_index",
+        "test_bulk_upsert_overwrites_same_chunk_id",
+        "test_rag_stream_yields_prelude_then_content"
+      ],
+      "totalLines": 285,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_llm_providers.py": {
+      "filePath": "tests/test_llm_providers.py",
+      "contentHash": "e289cbbf96798747b3c2a78ab8bc8345ce3fdfddcd6710b66626bd6b20eea1cd",
+      "functions": [
+        {
+          "name": "test_base_llm_provider_is_abstract",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "build_anthropic",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "build_openai",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "build_bedrock",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_anthropic_accepts_api_key",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_anthropic_reads_env_var",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_anthropic_raises_when_no_api_key",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_openai_accepts_api_key",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_openai_reads_env_var",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_openai_raises_when_no_api_key",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_bedrock_uses_provided_region",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_bedrock_provider_name_includes_model",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "any_provider",
+          "params": [
+            "request"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_generate_rejects_empty_prompt",
+          "params": [
+            "any_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_generate_rejects_whitespace_prompt",
+          "params": [
+            "any_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_generate_rejects_zero_max_tokens",
+          "params": [
+            "any_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_generate_rejects_negative_max_tokens",
+          "params": [
+            "any_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_anthropic_generate_returns_text",
+          "params": [],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_anthropic_generate_raises_on_empty_response",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_anthropic_generate_wraps_connection_error",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_anthropic_generate_wraps_api_error",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_openai_generate_returns_text",
+          "params": [],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "test_openai_generate_raises_on_empty_choices",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_openai_generate_raises_on_empty_content",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_openai_generate_wraps_connection_error",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "_bedrock_response",
+          "params": [
+            "text"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_bedrock_generate_returns_text",
+          "params": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_bedrock_generate_raises_on_empty_content",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_bedrock_generate_wraps_networking_error_as_connection_error",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_bedrock_generate_wraps_other_client_errors_as_runtime_error",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_anthropic_stream_yields_chunks",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_openai_stream_yields_chunks",
+          "params": [],
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "test_bedrock_stream_yields_text_deltas",
+          "params": [],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "test_factory_creates_anthropic_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_factory_creates_openai_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_factory_creates_bedrock_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_factory_rejects_unknown_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock",
+            "patch"
+          ]
+        },
+        {
+          "source": "anthropic",
+          "specifiers": [
+            "anthropic"
+          ]
+        },
+        {
+          "source": "openai",
+          "specifiers": [
+            "openai"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "botocore.exceptions",
+          "specifiers": [
+            "ClientError"
+          ]
+        },
+        {
+          "source": "llm_providers",
+          "specifiers": [
+            "AnthropicProvider",
+            "BaseLLMProvider",
+            "BedrockProvider",
+            "LLMProviderFactory",
+            "OpenAIProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "test_base_llm_provider_is_abstract",
+        "build_anthropic",
+        "build_openai",
+        "build_bedrock",
+        "test_anthropic_accepts_api_key",
+        "test_anthropic_reads_env_var",
+        "test_anthropic_raises_when_no_api_key",
+        "test_openai_accepts_api_key",
+        "test_openai_reads_env_var",
+        "test_openai_raises_when_no_api_key",
+        "test_bedrock_uses_provided_region",
+        "test_bedrock_provider_name_includes_model",
+        "any_provider",
+        "test_generate_rejects_empty_prompt",
+        "test_generate_rejects_whitespace_prompt",
+        "test_generate_rejects_zero_max_tokens",
+        "test_generate_rejects_negative_max_tokens",
+        "test_anthropic_generate_returns_text",
+        "test_anthropic_generate_raises_on_empty_response",
+        "test_anthropic_generate_wraps_connection_error",
+        "test_anthropic_generate_wraps_api_error",
+        "test_openai_generate_returns_text",
+        "test_openai_generate_raises_on_empty_choices",
+        "test_openai_generate_raises_on_empty_content",
+        "test_openai_generate_wraps_connection_error",
+        "_bedrock_response",
+        "test_bedrock_generate_returns_text",
+        "test_bedrock_generate_raises_on_empty_content",
+        "test_bedrock_generate_wraps_networking_error_as_connection_error",
+        "test_bedrock_generate_wraps_other_client_errors_as_runtime_error",
+        "test_anthropic_stream_yields_chunks",
+        "test_openai_stream_yields_chunks",
+        "test_bedrock_stream_yields_text_deltas",
+        "test_factory_creates_anthropic_provider",
+        "test_factory_creates_openai_provider",
+        "test_factory_creates_bedrock_provider",
+        "test_factory_rejects_unknown_provider"
+      ],
+      "totalLines": 440,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/__init__.py": {
+      "filePath": "tests/test_loaders/__init__.py",
+      "contentHash": "fcd389294bca4d5bd82aed9306397b75de01ee6a0c3f5f42d70085ebe8635f0d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/test_audio_loader.py": {
+      "filePath": "tests/test_loaders/test_audio_loader.py",
+      "contentHash": "ecd45a6d5e563d5d81e1d1f5f145e63c297b0dbbd4f17d705bd9d0acb3eee8fd",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestAudioLoader",
+          "methods": [
+            "test_supported_extensions",
+            "test_loader_name_api_provider",
+            "test_loader_name_local_provider",
+            "test_load_with_api_provider",
+            "test_load_with_local_provider",
+            "test_load_warns_on_long_audio",
+            "test_load_requires_api_key_for_api_provider",
+            "test_load_requires_whisper_for_local_provider",
+            "test_load_falls_back_to_local_on_api_failure",
+            "test_load_handles_multiple_formats",
+            "test_load_handles_missing_pydub_gracefully",
+            "test_load_reuses_local_model"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 243
+        }
+      ],
+      "imports": [
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock",
+            "mock_open",
+            "patch"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "loaders.audio",
+          "specifiers": [
+            "AudioLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TestAudioLoader"
+      ],
+      "totalLines": 255,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/test_image_loader.py": {
+      "filePath": "tests/test_loaders/test_image_loader.py",
+      "contentHash": "265e32e41a48964dd738219969708a6f113e3e10db40c50c81c9fde608f0c28e",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestImageLoader",
+          "methods": [
+            "test_supported_extensions",
+            "test_loader_name",
+            "test_load_extracts_text_from_image",
+            "test_load_with_preprocessing",
+            "test_load_without_preprocessing",
+            "test_load_custom_tesseract_path",
+            "test_load_handles_empty_ocr_result",
+            "test_load_requires_pytesseract",
+            "test_load_requires_pillow",
+            "test_load_handles_tesseract_not_found",
+            "test_load_handles_multiple_formats"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 150
+        }
+      ],
+      "imports": [
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock",
+            "patch"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "loaders.image",
+          "specifiers": [
+            "ImageLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TestImageLoader"
+      ],
+      "totalLines": 160,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/test_json_loader.py": {
+      "filePath": "tests/test_loaders/test_json_loader.py",
+      "contentHash": "1a79f35111b2675056087d2318b4bcca759c74cabb26822fc7d26183e0424aa5",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestJsonLoader",
+          "methods": [
+            "test_supported_extensions",
+            "test_loader_name",
+            "test_load_simple_object",
+            "test_load_nested_structure",
+            "test_load_array",
+            "test_load_mixed_types",
+            "test_load_jsonl",
+            "test_load_jsonl_skips_invalid_lines",
+            "test_load_jsonl_handles_empty_lines",
+            "test_load_invalid_json_fallback",
+            "test_load_empty_object",
+            "test_load_empty_array",
+            "test_load_deeply_nested",
+            "test_load_array_of_primitives"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 93
+        }
+      ],
+      "imports": [
+        {
+          "source": "loaders.json_loader",
+          "specifiers": [
+            "JsonLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TestJsonLoader"
+      ],
+      "totalLines": 100,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/test_loader_factory.py": {
+      "filePath": "tests/test_loaders/test_loader_factory.py",
+      "contentHash": "f044eda3089119927e5ca7cc62208d5e5b63fd7eeda43a8ec791308b3f8138dc",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestGetLoaderForFile",
+          "methods": [
+            "test_pdf_extension_returns_pdf_loader",
+            "test_txt_extension_returns_text_loader",
+            "test_csv_extension_returns_text_loader",
+            "test_log_extension_returns_text_loader",
+            "test_case_insensitive_extension",
+            "test_unknown_extension_defaults_to_text",
+            "test_no_extension_defaults_to_text",
+            "test_multiple_dots_in_filename",
+            "test_hidden_file_with_extension",
+            "test_json_extension_returns_json_loader",
+            "test_jsonl_extension_returns_json_loader",
+            "test_markdown_extension_returns_markdown_loader",
+            "test_html_extension_returns_web_loader",
+            "test_htm_extension_returns_web_loader",
+            "test_case_insensitive_new_formats",
+            "test_image_extensions_return_image_loader",
+            "test_audio_extensions_return_audio_loader",
+            "test_case_insensitive_image_and_audio"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 111
+        }
+      ],
+      "imports": [
+        {
+          "source": "loaders",
+          "specifiers": [
+            "get_loader_for_file"
+          ]
+        },
+        {
+          "source": "loaders.audio",
+          "specifiers": [
+            "AudioLoader"
+          ]
+        },
+        {
+          "source": "loaders.image",
+          "specifiers": [
+            "ImageLoader"
+          ]
+        },
+        {
+          "source": "loaders.json_loader",
+          "specifiers": [
+            "JsonLoader"
+          ]
+        },
+        {
+          "source": "loaders.markdown",
+          "specifiers": [
+            "MarkdownLoader"
+          ]
+        },
+        {
+          "source": "loaders.pdf",
+          "specifiers": [
+            "PdfLoader"
+          ]
+        },
+        {
+          "source": "loaders.text",
+          "specifiers": [
+            "TextLoader"
+          ]
+        },
+        {
+          "source": "loaders.web",
+          "specifiers": [
+            "WebLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TestGetLoaderForFile"
+      ],
+      "totalLines": 124,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/test_markdown_loader.py": {
+      "filePath": "tests/test_loaders/test_markdown_loader.py",
+      "contentHash": "9d185d5e299295866b811fb53a39c241b35b68ccbb67bb5653a459cd83b045fc",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestMarkdownLoader",
+          "methods": [
+            "test_supported_extensions",
+            "test_loader_name",
+            "test_load_removes_headers",
+            "test_load_removes_links_preserves_text",
+            "test_load_preserves_code_blocks",
+            "test_load_removes_inline_code_backticks",
+            "test_load_removes_bold_markers",
+            "test_load_removes_italic_markers",
+            "test_load_removes_double_underscore_bold",
+            "test_load_removes_images",
+            "test_load_removes_html_tags",
+            "test_load_preserves_newlines",
+            "test_load_handles_empty_markdown",
+            "test_load_complex_document"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 132
+        }
+      ],
+      "imports": [
+        {
+          "source": "loaders.markdown",
+          "specifiers": [
+            "MarkdownLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TestMarkdownLoader"
+      ],
+      "totalLines": 138,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/test_pdf_loader.py": {
+      "filePath": "tests/test_loaders/test_pdf_loader.py",
+      "contentHash": "94034bb9a09fb7967a6817eb3cc6c1379def4d139ed885d9e999a6ad380b1ec9",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestPdfLoader",
+          "methods": [
+            "test_supported_extensions",
+            "test_loader_name",
+            "test_load_uses_pypdf",
+            "test_load_joins_multiple_pages",
+            "test_load_handles_empty_pages",
+            "test_load_hash_preservation"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 78
+        }
+      ],
+      "imports": [
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock",
+            "patch"
+          ]
+        },
+        {
+          "source": "loaders.pdf",
+          "specifiers": [
+            "PdfLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TestPdfLoader"
+      ],
+      "totalLines": 86,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/test_text_loader.py": {
+      "filePath": "tests/test_loaders/test_text_loader.py",
+      "contentHash": "c412a906af41553c7fa6512a3edaba5cab700eec145f29797a477e53eaa8eb25",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestTextLoader",
+          "methods": [
+            "test_supported_extensions",
+            "test_loader_name",
+            "test_load_decodes_utf8",
+            "test_load_handles_csv",
+            "test_load_handles_encoding_errors_gracefully",
+            "test_load_handles_empty_content",
+            "test_load_preserves_newlines",
+            "test_load_handles_unicode"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 49
+        }
+      ],
+      "imports": [
+        {
+          "source": "loaders.text",
+          "specifiers": [
+            "TextLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TestTextLoader"
+      ],
+      "totalLines": 55,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_loaders/test_web_loader.py": {
+      "filePath": "tests/test_loaders/test_web_loader.py",
+      "contentHash": "b9cca3d591ac963edf19a02b5048ff7807da0d753f749c14902507f7d25b24fa",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestWebLoader",
+          "methods": [
+            "test_supported_extensions",
+            "test_loader_name",
+            "test_load_extracts_main_content",
+            "test_load_passes_correct_parameters_to_trafilatura",
+            "test_load_fallback_to_beautifulsoup",
+            "test_load_handles_malformed_html",
+            "test_load_handles_empty_html",
+            "test_load_preserves_table_content",
+            "test_load_requires_trafilatura",
+            "test_load_requires_beautifulsoup_for_fallback"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 115
+        }
+      ],
+      "imports": [
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock",
+            "patch"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "loaders.web",
+          "specifiers": [
+            "WebLoader"
+          ]
+        }
+      ],
+      "exports": [
+        "TestWebLoader"
+      ],
+      "totalLines": 125,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_pipeline.py": {
+      "filePath": "tests/test_pipeline.py",
+      "contentHash": "e5c9b1dee66b94b7dfdd2f536dbb8eec7ad79a822016d35212abc768af28673a",
+      "functions": [
+        {
+          "name": "mock_settings",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "mock_store",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "mock_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "mock_chunker",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_document_id_is_sha256_hex",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_document_id_is_deterministic",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_document_id_differs_for_different_content",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_load_document_decodes_txt",
+          "params": [
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_load_document_decodes_csv",
+          "params": [
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_load_document_handles_encoding_errors_gracefully",
+          "params": [
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_load_document_defaults_to_text_for_unknown_extension",
+          "params": [
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_load_document_pdf_uses_pdf_loader",
+          "params": [
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ingest_returns_already_existed_when_document_known",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_ingest_skips_chunking_when_document_already_exists",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_ingest_skips_embedding_when_document_already_exists",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_ingest_returns_not_already_existed_for_new_doc",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_ingest_returns_correct_chunk_count",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_ingest_returns_provider_name",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_ingest_returns_document_id",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_ingest_chunk_ids_are_prefixed_with_document_id",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ingest_metadata_includes_filename",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_ingest_retries_embed_on_transient_failure",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_ingest_json_document",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_ingest_markdown_document",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "test_ingest_html_document",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_ingest_jsonl_document",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock",
+            "MagicMock",
+            "patch"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "pipeline",
+          "specifiers": [
+            "IngestionResult",
+            "compute_document_id",
+            "load_document",
+            "ingest"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_settings",
+        "mock_store",
+        "mock_provider",
+        "mock_chunker",
+        "test_document_id_is_sha256_hex",
+        "test_document_id_is_deterministic",
+        "test_document_id_differs_for_different_content",
+        "test_load_document_decodes_txt",
+        "test_load_document_decodes_csv",
+        "test_load_document_handles_encoding_errors_gracefully",
+        "test_load_document_defaults_to_text_for_unknown_extension",
+        "test_load_document_pdf_uses_pdf_loader",
+        "test_ingest_returns_already_existed_when_document_known",
+        "test_ingest_skips_chunking_when_document_already_exists",
+        "test_ingest_skips_embedding_when_document_already_exists",
+        "test_ingest_returns_not_already_existed_for_new_doc",
+        "test_ingest_returns_correct_chunk_count",
+        "test_ingest_returns_provider_name",
+        "test_ingest_returns_document_id",
+        "test_ingest_chunk_ids_are_prefixed_with_document_id",
+        "test_ingest_metadata_includes_filename",
+        "test_ingest_retries_embed_on_transient_failure",
+        "test_ingest_json_document",
+        "test_ingest_markdown_document",
+        "test_ingest_html_document",
+        "test_ingest_jsonl_document"
+      ],
+      "totalLines": 243,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_providers.py": {
+      "filePath": "tests/test_providers.py",
+      "contentHash": "0dcdc101ae97dc09e33e8f2597cf105e6a64e0453b001d252ca5229afe6b0680",
+      "functions": [
+        {
+          "name": "local_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_local_provider_name",
+          "params": [
+            "local_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_local_provider_dimensions",
+          "params": [
+            "local_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_local_embed_returns_one_vector_per_text",
+          "params": [
+            "local_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_local_embed_vector_length_matches_dimensions",
+          "params": [
+            "local_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_local_embed_raises_on_empty_input",
+          "params": [
+            "local_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_local_embed_passes_texts_to_model",
+          "params": [
+            "local_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "openai_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_openai_provider_name",
+          "params": [
+            "openai_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_openai_provider_dimensions",
+          "params": [
+            "openai_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_openai_embed_returns_one_vector_per_text",
+          "params": [
+            "openai_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_openai_embed_vector_length_matches_dimensions",
+          "params": [
+            "openai_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_openai_embed_raises_on_empty_input",
+          "params": [
+            "openai_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_openai_embed_passes_correct_model",
+          "params": [
+            "openai_provider"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_openai_provider_raises_without_api_key",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "_make_bedrock_response",
+          "params": [
+            "vector"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "bedrock_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_bedrock_provider_name",
+          "params": [
+            "bedrock_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_bedrock_provider_dimensions",
+          "params": [
+            "bedrock_provider"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_bedrock_embed_returns_one_vector_per_text",
+          "params": [
+            "bedrock_provider"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_bedrock_embed_vector_length_matches_dimensions",
+          "params": [
+            "bedrock_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_bedrock_embed_raises_on_empty_input",
+          "params": [
+            "bedrock_provider"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_bedrock_embed_calls_api_once_per_text",
+          "params": [
+            "bedrock_provider"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_bedrock_embed_sends_correct_model_id",
+          "params": [
+            "bedrock_provider"
+          ],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock",
+            "patch"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "embedding_providers.local_provider",
+          "specifiers": [
+            "LocalProvider"
+          ]
+        },
+        {
+          "source": "embedding_providers.openai_provider",
+          "specifiers": [
+            "OpenAIProvider"
+          ]
+        },
+        {
+          "source": "embedding_providers.bedrock_provider",
+          "specifiers": [
+            "BedrockProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "local_provider",
+        "test_local_provider_name",
+        "test_local_provider_dimensions",
+        "test_local_embed_returns_one_vector_per_text",
+        "test_local_embed_vector_length_matches_dimensions",
+        "test_local_embed_raises_on_empty_input",
+        "test_local_embed_passes_texts_to_model",
+        "openai_provider",
+        "test_openai_provider_name",
+        "test_openai_provider_dimensions",
+        "test_openai_embed_returns_one_vector_per_text",
+        "test_openai_embed_vector_length_matches_dimensions",
+        "test_openai_embed_raises_on_empty_input",
+        "test_openai_embed_passes_correct_model",
+        "test_openai_provider_raises_without_api_key",
+        "_make_bedrock_response",
+        "bedrock_provider",
+        "test_bedrock_provider_name",
+        "test_bedrock_provider_dimensions",
+        "test_bedrock_embed_returns_one_vector_per_text",
+        "test_bedrock_embed_vector_length_matches_dimensions",
+        "test_bedrock_embed_raises_on_empty_input",
+        "test_bedrock_embed_calls_api_once_per_text",
+        "test_bedrock_embed_sends_correct_model_id"
+      ],
+      "totalLines": 201,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_queue.py": {
+      "filePath": "tests/test_queue.py",
+      "contentHash": "88c8de26162f903ea97762b62f1d8b762987fe0a4215997a14ca3f80d7388866",
+      "functions": [
+        {
+          "name": "mock_settings",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "mock_store",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "mock_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "mock_chunker",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "queue",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_enqueue_returns_a_job_id",
+          "params": [
+            "queue"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_enqueue_returns_unique_ids",
+          "params": [
+            "queue"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_get_status_returns_none_for_unknown_job",
+          "params": [
+            "queue"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_get_status_returns_queued_immediately_after_enqueue",
+          "params": [
+            "queue"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_get_status_returns_complete_after_successful_processing",
+          "params": [
+            "queue"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_get_status_returns_failed_when_pipeline_raises",
+          "params": [
+            "queue"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_complete_result_includes_document_id",
+          "params": [
+            "queue"
+          ],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock",
+            "MagicMock",
+            "patch"
+          ]
+        },
+        {
+          "source": "config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "queue_",
+          "specifiers": [
+            "JobStatus",
+            "LocalQueue"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_settings",
+        "mock_store",
+        "mock_provider",
+        "mock_chunker",
+        "queue",
+        "test_enqueue_returns_a_job_id",
+        "test_enqueue_returns_unique_ids",
+        "test_get_status_returns_none_for_unknown_job",
+        "test_get_status_returns_queued_immediately_after_enqueue",
+        "test_get_status_returns_complete_after_successful_processing",
+        "test_get_status_returns_failed_when_pipeline_raises",
+        "test_complete_result_includes_document_id"
+      ],
+      "totalLines": 113,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_rag.py": {
+      "filePath": "tests/test_rag.py",
+      "contentHash": "a35fc122d87c0993d3fa494f2e7b0113e28218e87ff5ee6657e370eca3ad5e40",
+      "functions": [
+        {
+          "name": "mock_embedding_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "mock_vector_store",
+          "params": [],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "mock_llm_provider",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "orchestrator",
+          "params": [
+            "mock_embedding_provider",
+            "mock_vector_store",
+            "mock_llm_provider"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_query_returns_rag_response_with_sources",
+          "params": [
+            "orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_query_passes_k_to_vector_store",
+          "params": [
+            "orchestrator",
+            "mock_vector_store"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_query_passes_max_tokens_to_llm",
+          "params": [
+            "orchestrator",
+            "mock_llm_provider"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_query_prompt_contains_query_and_context",
+          "params": [
+            "orchestrator",
+            "mock_llm_provider"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_query_rejects_empty_string",
+          "params": [
+            "orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_query_rejects_whitespace_only",
+          "params": [
+            "orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_query_rejects_zero_k",
+          "params": [
+            "orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_query_rejects_negative_k",
+          "params": [
+            "orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_query_wraps_embedding_failure",
+          "params": [
+            "orchestrator",
+            "mock_embedding_provider"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_query_wraps_search_failure",
+          "params": [
+            "orchestrator",
+            "mock_vector_store"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_query_wraps_llm_generation_failure",
+          "params": [
+            "orchestrator",
+            "mock_llm_provider"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_query_returns_no_results_message_when_search_empty",
+          "params": [
+            "orchestrator",
+            "mock_vector_store"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_query_skips_llm_when_no_results",
+          "params": [
+            "orchestrator",
+            "mock_vector_store",
+            "mock_llm_provider"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_stream_yields_prelude_then_chunks",
+          "params": [
+            "orchestrator",
+            "mock_llm_provider"
+          ],
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "test_stream_emits_no_results_message_when_search_empty",
+          "params": [
+            "orchestrator",
+            "mock_vector_store",
+            "mock_llm_provider"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "test_stream_rejects_empty_query",
+          "params": [
+            "orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_stream_rejects_invalid_k",
+          "params": [
+            "orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock",
+            "MagicMock"
+          ]
+        },
+        {
+          "source": "rag",
+          "specifiers": [
+            "NO_RESULTS_MESSAGE",
+            "RAGOrchestrator",
+            "RAGResponse",
+            "RAGStreamPrelude"
+          ]
+        },
+        {
+          "source": "vector_store",
+          "specifiers": [
+            "SearchResult"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_embedding_provider",
+        "mock_vector_store",
+        "mock_llm_provider",
+        "orchestrator",
+        "test_query_returns_rag_response_with_sources",
+        "test_query_passes_k_to_vector_store",
+        "test_query_passes_max_tokens_to_llm",
+        "test_query_prompt_contains_query_and_context",
+        "test_query_rejects_empty_string",
+        "test_query_rejects_whitespace_only",
+        "test_query_rejects_zero_k",
+        "test_query_rejects_negative_k",
+        "test_query_wraps_embedding_failure",
+        "test_query_wraps_search_failure",
+        "test_query_wraps_llm_generation_failure",
+        "test_query_returns_no_results_message_when_search_empty",
+        "test_query_skips_llm_when_no_results",
+        "test_stream_yields_prelude_then_chunks",
+        "test_stream_emits_no_results_message_when_search_empty",
+        "test_stream_rejects_empty_query",
+        "test_stream_rejects_invalid_k"
+      ],
+      "totalLines": 256,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_recursive_chunker.py": {
+      "filePath": "tests/test_recursive_chunker.py",
+      "contentHash": "fb8090d623019f6bd3b8ca2fe84b52ce614c8c0c51722eb7cff894e995bf35f7",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestRecursiveChunker",
+          "methods": [
+            "test_empty_string_returns_empty_list",
+            "test_short_text_returns_single_chunk",
+            "test_splits_on_paragraph_boundary_before_sentence",
+            "test_no_chunk_exceeds_chunk_size",
+            "test_overlap_produces_repeated_content",
+            "test_custom_separators_are_respected",
+            "test_produces_multiple_chunks_for_long_text"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 50
+        }
+      ],
+      "imports": [
+        {
+          "source": "chunkers.recursive",
+          "specifiers": [
+            "RecursiveChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "TestRecursiveChunker"
+      ],
+      "totalLines": 56,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_semantic_chunker.py": {
+      "filePath": "tests/test_semantic_chunker.py",
+      "contentHash": "d662cbf3cb7e2d2089370faa1240d3f20b14ed4ebc8515e23099d07b99bc589b",
+      "functions": [
+        {
+          "name": "_make_provider",
+          "params": [
+            "vectors"
+          ],
+          "returnType": "EmbeddingProvider",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "_unit_vector",
+          "params": [
+            "angle_deg",
+            "dims"
+          ],
+          "returnType": "list[float]",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "TestSemanticChunker",
+          "methods": [
+            "test_empty_string_returns_empty_list",
+            "test_single_sentence_returns_one_chunk",
+            "test_high_similarity_produces_single_chunk",
+            "test_low_similarity_produces_multiple_chunks",
+            "test_sync_chunk_raises_not_implemented",
+            "test_oversized_chunk_is_sub_split",
+            "test_embed_called_once_with_all_sentences"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 82
+        }
+      ],
+      "imports": [
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "chunkers.semantic",
+          "specifiers": [
+            "SemanticChunker"
+          ]
+        },
+        {
+          "source": "embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "_make_provider",
+        "_unit_vector",
+        "TestSemanticChunker"
+      ],
+      "totalLines": 109,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_sentence_chunker.py": {
+      "filePath": "tests/test_sentence_chunker.py",
+      "contentHash": "bda11fef0413e7cfc4f1d16f70290bea8f2fdad2b1cef0ac3a14ebae19b83be6",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestSentenceChunker",
+          "methods": [
+            "test_empty_string_returns_empty_list",
+            "test_single_sentence_returns_one_chunk",
+            "test_chunks_never_exceed_max_chunk_size_unless_single_sentence",
+            "test_overlap_sentences_appear_in_consecutive_chunks",
+            "test_no_overlap_does_not_repeat_sentences",
+            "test_missing_spacy_model_raises_runtime_error"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 52
+        }
+      ],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "chunkers.sentence",
+          "specifiers": [
+            "SentenceChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "TestSentenceChunker"
+      ],
+      "totalLines": 64,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_structured_chunker.py": {
+      "filePath": "tests/test_structured_chunker.py",
+      "contentHash": "3a2711f7e625adaf24cf91804bd786ba3a252672539a0533b02fd62bf1d083cc",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestStructuredChunkerMarkdown",
+          "methods": [
+            "test_empty_string_returns_empty_list",
+            "test_plain_text_falls_back_to_recursive",
+            "test_markdown_header_starts_new_chunk",
+            "test_large_markdown_section_is_sub_split",
+            "test_content_before_first_header_is_included",
+            "test_nested_headers_each_start_new_chunk"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 50
+        },
+        {
+          "name": "TestStructuredChunkerHTML",
+          "methods": [
+            "test_html_paragraphs_grouped_into_chunks",
+            "test_html_falls_back_when_no_block_elements"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "imports": [
+        {
+          "source": "chunkers.structured",
+          "specifiers": [
+            "StructuredChunker"
+          ]
+        }
+      ],
+      "exports": [
+        "TestStructuredChunkerMarkdown",
+        "TestStructuredChunkerHTML"
+      ],
+      "totalLines": 73,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_vector_store.py": {
+      "filePath": "tests/test_vector_store.py",
+      "contentHash": "ee2878e501c83cfd532a362399266525a74e2b04b7713d2bfecda129f017b8b8",
+      "functions": [
+        {
+          "name": "mock_client",
+          "params": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "store",
+          "params": [
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "make_chunk",
+          "params": [
+            "**overrides"
+          ],
+          "returnType": "ChunkVector",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_ensure_index_creates_index_when_not_exists",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_ensure_index_skips_create_when_already_exists",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_ensure_index_enables_knn",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_ensure_index_sets_correct_dimensions",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_ensure_index_uses_hnsw_method",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ensure_index_uses_cosine_similarity",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ensure_index_sets_two_replicas",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ensure_index_maps_document_id_as_keyword",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_document_exists_returns_false_when_not_found",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_document_exists_returns_true_when_found",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_document_exists_queries_by_document_id",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_bulk_upsert_returns_chunk_count",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_bulk_upsert_uses_chunk_id_as_opensearch_id",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_bulk_upsert_includes_vector_in_document",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_bulk_upsert_raises_on_opensearch_errors",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_health_returns_true_when_reachable",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_health_returns_false_when_unreachable",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_search_returns_results_ordered_by_score",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 35
+        },
+        {
+          "name": "test_search_uses_knn_query",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_search_returns_empty_list_when_no_results",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_search_raises_on_dimension_mismatch",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_search_respects_k_parameter",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_search_includes_metadata_in_results",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "test_search_with_metadata_filter",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "test_search_handles_missing_metadata_gracefully",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 22
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock",
+            "MagicMock"
+          ]
+        },
+        {
+          "source": "vector_store",
+          "specifiers": [
+            "ChunkVector",
+            "VectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_client",
+        "store",
+        "make_chunk",
+        "test_ensure_index_creates_index_when_not_exists",
+        "test_ensure_index_skips_create_when_already_exists",
+        "test_ensure_index_enables_knn",
+        "test_ensure_index_sets_correct_dimensions",
+        "test_ensure_index_uses_hnsw_method",
+        "test_ensure_index_uses_cosine_similarity",
+        "test_ensure_index_sets_two_replicas",
+        "test_ensure_index_maps_document_id_as_keyword",
+        "test_document_exists_returns_false_when_not_found",
+        "test_document_exists_returns_true_when_found",
+        "test_document_exists_queries_by_document_id",
+        "test_bulk_upsert_returns_chunk_count",
+        "test_bulk_upsert_uses_chunk_id_as_opensearch_id",
+        "test_bulk_upsert_includes_vector_in_document",
+        "test_bulk_upsert_raises_on_opensearch_errors",
+        "test_health_returns_true_when_reachable",
+        "test_health_returns_false_when_unreachable",
+        "test_search_returns_results_ordered_by_score",
+        "test_search_uses_knn_query",
+        "test_search_returns_empty_list_when_no_results",
+        "test_search_raises_on_dimension_mismatch",
+        "test_search_respects_k_parameter",
+        "test_search_includes_metadata_in_results",
+        "test_search_with_metadata_filter",
+        "test_search_handles_missing_metadata_gracefully"
+      ],
+      "totalLines": 331,
+      "hasStructuralAnalysis": true
+    },
+    "vector_store.py": {
+      "filePath": "vector_store.py",
+      "contentHash": "a41d8063eef3012610a1a5ea380d6eddeaa9625b6473073abdb159a957e16f9a",
+      "functions": [],
+      "classes": [
+        {
+          "name": "ChunkVector",
+          "methods": [],
+          "properties": [
+            "chunk_id",
+            "document_id",
+            "text",
+            "vector",
+            "metadata"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "SearchResult",
+          "methods": [],
+          "properties": [
+            "chunk_id",
+            "document_id",
+            "text",
+            "score",
+            "metadata"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "VectorStore",
+          "methods": [
+            "__init__",
+            "ensure_index",
+            "document_exists",
+            "bulk_upsert",
+            "search",
+            "health"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 176
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass",
+            "field"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "opensearchpy._async.client",
+          "specifiers": [
+            "AsyncOpenSearch"
+          ]
+        }
+      ],
+      "exports": [
+        "ChunkVector",
+        "SearchResult",
+        "VectorStore"
+      ],
+      "totalLines": 228,
+      "hasStructuralAnalysis": true
+    }
+  }
+}
