@@ -52,12 +52,3 @@ class TestTextLoader:
         content = "Hello 世界 🌍".encode("utf-8")
         result = loader.load(content, "unicode.txt")
         assert result == "Hello 世界 🌍"
-
-
-class TestTextLoaderAsync:
-    """Tests for async loading (should delegate to sync load)."""
-
-    async def test_aload_delegates_to_load(self):
-        loader = TextLoader()
-        result = await loader.aload(b"Async test", "async.txt")
-        assert result == "Async test"

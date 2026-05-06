@@ -1,7 +1,8 @@
 """Abstract base class for document loaders.
 
-All loaders must implement load() for synchronous text extraction.
-I/O-bound loaders (e.g., WebLoader) should override aload() for async.
+All loaders implement synchronous load(). Async callers (the pipeline)
+wrap load() in asyncio.to_thread to keep the event loop unblocked —
+mirroring the pattern used for embedding providers.
 """
 
 from abc import ABC, abstractmethod
@@ -45,17 +46,3 @@ class BaseLoader(ABC):
             ValueError: If content cannot be parsed.
         """
         ...
-
-    async def aload(self, content: bytes, filename: str) -> str:
-        """Async variant. Override for I/O-bound loaders (e.g., web scraping).
-
-        Defaults to calling sync load() method.
-
-        Args:
-            content: Raw file bytes.
-            filename: Original filename (for context/metadata).
-
-        Returns:
-            Extracted text as string.
-        """
-        return self.load(content, filename)

@@ -157,20 +157,3 @@ class TestImageLoader:
 
                     result = loader.load(b"bytes", filename)
                     assert filename.split('.')[-1] in result.lower() or "Text from" in result
-
-
-class TestImageLoaderAsync:
-    """Tests for async loading."""
-
-    async def test_aload_delegates_to_load(self):
-        loader = ImageLoader(preprocess=False)
-
-        with patch("loaders.image.Image") as mock_image_class:
-            with patch("loaders.image.pytesseract") as mock_tess:
-                mock_img = MagicMock()
-                mock_image_class.open.return_value = mock_img
-                mock_tess.image_to_string.return_value = "Async OCR"
-
-                result = await loader.aload(b"bytes", "async.png")
-
-        assert result == "Async OCR"
