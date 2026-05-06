@@ -10,72 +10,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Status
 
-**Current Phase:** Phase 2 Complete (May 5, 2026)  
-**Next Phase:** Phase 3 - Docker + Cloud Deploy (Days 7-8 of sprint plan)
+**Phase 2.1 (Hardening) — Complete.** RAG query layer with 3 LLM providers
+(Anthropic, OpenAI, Bedrock), streaming, factory pattern, typed exceptions.
 
-### Completed
+**Up next:** Phase 3 — Docker + cloud deploy. See `docs/SPRINT.md` for the
+day-by-day execution calendar; this section tracks state, not schedule.
 
-**Phase 0** (✓) - Core pipeline foundation
-- FastAPI + LocalQueue + OpenSearch
-- Basic ingestion flow
-- 252 tests passing
+### Completed Phases
 
-**Phase 1** (✓) - Content expansion
-- 8 document loaders (PDF, text, CSV, JSON, Markdown, HTML, image, audio)
-- 5 chunking strategies (fixed, recursive, sentence, structured, semantic)
-- 3 embedding providers (local, OpenAI, Bedrock)
-- Content-addressed dedup (SHA-256)
+| Phase | Description | Notable artifacts |
+|------:|-------------|-------------------|
+| 0 | Core pipeline (FastAPI, LocalQueue, OpenSearch) | `app.py`, `pipeline.py`, `vector_store.py` |
+| 1 | Content expansion (8 loaders, 5 chunkers, 3 embedding providers) | `loaders/`, `chunkers/`, `embedding_providers/` |
+| 2 | RAG query layer (3 LLM providers, `/query`, `/query/stream`, source attribution) | `rag.py`, `llm_providers/`, `app.py:/query` |
+| 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; ~360 tests |
 
-**Phase 2** (✓) - RAG Query Layer - **SHIPPED May 5, 2026**
-- ✅ LLM provider abstraction (`llm_providers/` module)
-  - AnthropicProvider (Claude 3.5 Sonnet/Opus/Haiku)
-  - OpenAIProvider (GPT-4/GPT-3.5)
-  - BedrockProvider (Claude via AWS)
-- ✅ RAG orchestrator (`rag.py`) - embed → search → synthesize pipeline
-- ✅ Query endpoints:
-  - `POST /query` - JSON request/response
-  - `GET /query/stream` - Server-Sent Events streaming
-- ✅ VectorStore.search() - k-NN similarity search with metadata filtering
-- ✅ 37 new tests (308 total, 1 pre-existing ImageLoader failure)
-- ✅ Documentation: README.md, ARCHITECTURE.md, PHASE-4-DESIGN.md
-- ✅ Commits: `fe7ac00` (code), `509c1d7` (docs) - pushed to `develop`
+### Open Phases
 
-### Next Steps (Phase 3 - Docker + Cloud Deploy)
-
-**Day 7 (Mon May 11)** - Docker
-- [ ] Multi-stage Dockerfile (builder + slim runtime)
-- [ ] `docker-compose.yml` (api + opensearch services)
-- [ ] README quickstart: `docker-compose up` instructions
-- [ ] Test: full stack runs in containers, health endpoints respond
-
-**Day 8 (Tue May 12)** - Cloud Deploy + Loom Demo #1
-- [ ] Deploy to App Runner (AWS) or Fly.io (fallback)
-- [ ] Provision OpenSearch Serverless cluster
-- [ ] Update config for cloud URLs
-- [ ] Record Loom #1: 2-min demo of `/ingest` + `/query` with real documents
-
-**Days 9-11 (Wed-Fri May 13-15)** - LangGraph Multi-Agent
-- [ ] Scaffold 2-agent graph: Researcher (calls `/query`) + Synthesizer
-- [ ] Wire `rag_query` tool to live `/query` endpoint
-- [ ] LangSmith tracing setup
-- [ ] Add Critic agent or Router (RAG vs web search fallback)
-- [ ] Streamlit/CLI demo interface
-- [ ] Record Loom #2: 3-min agent chain demo
-
-### Deferred
-
-**Phase 4** - Production Hardening (theory only, not implemented)
-- Design documented in `docs/PHASE-4-DESIGN.md`
-- SQS async job queuing + DynamoDB state tracking + S3 storage
-- Worker processes (ECS Fargate) + DLQ + OpenTelemetry tracing
-- Revisit when scaling beyond 100s of docs/day or need fault tolerance
-
-### Notes
-
-- Sprint runs May 5-15, 2026 (11 days)
-- Goal: Ship RAG query layer + multi-agent LangGraph for portfolio demo
-- All Phase 2 code verified working, 308 tests passing
-- Pre-existing issue: 1 ImageLoader test failure (unrelated to Phase 2)
+- **Phase 3** — Docker + cloud deploy (App Runner / Fly.io + OpenSearch Serverless)
+- **LangGraph layer** — 2-3 agent graph using `/query` as a tool
+- **Phase 4 (deferred)** — Async workers, SQS, DynamoDB. Theory only — see `docs/PHASE-4-DESIGN.md`. Revisit when scaling beyond 100s of docs/day.
 
 ## Commands
 
@@ -145,9 +99,8 @@ For detailed architecture, component diagrams, and design decisions, see [docs/A
 
 - **One provider per deployment** — switching providers requires full re-ingestion (vector spaces are model-specific, and the index name encodes dimensions).
 - **`SemanticChunker` is async-only** — call via `await chunker.achunk(text)`, never `chunk()`. Calling `chunk()` raises `NotImplementedError`.
-- **`embed()` is synchronous** — all providers implement sync `embed()`; async embedding is handled by `asyncio.to_thread` in `pipeline.py`.
+- **`embed()` and LLM `generate()` are synchronous** — async callers must wrap them in `asyncio.to_thread` (see `pipeline.py` and `rag.py` for the pattern). Calling sync functions directly from async code blocks the event loop.
 - **`AudioLoader`/`ImageLoader` require Settings injection** — `get_loader_for_file()` must receive `settings` or these loaders fall back to defaults (no API key, no tesseract path).
-- **Lambda vs Fargate split** — Lambda handles HTTP ingestion (lightweight); Fargate handles embedding (local models exceed Lambda's 250MB package limit).
 
 ## Fragile Areas — Handle With Care
 

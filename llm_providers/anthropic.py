@@ -3,7 +3,7 @@
 import os
 from collections.abc import AsyncIterator
 
-from anthropic import Anthropic
+from anthropic import Anthropic, APIConnectionError, APIError
 
 from llm_providers.base import BaseLLMProvider
 
@@ -79,9 +79,9 @@ class AnthropicProvider(BaseLLMProvider):
 
             return message.content[0].text
 
-        except Exception as e:
-            if "connection" in str(e).lower():
-                raise ConnectionError(f"Failed to reach Anthropic API: {e}") from e
+        except APIConnectionError as e:
+            raise ConnectionError(f"Failed to reach Anthropic API: {e}") from e
+        except APIError as e:
             raise RuntimeError(f"Anthropic API error: {e}") from e
 
     async def stream(self, prompt: str, max_tokens: int = 1024) -> AsyncIterator[str]:
@@ -114,7 +114,7 @@ class AnthropicProvider(BaseLLMProvider):
                 for text in stream.text_stream:
                     yield text
 
-        except Exception as e:
-            if "connection" in str(e).lower():
-                raise ConnectionError(f"Failed to reach Anthropic API: {e}") from e
+        except APIConnectionError as e:
+            raise ConnectionError(f"Failed to reach Anthropic API: {e}") from e
+        except APIError as e:
             raise RuntimeError(f"Anthropic API error: {e}") from e

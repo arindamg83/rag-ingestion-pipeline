@@ -14,13 +14,13 @@ import json
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from config import ChunkerType, Settings, settings as default_settings
 from queue_ import LocalQueue
-from rag import RAGOrchestrator
+from rag import RAGOrchestrator, RAGStreamPrelude
 from vector_store import VectorStore
 
 
@@ -100,31 +100,25 @@ def create_app(
     @asynccontextmanager
     async def lifespan(application: FastAPI):  # noqa: ARG001
         nonlocal _queue, _store, _rag
+        from config import MODEL_DIMENSIONS
+        from embedding_providers import EmbeddingProviderFactory
+        from llm_providers import LLMProviderFactory
+
+        # Build embedding provider once — reused by queue (ingestion) and RAG (query).
+        # Switching providers requires re-ingestion, so a single instance per app is correct.
+        embedding_provider = EmbeddingProviderFactory.create(cfg) if (_queue is None or _rag is None) else None
+
         if _store is None:
             from opensearchpy._async.client import AsyncOpenSearch
-            from config import MODEL_DIMENSIONS
             client = AsyncOpenSearch(hosts=[cfg.opensearch_url])
             dims = MODEL_DIMENSIONS[cfg.embedding_model]
             _store = VectorStore(client=client, index_name=cfg.opensearch_index, dims=dims)
             await _store.ensure_index()
         if _queue is None:
-            from embedding_providers.local_provider import LocalProvider
-            provider = LocalProvider(
-                model_name=cfg.embedding_model,
-                expected_dimensions=MODEL_DIMENSIONS[cfg.embedding_model],
-            )
-            chunker = _build_chunker(cfg.chunker, provider)
-            _queue = LocalQueue(store=_store, provider=provider, chunker=chunker, settings=cfg)
+            chunker = _build_chunker(cfg.chunker, embedding_provider)
+            _queue = LocalQueue(store=_store, provider=embedding_provider, chunker=chunker, settings=cfg)
         if _rag is None:
-            # Build RAG orchestrator with embedding provider and LLM provider
-            from embedding_providers import EmbeddingProviderFactory
-            from llm_providers.anthropic import AnthropicProvider
-
-            embedding_provider = EmbeddingProviderFactory.create(cfg)
-            llm_provider = AnthropicProvider(
-                model=cfg.llm_model,
-                api_key=cfg.anthropic_api_key,
-            )
+            llm_provider = LLMProviderFactory.create(cfg)
             _rag = RAGOrchestrator(
                 embedding_provider=embedding_provider,
                 vector_store=_store,
@@ -215,69 +209,43 @@ def create_app(
 
     @app.get("/query/stream")
     async def query_stream(
-        query: str,
-        k: int = 5,
-        max_tokens: int = 1024,
+        query: str = Query(..., min_length=1, description="User's question"),
+        k: int = Query(5, ge=1, le=20, description="Number of chunks to retrieve"),
+        max_tokens: int = Query(1024, ge=1, le=4096, description="Max tokens for LLM response"),
     ) -> StreamingResponse:
         """Stream a RAG query response using Server-Sent Events.
 
-        Args:
-            query: User's question (query parameter).
-            k: Number of chunks to retrieve (default: 5).
-            max_tokens: Max tokens for LLM response (default: 1024).
+        Emits three event types:
+            - ``sources``: JSON array of retrieved chunks (sent first)
+            - ``content``: ``{"text": "..."}`` per LLM token chunk
+            - ``done``: ``{"model": "..."}`` final event
+            - ``error``: ``{"error": "..."}`` on failure (terminates stream)
 
-        Returns:
-            Streaming response with SSE format.
-
-        Raises:
-            400: If query is invalid.
-            500: If RAG pipeline fails.
+        Validation matches POST /query — same Pydantic constraints.
         """
-        if not query or not query.strip():
-            raise HTTPException(status_code=400, detail="Query cannot be empty")
-
-        if k <= 0 or k > 20:
-            raise HTTPException(status_code=400, detail="k must be between 1 and 20")
-
-        if max_tokens <= 0 or max_tokens > 4096:
-            raise HTTPException(
-                status_code=400,
-                detail="max_tokens must be between 1 and 4096",
-            )
 
         async def event_generator():
-            """Generate SSE events for streaming response."""
+            """Serialise RAGOrchestrator.stream() output as SSE."""
             try:
-                # Step 1: Embed and search (same as non-streaming)
-                query_embedding = _rag._embedding_provider.embed([query])[0]
-                search_results = await _rag._vector_store.search(query_embedding, k=k)
+                async for item in _rag.stream(query=query, k=k, max_tokens=max_tokens):
+                    if isinstance(item, RAGStreamPrelude):
+                        sources_data = [
+                            {
+                                "text": s.text,
+                                "score": s.score,
+                                "metadata": s.metadata,
+                                "chunk_id": s.chunk_id,
+                            }
+                            for s in item.sources
+                        ]
+                        yield f"event: sources\ndata: {json.dumps(sources_data)}\n\n"
+                        # Capture model for the done event below.
+                        model_name = item.model
+                    else:
+                        # Content chunk
+                        yield f'event: content\ndata: {json.dumps({"text": item})}\n\n'
 
-                # Send sources event
-                sources_data = [
-                    {
-                        "text": source.text,
-                        "score": source.score,
-                        "metadata": source.metadata,
-                        "chunk_id": source.chunk_id,
-                    }
-                    for source in search_results
-                ]
-                yield f"event: sources\ndata: {json.dumps(sources_data)}\n\n"
-
-                if not search_results:
-                    yield 'event: content\ndata: {"text": "No relevant documents found in the knowledge base."}\n\n'
-                    yield "event: done\ndata: {}\n\n"
-                    return
-
-                # Step 2: Stream LLM response
-                context = _rag._format_context(search_results)
-                prompt = _rag._build_prompt(query, context)
-
-                async for chunk in _rag._llm_provider.stream(prompt, max_tokens=max_tokens):
-                    yield f'event: content\ndata: {json.dumps({"text": chunk})}\n\n'
-
-                # Send done event
-                yield f'event: done\ndata: {json.dumps({"model": _rag._llm_provider.model})}\n\n'
+                yield f'event: done\ndata: {json.dumps({"model": model_name})}\n\n'
 
             except ValueError as e:
                 yield f'event: error\ndata: {json.dumps({"error": str(e)})}\n\n'

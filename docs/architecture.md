@@ -8,8 +8,9 @@ The RAG Ingestion Pipeline transforms unstructured documents into searchable vec
 load → chunk → embed → store
 ```
 
-**Current State:** Phase 2 Complete (RAG query layer with 3 LLM providers, streaming)  
-**Target State:** Phase 4 (production-grade, distributed)
+This document describes the system as currently implemented. For project status
+and the next phases of work, see [`CLAUDE.md`](../CLAUDE.md). For the
+day-by-day sprint schedule, see [`SPRINT.md`](SPRINT.md).
 
 ### Evolution Path
 

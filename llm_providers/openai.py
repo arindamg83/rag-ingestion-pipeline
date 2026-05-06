@@ -3,7 +3,7 @@
 import os
 from collections.abc import AsyncIterator
 
-from openai import OpenAI
+from openai import APIConnectionError, APIError, OpenAI
 
 from llm_providers.base import BaseLLMProvider
 
@@ -83,9 +83,9 @@ class OpenAIProvider(BaseLLMProvider):
 
             return content
 
-        except Exception as e:
-            if "connection" in str(e).lower():
-                raise ConnectionError(f"Failed to reach OpenAI API: {e}") from e
+        except APIConnectionError as e:
+            raise ConnectionError(f"Failed to reach OpenAI API: {e}") from e
+        except APIError as e:
             raise RuntimeError(f"OpenAI API error: {e}") from e
 
     async def stream(self, prompt: str, max_tokens: int = 1024) -> AsyncIterator[str]:
@@ -121,7 +121,7 @@ class OpenAIProvider(BaseLLMProvider):
                 if chunk.choices and chunk.choices[0].delta.content:
                     yield chunk.choices[0].delta.content
 
-        except Exception as e:
-            if "connection" in str(e).lower():
-                raise ConnectionError(f"Failed to reach OpenAI API: {e}") from e
+        except APIConnectionError as e:
+            raise ConnectionError(f"Failed to reach OpenAI API: {e}") from e
+        except APIError as e:
             raise RuntimeError(f"OpenAI API error: {e}") from e

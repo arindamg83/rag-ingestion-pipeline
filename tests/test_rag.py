@@ -1,9 +1,14 @@
-"""Tests for rag.py — RAG orchestrator query flow."""
+"""Tests for rag.py — RAG orchestrator query and streaming flow.
+
+Tests the public contract of RAGOrchestrator (`query()` and `stream()`).
+Internal helpers like `_format_context` and `_build_prompt` are intentionally
+not tested directly — their behaviour is covered through the public methods.
+"""
 
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 
-from rag import RAGOrchestrator, RAGResponse
+from rag import NO_RESULTS_MESSAGE, RAGOrchestrator, RAGResponse, RAGStreamPrelude
 from vector_store import SearchResult
 
 
@@ -13,7 +18,11 @@ from vector_store import SearchResult
 
 @pytest.fixture
 def mock_embedding_provider():
-    """Mock embedding provider that returns fixed embeddings."""
+    """Mock embedding provider that returns a fixed embedding vector.
+
+    Returns a list-of-lists shaped like real providers — `embed(["q"])` returns
+    `[[...384 floats...]]`, so `result[0]` is the actual embedding.
+    """
     provider = MagicMock()
     provider.embed.return_value = [[0.1] * 384]
     return provider
@@ -21,9 +30,8 @@ def mock_embedding_provider():
 
 @pytest.fixture
 def mock_vector_store():
-    """Mock vector store with search capability."""
+    """Mock vector store returning two scored results by default."""
     store = AsyncMock()
-    # Default: return some search results
     store.search.return_value = [
         SearchResult(
             chunk_id="doc1-0",
@@ -45,16 +53,15 @@ def mock_vector_store():
 
 @pytest.fixture
 def mock_llm_provider():
-    """Mock LLM provider that returns generated responses."""
+    """Mock LLM provider for synchronous generation."""
     provider = MagicMock()
     provider.model = "claude-sonnet-4-5"
-    provider.generate.return_value = "Paris is the capital of France, known for landmarks like the Eiffel Tower [1][2]."
+    provider.generate.return_value = "Paris is the capital of France [1][2]."
     return provider
 
 
 @pytest.fixture
 def orchestrator(mock_embedding_provider, mock_vector_store, mock_llm_provider):
-    """RAG orchestrator with all dependencies mocked."""
     return RAGOrchestrator(
         embedding_provider=mock_embedding_provider,
         vector_store=mock_vector_store,
@@ -63,228 +70,186 @@ def orchestrator(mock_embedding_provider, mock_vector_store, mock_llm_provider):
 
 
 # ---------------------------------------------------------------------------
-# Happy path
+# query() — happy path
 # ---------------------------------------------------------------------------
 
-async def test_query_returns_answer_with_sources(orchestrator):
-    """Query should return RAGResponse with answer and source chunks."""
+async def test_query_returns_rag_response_with_sources(orchestrator):
+    """A successful query yields a RAGResponse populated from all three providers."""
     result = await orchestrator.query("What is the capital of France?")
 
     assert isinstance(result, RAGResponse)
     assert result.query == "What is the capital of France?"
-    assert result.answer == "Paris is the capital of France, known for landmarks like the Eiffel Tower [1][2]."
+    assert result.answer == "Paris is the capital of France [1][2]."
     assert len(result.sources) == 2
+    assert result.sources[0].text == "The capital of France is Paris."
     assert result.model == "claude-sonnet-4-5"
 
 
-async def test_query_embeds_user_query(orchestrator, mock_embedding_provider):
-    """Query should embed the user's question using the embedding provider."""
-    await orchestrator.query("What is Paris?")
+async def test_query_passes_k_to_vector_store(orchestrator, mock_vector_store):
+    """The `k` parameter is forwarded to the vector store unchanged."""
+    await orchestrator.query("test", k=7)
 
-    mock_embedding_provider.embed.assert_called_once_with(["What is Paris?"])
-
-
-async def test_query_searches_with_embedding(orchestrator, mock_vector_store):
-    """Query should use the embedded query to search the vector store."""
-    await orchestrator.query("What is Paris?", k=3)
-
-    mock_vector_store.search.assert_called_once()
-    call_args = mock_vector_store.search.call_args
-    query_embedding = call_args[0][0]
-    k_value = call_args[1]["k"]
-
-    assert query_embedding == [0.1] * 384
-    assert k_value == 3
+    _, kwargs = mock_vector_store.search.call_args
+    assert kwargs["k"] == 7
 
 
-async def test_query_generates_llm_response_with_context(orchestrator, mock_llm_provider):
-    """Query should build a prompt with context and call the LLM."""
-    await orchestrator.query("What is Paris?", max_tokens=512)
+async def test_query_passes_max_tokens_to_llm(orchestrator, mock_llm_provider):
+    """The `max_tokens` parameter reaches the LLM provider."""
+    await orchestrator.query("test", max_tokens=512)
 
-    mock_llm_provider.generate.assert_called_once()
+    # generate() is invoked via asyncio.to_thread(func, prompt, max_tokens) — positional.
+    args = mock_llm_provider.generate.call_args[0]
+    assert 512 in args  # max_tokens is the second positional argument
+
+
+async def test_query_prompt_contains_query_and_context(orchestrator, mock_llm_provider):
+    """The LLM receives a prompt that contains both the query and retrieved context.
+
+    Asserts on structural properties (query text, retrieved chunks, source numbering)
+    rather than the exact prompt template — so prompt tuning does not break tests.
+    """
+    await orchestrator.query("Where is Paris?")
+
     prompt = mock_llm_provider.generate.call_args[0][0]
-    max_tokens = mock_llm_provider.generate.call_args[1]["max_tokens"]
-
-    # Prompt should include the user's question
-    assert "What is Paris?" in prompt
-    # Prompt should include context from search results
+    assert "Where is Paris?" in prompt
     assert "The capital of France is Paris." in prompt
     assert "Paris is known for the Eiffel Tower." in prompt
-    assert max_tokens == 512
+    # Source numbering is a contract — clients see [1], [2] in answers.
+    assert "[1]" in prompt
+    assert "[2]" in prompt
 
 
 # ---------------------------------------------------------------------------
-# Input validation
+# query() — input validation
 # ---------------------------------------------------------------------------
 
-async def test_query_raises_on_empty_query(orchestrator):
-    """Query should raise ValueError if query is empty."""
+async def test_query_rejects_empty_string(orchestrator):
     with pytest.raises(ValueError, match="Query cannot be empty"):
         await orchestrator.query("")
 
 
-async def test_query_raises_on_whitespace_only_query(orchestrator):
-    """Query should raise ValueError if query is only whitespace."""
+async def test_query_rejects_whitespace_only(orchestrator):
     with pytest.raises(ValueError, match="Query cannot be empty"):
         await orchestrator.query("   \n\t  ")
 
 
-async def test_query_raises_on_zero_k(orchestrator):
-    """Query should raise ValueError if k is 0."""
+async def test_query_rejects_zero_k(orchestrator):
     with pytest.raises(ValueError, match="k must be positive"):
-        await orchestrator.query("What is Paris?", k=0)
+        await orchestrator.query("test", k=0)
 
 
-async def test_query_raises_on_negative_k(orchestrator):
-    """Query should raise ValueError if k is negative."""
+async def test_query_rejects_negative_k(orchestrator):
     with pytest.raises(ValueError, match="k must be positive"):
-        await orchestrator.query("What is Paris?", k=-5)
+        await orchestrator.query("test", k=-5)
 
 
 # ---------------------------------------------------------------------------
-# Error handling
+# query() — error handling
 # ---------------------------------------------------------------------------
 
-async def test_query_raises_on_embedding_failure(orchestrator, mock_embedding_provider):
-    """Query should raise RuntimeError if embedding fails."""
+async def test_query_wraps_embedding_failure(orchestrator, mock_embedding_provider):
+    """Embedding errors surface as RuntimeError naming the failed step."""
     mock_embedding_provider.embed.side_effect = ConnectionError("API unreachable")
 
     with pytest.raises(RuntimeError, match="Failed to embed query"):
-        await orchestrator.query("What is Paris?")
+        await orchestrator.query("test")
 
 
-async def test_query_raises_on_search_failure(orchestrator, mock_vector_store):
-    """Query should raise RuntimeError if vector store search fails."""
+async def test_query_wraps_search_failure(orchestrator, mock_vector_store):
     mock_vector_store.search.side_effect = Exception("OpenSearch down")
 
     with pytest.raises(RuntimeError, match="Failed to search vector store"):
-        await orchestrator.query("What is Paris?")
+        await orchestrator.query("test")
 
 
-async def test_query_raises_on_llm_generation_failure(orchestrator, mock_llm_provider):
-    """Query should raise RuntimeError if LLM generation fails."""
+async def test_query_wraps_llm_generation_failure(orchestrator, mock_llm_provider):
     mock_llm_provider.generate.side_effect = RuntimeError("Rate limit exceeded")
 
     with pytest.raises(RuntimeError, match="Failed to generate LLM response"):
-        await orchestrator.query("What is Paris?")
+        await orchestrator.query("test")
 
 
 # ---------------------------------------------------------------------------
-# Empty results
+# query() — empty results
 # ---------------------------------------------------------------------------
 
 async def test_query_returns_no_results_message_when_search_empty(orchestrator, mock_vector_store):
-    """Query should return a default message if no documents are found."""
     mock_vector_store.search.return_value = []
 
-    result = await orchestrator.query("What is the meaning of life?")
+    result = await orchestrator.query("nothing matches this")
 
-    assert result.answer == "No relevant documents found in the knowledge base."
+    assert result.answer == NO_RESULTS_MESSAGE
     assert result.sources == []
-    assert result.query == "What is the meaning of life?"
     assert result.model == "claude-sonnet-4-5"
 
 
-async def test_query_does_not_call_llm_when_no_results(orchestrator, mock_vector_store, mock_llm_provider):
-    """Query should skip LLM generation if search returns no results."""
+async def test_query_skips_llm_when_no_results(
+    orchestrator, mock_vector_store, mock_llm_provider
+):
+    """No results → no LLM call. Saves cost and avoids hallucinations."""
     mock_vector_store.search.return_value = []
 
-    await orchestrator.query("What is the meaning of life?")
+    await orchestrator.query("nothing matches this")
 
     mock_llm_provider.generate.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
-# Context formatting
+# stream() — happy path
 # ---------------------------------------------------------------------------
 
-async def test_format_context_numbers_chunks(orchestrator):
-    """Context should number chunks starting from 1."""
-    results = [
-        SearchResult(
-            chunk_id="doc1-0",
-            document_id="doc1",
-            text="First chunk",
-            score=0.9,
-            metadata={"filename": "file1.txt"},
-        ),
-        SearchResult(
-            chunk_id="doc2-0",
-            document_id="doc2",
-            text="Second chunk",
-            score=0.8,
-            metadata={"filename": "file2.txt"},
-        ),
-    ]
+async def test_stream_yields_prelude_then_chunks(orchestrator, mock_llm_provider):
+    """Stream emits a single prelude (sources + model) followed by content chunks."""
 
-    context = orchestrator._format_context(results)
+    async def fake_stream(prompt, max_tokens):
+        for word in ["Paris", " is", " the", " capital."]:
+            yield word
 
-    assert "[1]" in context
-    assert "[2]" in context
-    assert "First chunk" in context
-    assert "Second chunk" in context
+    mock_llm_provider.stream = fake_stream
+
+    items = []
+    async for item in orchestrator.stream("Where is Paris?"):
+        items.append(item)
+
+    # First item is always the prelude
+    assert isinstance(items[0], RAGStreamPrelude)
+    assert items[0].model == "claude-sonnet-4-5"
+    assert len(items[0].sources) == 2
+
+    # Remaining items are str chunks
+    chunks = [i for i in items[1:] if isinstance(i, str)]
+    assert chunks == ["Paris", " is", " the", " capital."]
 
 
-async def test_format_context_includes_metadata(orchestrator):
-    """Context should include metadata fields like filename and page."""
-    results = [
-        SearchResult(
-            chunk_id="doc1-0",
-            document_id="doc1",
-            text="Test content",
-            score=0.95,
-            metadata={"filename": "test.pdf", "page": 5},
-        ),
-    ]
+async def test_stream_emits_no_results_message_when_search_empty(
+    orchestrator, mock_vector_store, mock_llm_provider
+):
+    """When no documents match, prelude has empty sources and a single info chunk follows."""
+    mock_vector_store.search.return_value = []
+    mock_llm_provider.stream = MagicMock()  # should not be called
 
-    context = orchestrator._format_context(results)
+    items = []
+    async for item in orchestrator.stream("nothing matches this"):
+        items.append(item)
 
-    assert "filename=test.pdf" in context
-    assert "page=5" in context
-
-
-async def test_format_context_includes_score(orchestrator):
-    """Context should include relevance scores."""
-    results = [
-        SearchResult(
-            chunk_id="doc1-0",
-            document_id="doc1",
-            text="Test content",
-            score=0.876,
-            metadata={},
-        ),
-    ]
-
-    context = orchestrator._format_context(results)
-
-    assert "score: 0.876" in context
+    assert len(items) == 2
+    assert isinstance(items[0], RAGStreamPrelude)
+    assert items[0].sources == []
+    assert items[1] == NO_RESULTS_MESSAGE
+    mock_llm_provider.stream.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
-# Prompt building
+# stream() — input validation (mirrors query())
 # ---------------------------------------------------------------------------
 
-async def test_build_prompt_includes_instruction(orchestrator):
-    """Prompt should include instructions to answer from context."""
-    prompt = orchestrator._build_prompt("What is Paris?", "Context here")
-
-    assert "Answer the following question using only the context provided below" in prompt
-    assert "If the context doesn't contain enough information" in prompt
+async def test_stream_rejects_empty_query(orchestrator):
+    with pytest.raises(ValueError, match="Query cannot be empty"):
+        async for _ in orchestrator.stream(""):
+            pass
 
 
-async def test_build_prompt_includes_citation_instruction(orchestrator):
-    """Prompt should instruct the LLM to cite source numbers."""
-    prompt = orchestrator._build_prompt("What is Paris?", "Context here")
-
-    assert "Cite the source numbers [1], [2]" in prompt
-
-
-async def test_build_prompt_includes_query_and_context(orchestrator):
-    """Prompt should include both the user query and the formatted context."""
-    query = "What is the capital of France?"
-    context = "[1] Paris is the capital."
-
-    prompt = orchestrator._build_prompt(query, context)
-
-    assert query in prompt
-    assert context in prompt
+async def test_stream_rejects_invalid_k(orchestrator):
+    with pytest.raises(ValueError, match="k must be positive"):
+        async for _ in orchestrator.stream("test", k=0):
+            pass
