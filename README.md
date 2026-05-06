@@ -63,17 +63,19 @@ rag-ingestion-pipeline/
 │   ├── sentence.py           # Strict sentence integrity via spaCy
 │   ├── structured.py         # Markdown headers / HTML blocks
 │   └── semantic.py           # Embedding similarity boundaries (async)
-├── embedding_providers/
+├── embedding_providers/      # Constructed via EmbeddingProviderFactory
+│   ├── __init__.py           # EmbeddingProviderFactory.create(settings)
 │   ├── base.py               # EmbeddingProvider ABC
 │   ├── openai_provider.py    # text-embedding-3-small / 3-large
 │   ├── bedrock_provider.py   # Titan / Cohere via AWS Bedrock
 │   └── local_provider.py     # all-MiniLM-L6-v2 (no API cost)
-├── llm_providers/            # Phase 2: LLM abstraction for RAG synthesis
+├── llm_providers/            # Constructed via LLMProviderFactory
+│   ├── __init__.py           # LLMProviderFactory.create(settings)
 │   ├── base.py               # BaseLLMProvider ABC
 │   ├── anthropic.py          # Claude 3.5 Sonnet / Opus / Haiku (streaming)
 │   ├── openai.py             # GPT-4 / GPT-3.5 (streaming)
 │   └── bedrock.py            # Claude via AWS Bedrock (streaming)
-└── tests/                    # 308 tests (pytest + pytest-asyncio)
+└── tests/                    # 335 unit tests + 5 integration tests (pytest + pytest-asyncio)
 ```
 
 ## Quickstart
@@ -107,7 +109,7 @@ cp .env.example .env
 ### Local development
 
 ```bash
-# Start OpenSearch + LocalStack (SQS)
+# Start local OpenSearch
 docker-compose up -d
 
 # Run the API
@@ -117,8 +119,17 @@ uvicorn app:app --reload
 ### Run tests
 
 ```bash
+# Unit tests only (fast, no external services required)
 pytest tests/ -v
+
+# Include integration tests — requires OpenSearch on localhost:9200
+docker-compose up -d
+pytest tests/ -m integration -v
 ```
+
+Integration tests are skipped by default (`addopts` in `pyproject.toml`).
+They auto-skip individually if OpenSearch is unreachable, so a missing
+service never turns a unit-test run red.
 
 ## Configuration
 

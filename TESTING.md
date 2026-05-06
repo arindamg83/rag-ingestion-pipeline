@@ -40,7 +40,22 @@
 ```bash
 pytest tests/ -v
 ```
-**Expected:** 308 passed, 1 failed (pre-existing ImageLoader test issue)
+**Expected:** 335 passed, 5 deselected (the integration tests). No failures.
+
+### Option 1b: Integration Tests (Real OpenSearch + real embedding model)
+```bash
+# Start OpenSearch first
+docker-compose up -d
+
+# Run integration tests — uses real LocalProvider + real VectorStore
+pytest tests/ -m integration -v
+```
+**Expected:** 5 passed (or 5 skipped if OpenSearch is unreachable —
+integration tests never fail a run because of missing services).
+
+These tests catch what mocked unit tests cannot: dimension mismatches between
+the embedding model and the vector index, real k-NN ranking quality, and
+end-to-end RAG flow with the LLM mocked but everything else live.
 
 ### Option 2: End-to-End Test (Full System)
 
