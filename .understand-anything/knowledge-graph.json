@@ -1,0 +1,5806 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "rag-ingestion-pipeline",
+    "languages": [
+      "json",
+      "markdown",
+      "python",
+      "shell",
+      "toml",
+      "yaml"
+    ],
+    "frameworks": [
+      "Docker Compose",
+      "FastAPI",
+      "GitHub Actions",
+      "Pydantic",
+      "SQLAlchemy",
+      "Starlette",
+      "Uvicorn",
+      "aiohttp",
+      "pytest"
+    ],
+    "description": "A production-grade RAG system with document ingestion, vector storage, and query APIs. Ingests documents (PDFs, text, CSVs, images, audio), chunks them, generates embeddings, stores them in OpenSearch, and serves LLM-powered synthesis from retrieved context.",
+    "analyzedAt": "2026-05-06T17:10:06.344221+00:00",
+    "gitCommitHash": "375e20a6d729510c086a54dfe9d4bf94c455b1bb"
+  },
+  "nodes": [
+    {
+      "id": "file:app.py",
+      "type": "file",
+      "name": "app.py",
+      "filePath": "app.py",
+      "summary": "FastAPI application factory exposing /ingest, /jobs, /query, /query/stream, and /health endpoints; wires up embedding/LLM providers, vector store, queue, and RAG orchestrator via lifespan startup.",
+      "tags": [
+        "entry-point",
+        "api-handler",
+        "fastapi",
+        "factory",
+        "rag"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Uses FastAPI lifespan context manager to construct dependencies and SSE StreamingResponse for streaming queries."
+    },
+    {
+      "id": "function:app.py:_build_chunker",
+      "type": "function",
+      "name": "_build_chunker",
+      "filePath": "app.py",
+      "lineRange": [
+        44,
+        73
+      ],
+      "summary": "Dispatches to the correct chunker class based on the configured ChunkerType enum, raising on unknown types.",
+      "tags": [
+        "factory",
+        "dispatch",
+        "chunker"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app.py:create_app",
+      "type": "function",
+      "name": "create_app",
+      "filePath": "app.py",
+      "lineRange": [
+        76,
+        273
+      ],
+      "summary": "Application factory constructing the FastAPI instance with lifespan-managed dependencies and registering all REST + SSE routes.",
+      "tags": [
+        "factory",
+        "entry-point",
+        "dependency-injection",
+        "api-handler"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:app.py:QueryRequest",
+      "type": "class",
+      "name": "QueryRequest",
+      "filePath": "app.py",
+      "lineRange": [
+        27,
+        32
+      ],
+      "summary": "Pydantic request schema for the /query endpoint capturing query text, top-k retrieval, and max LLM tokens.",
+      "tags": [
+        "data-model",
+        "pydantic",
+        "request-schema"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app.py:QueryResponse",
+      "type": "class",
+      "name": "QueryResponse",
+      "filePath": "app.py",
+      "lineRange": [
+        35,
+        41
+      ],
+      "summary": "Pydantic response schema for /query carrying the original query, generated answer, source attributions, and model name.",
+      "tags": [
+        "data-model",
+        "pydantic",
+        "response-schema"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:pipeline.py",
+      "type": "file",
+      "name": "pipeline.py",
+      "filePath": "pipeline.py",
+      "summary": "Core ingestion orchestration: load -> chunk -> embed -> upsert with dedup via SHA-256 document IDs and tenacity-based embedding retries.",
+      "tags": [
+        "pipeline",
+        "orchestration",
+        "ingestion",
+        "service"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Wraps synchronous embed() in asyncio.to_thread to avoid blocking the event loop."
+    },
+    {
+      "id": "function:pipeline.py:ingest",
+      "type": "function",
+      "name": "ingest",
+      "filePath": "pipeline.py",
+      "lineRange": [
+        71,
+        137
+      ],
+      "summary": "Main ingestion entry point: computes document hash, skips duplicates, chunks, embeds, and bulk-upserts vectors to OpenSearch.",
+      "tags": [
+        "pipeline",
+        "orchestration",
+        "ingestion"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:pipeline.py:load_document",
+      "type": "function",
+      "name": "load_document",
+      "filePath": "pipeline.py",
+      "lineRange": [
+        53,
+        68
+      ],
+      "summary": "Resolves the appropriate loader for the file extension and extracts text from raw bytes.",
+      "tags": [
+        "loader-dispatch",
+        "ingestion"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:pipeline.py:_embed_with_retry",
+      "type": "function",
+      "name": "_embed_with_retry",
+      "filePath": "pipeline.py",
+      "lineRange": [
+        141,
+        154
+      ],
+      "summary": "Wraps the synchronous embedding call with tenacity retry and asyncio.to_thread to handle transient provider failures.",
+      "tags": [
+        "retry",
+        "embedding",
+        "async-bridge"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:pipeline.py:IngestionResult",
+      "type": "class",
+      "name": "IngestionResult",
+      "filePath": "pipeline.py",
+      "lineRange": [
+        25,
+        38
+      ],
+      "summary": "Pydantic model carrying the outcome of an ingestion call including document ID, chunk count, provider, and dedup hit flag.",
+      "tags": [
+        "data-model",
+        "result"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:queue_.py",
+      "type": "file",
+      "name": "queue_.py",
+      "filePath": "queue_.py",
+      "summary": "In-process async job queue using asyncio.create_task to drive ingest jobs and an in-memory dict for status tracking; placeholder for future SQS replacement.",
+      "tags": [
+        "queue",
+        "async",
+        "in-memory",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:queue_.py:LocalQueue",
+      "type": "class",
+      "name": "LocalQueue",
+      "filePath": "queue_.py",
+      "lineRange": [
+        49,
+        114
+      ],
+      "summary": "Local-development queue that fires ingest jobs as background asyncio tasks and records JobResult outcomes keyed by UUID job ID.",
+      "tags": [
+        "queue",
+        "async",
+        "local-dev"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:queue_.py:JobResult",
+      "type": "class",
+      "name": "JobResult",
+      "filePath": "queue_.py",
+      "lineRange": [
+        31,
+        46
+      ],
+      "summary": "Pydantic model representing the running/completed/failed state of an ingestion job along with its document ID and error.",
+      "tags": [
+        "data-model",
+        "job-status"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:rag.py",
+      "type": "file",
+      "name": "rag.py",
+      "filePath": "rag.py",
+      "summary": "RAG orchestrator that embeds the query, retrieves top-k chunks via vector search, formats the context, and calls the LLM provider for both blocking and streaming responses.",
+      "tags": [
+        "rag",
+        "orchestration",
+        "service",
+        "retrieval"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Maintains strict async/sync boundary by wrapping embed() and generate() in asyncio.to_thread."
+    },
+    {
+      "id": "class:rag.py:RAGOrchestrator",
+      "type": "class",
+      "name": "RAGOrchestrator",
+      "filePath": "rag.py",
+      "lineRange": [
+        53,
+        218
+      ],
+      "summary": "Coordinates query validation, embedding, vector search, prompt construction, and LLM invocation for both sync query() and streaming stream() flows.",
+      "tags": [
+        "rag",
+        "orchestration",
+        "service"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:rag.py:RAGResponse",
+      "type": "class",
+      "name": "RAGResponse",
+      "filePath": "rag.py",
+      "lineRange": [
+        25,
+        38
+      ],
+      "summary": "Pydantic model holding the RAG answer, original query, retrieved sources, and LLM model identifier.",
+      "tags": [
+        "data-model",
+        "response-schema"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:rag.py:RAGStreamPrelude",
+      "type": "class",
+      "name": "RAGStreamPrelude",
+      "filePath": "rag.py",
+      "lineRange": [
+        42,
+        50
+      ],
+      "summary": "First SSE event emitted by the streaming RAG endpoint carrying source chunks and model metadata before token chunks begin.",
+      "tags": [
+        "data-model",
+        "streaming",
+        "sse"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:vector_store.py",
+      "type": "file",
+      "name": "vector_store.py",
+      "filePath": "vector_store.py",
+      "summary": "Async OpenSearch wrapper providing index creation, dedup checks, bulk upsert of chunk vectors, and k-NN search with metadata filtering.",
+      "tags": [
+        "vector-store",
+        "opensearch",
+        "knn",
+        "service"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:vector_store.py:VectorStore",
+      "type": "class",
+      "name": "VectorStore",
+      "filePath": "vector_store.py",
+      "lineRange": [
+        52,
+        227
+      ],
+      "summary": "OpenSearch-backed vector store with HNSW k-NN index, deterministic chunk-ID upserts, and dimension-aware index naming.",
+      "tags": [
+        "vector-store",
+        "opensearch",
+        "knn"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:vector_store.py:ChunkVector",
+      "type": "class",
+      "name": "ChunkVector",
+      "filePath": "vector_store.py",
+      "lineRange": [
+        15,
+        30
+      ],
+      "summary": "Pydantic model representing a single chunk to be persisted: chunk and document IDs, raw text, embedding vector, and metadata.",
+      "tags": [
+        "data-model",
+        "chunk"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:vector_store.py:SearchResult",
+      "type": "class",
+      "name": "SearchResult",
+      "filePath": "vector_store.py",
+      "lineRange": [
+        34,
+        49
+      ],
+      "summary": "Pydantic model carrying a single k-NN hit with chunk text, score, document ID, and source metadata.",
+      "tags": [
+        "data-model",
+        "search-result"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:config.py",
+      "type": "file",
+      "name": "config.py",
+      "filePath": "config.py",
+      "summary": "Centralized pydantic-settings configuration with provider/model/index defaults and a derive_opensearch_index validator that encodes model+dimensions into the index name.",
+      "tags": [
+        "config",
+        "settings",
+        "pydantic"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:config.py:Settings",
+      "type": "class",
+      "name": "Settings",
+      "filePath": "config.py",
+      "lineRange": [
+        39,
+        113
+      ],
+      "summary": "Pydantic BaseSettings holding all runtime configuration: embedding/LLM providers, models, OpenSearch URL, queue, and credentials.",
+      "tags": [
+        "config",
+        "settings",
+        "data-model"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:cost_estimation.py",
+      "type": "file",
+      "name": "cost_estimation.py",
+      "filePath": "cost_estimation.py",
+      "summary": "Lightweight token/cost estimator with provider-specific pricing tables; logs per-job estimates before embedding calls.",
+      "tags": [
+        "utility",
+        "cost",
+        "logging",
+        "estimation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:cost_estimation.py:estimate_cost",
+      "type": "function",
+      "name": "estimate_cost",
+      "filePath": "cost_estimation.py",
+      "lineRange": [
+        72,
+        94
+      ],
+      "summary": "Computes a CostEstimate for a batch of texts using provider-specific per-1k-token pricing.",
+      "tags": [
+        "utility",
+        "cost",
+        "estimation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:cost_estimation.py:log_cost_estimate",
+      "type": "function",
+      "name": "log_cost_estimate",
+      "filePath": "cost_estimation.py",
+      "lineRange": [
+        97,
+        123
+      ],
+      "summary": "Computes and logs a human-readable cost estimate at INFO level for a given operation and provider.",
+      "tags": [
+        "utility",
+        "logging",
+        "cost"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:cost_estimation.py:estimate_tokens",
+      "type": "function",
+      "name": "estimate_tokens",
+      "filePath": "cost_estimation.py",
+      "lineRange": [
+        37,
+        47
+      ],
+      "summary": "Approximates total tokens by char-count heuristic across a list of texts.",
+      "tags": [
+        "utility",
+        "estimation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:embedding_comparison.py",
+      "type": "file",
+      "name": "embedding_comparison.py",
+      "filePath": "embedding_comparison.py",
+      "summary": "Demo script that embeds the same sentences across Local/OpenAI/Bedrock providers and ranks cosine similarity to compare provider behavior.",
+      "tags": [
+        "demo",
+        "script",
+        "embedding",
+        "comparison"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:embedding_comparison.py:run_provider_comparison",
+      "type": "function",
+      "name": "run_provider_comparison",
+      "filePath": "embedding_comparison.py",
+      "lineRange": [
+        53,
+        81
+      ],
+      "summary": "Embeds a list of sentences using the supplied provider and prints sorted pairwise cosine similarities.",
+      "tags": [
+        "demo",
+        "embedding",
+        "comparison"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:embedding_comparison.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "embedding_comparison.py",
+      "lineRange": [
+        84,
+        114
+      ],
+      "summary": "Demo entry point that constructs each available provider and runs the comparison harness.",
+      "tags": [
+        "entry-point",
+        "demo"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:embedding_comparison.py:cosine_similarity",
+      "type": "function",
+      "name": "cosine_similarity",
+      "filePath": "embedding_comparison.py",
+      "lineRange": [
+        30,
+        50
+      ],
+      "summary": "Computes cosine similarity between two embedding vectors using NumPy.",
+      "tags": [
+        "utility",
+        "math",
+        "similarity"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:smoke_test_day1.py",
+      "type": "file",
+      "name": "smoke_test_day1.py",
+      "filePath": "smoke_test_day1.py",
+      "summary": "End-to-end smoke test exercising config loading, OpenSearch indexing, chunking, embedding, search, and an Anthropic LLM call.",
+      "tags": [
+        "smoke-test",
+        "script",
+        "entry-point",
+        "integration"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:smoke_test_day1.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "smoke_test_day1.py",
+      "lineRange": [
+        22,
+        163
+      ],
+      "summary": "Async smoke test that walks the full ingest -> search -> generate pipeline against real services.",
+      "tags": [
+        "smoke-test",
+        "entry-point",
+        "integration"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "config:pyproject.toml",
+      "type": "config",
+      "name": "pyproject.toml",
+      "filePath": "pyproject.toml",
+      "summary": "Project metadata, runtime/dev dependencies, pytest config, ruff config, and setuptools packaging declarations.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "python",
+        "packaging"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.env.example",
+      "type": "config",
+      "name": ".env.example",
+      "filePath": ".env.example",
+      "summary": "Template environment file documenting all Settings keys: embedding/LLM providers, models, OpenSearch, queue, and credentials.",
+      "tags": [
+        "configuration",
+        "environment",
+        "template"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:requirements.in",
+      "type": "config",
+      "name": "requirements.in",
+      "filePath": "requirements.in",
+      "summary": "High-level dependency declarations consumed by pip-compile to produce the locked requirements.txt.",
+      "tags": [
+        "configuration",
+        "dependencies",
+        "build-system"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:requirements.txt",
+      "type": "config",
+      "name": "requirements.txt",
+      "filePath": "requirements.txt",
+      "summary": "Fully pinned dependency lockfile generated by pip-compile from requirements.in.",
+      "tags": [
+        "configuration",
+        "dependencies",
+        "lockfile"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "Primary project documentation covering architecture diagrams, project structure, quickstart, configuration, providers, API, and dependency management.",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "overview"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "type": "document",
+      "name": "CLAUDE.md",
+      "filePath": "CLAUDE.md",
+      "summary": "Claude Code agent guide describing project status, commands, extension points, fragile areas, and team conventions.",
+      "tags": [
+        "documentation",
+        "agent-guide",
+        "development"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/architecture.md",
+      "type": "document",
+      "name": "architecture.md",
+      "filePath": "docs/architecture.md",
+      "summary": "In-depth architecture reference covering core components, design decisions, phase 0 vs phase 4 flows, and visual diagrams.",
+      "tags": [
+        "documentation",
+        "architecture",
+        "design"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/SPRINT.md",
+      "type": "document",
+      "name": "SPRINT.md",
+      "filePath": "docs/SPRINT.md",
+      "summary": "Day-by-day sprint calendar tracking Phase 2.1 hardening through Phase 3 deploy and the LangGraph layer.",
+      "tags": [
+        "documentation",
+        "planning",
+        "schedule"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/PHASE-4-DESIGN.md",
+      "type": "document",
+      "name": "PHASE-4-DESIGN.md",
+      "filePath": "docs/PHASE-4-DESIGN.md",
+      "summary": "Theoretical Phase 4 design for SQS, DynamoDB, S3, ECS workers, DLQ, and OpenTelemetry \u2014 deferred until scale demands it.",
+      "tags": [
+        "documentation",
+        "design",
+        "future-work",
+        "infrastructure"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:TESTING.md",
+      "type": "document",
+      "name": "TESTING.md",
+      "filePath": "TESTING.md",
+      "summary": "Testing guide for Phase 2 RAG layer covering unit, integration, end-to-end, and manual testing options.",
+      "tags": [
+        "documentation",
+        "testing",
+        "guide"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:loaders/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "loaders/__init__.py",
+      "summary": "Loader package barrel that registers file-extension to loader-class mappings via LOADER_REGISTRY and exposes the get_loader_for_file factory which injects Settings into AudioLoader and ImageLoader.",
+      "tags": [
+        "entry-point",
+        "barrel",
+        "factory",
+        "registry"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Python package barrel using a registry dict pattern; injects Settings only into loaders that need configuration (Audio, Image)."
+    },
+    {
+      "id": "file:loaders/base.py",
+      "type": "file",
+      "name": "base.py",
+      "filePath": "loaders/base.py",
+      "summary": "Defines the BaseLoader ABC that all concrete loaders must subclass with supported_extensions, loader_name, and load(content, filename) -> str contracts.",
+      "tags": [
+        "type-definition",
+        "abstract-base",
+        "interface"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:loaders/audio.py",
+      "type": "file",
+      "name": "audio.py",
+      "filePath": "loaders/audio.py",
+      "summary": "AudioLoader transcribes audio files via OpenAI Whisper API or local whisper model, with duration estimation via pydub and automatic API->local fallback on connection errors.",
+      "tags": [
+        "loader",
+        "audio",
+        "transcription",
+        "whisper"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Uses tempfile for binary->path bridging since whisper SDKs require a file path; lazily loads local model on first use."
+    },
+    {
+      "id": "file:loaders/image.py",
+      "type": "file",
+      "name": "image.py",
+      "filePath": "loaders/image.py",
+      "summary": "ImageLoader performs OCR on images via pytesseract with optional preprocessing (grayscale, contrast enhancement, sharpen filter) for improved text extraction accuracy.",
+      "tags": [
+        "loader",
+        "image",
+        "ocr",
+        "tesseract"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Tesseract pytesseract wrapper silently returns empty text if Tesseract is not installed \u2014 fragile dependency."
+    },
+    {
+      "id": "file:loaders/json_loader.py",
+      "type": "file",
+      "name": "json_loader.py",
+      "filePath": "loaders/json_loader.py",
+      "summary": "JsonLoader extracts text values recursively from JSON objects/arrays and supports JSONL (line-delimited JSON) via filename extension detection.",
+      "tags": [
+        "loader",
+        "json",
+        "jsonl",
+        "data"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:loaders/markdown.py",
+      "type": "file",
+      "name": "markdown.py",
+      "filePath": "loaders/markdown.py",
+      "summary": "MarkdownLoader strips Markdown syntax (headers, links, images, code blocks, emphasis) via regex substitutions to produce plain-text suitable for chunking.",
+      "tags": [
+        "loader",
+        "markdown",
+        "text-extraction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:loaders/pdf.py",
+      "type": "file",
+      "name": "pdf.py",
+      "filePath": "loaders/pdf.py",
+      "summary": "PdfLoader extracts text from PDF files page-by-page via pypdf; produces garbled output on scanned PDFs (no OCR fallback).",
+      "tags": [
+        "loader",
+        "pdf",
+        "text-extraction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:loaders/text.py",
+      "type": "file",
+      "name": "text.py",
+      "filePath": "loaders/text.py",
+      "summary": "TextLoader is the default fallback loader that decodes raw bytes as UTF-8 with replacement; used for unknown extensions.",
+      "tags": [
+        "loader",
+        "text",
+        "fallback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:loaders/web.py",
+      "type": "file",
+      "name": "web.py",
+      "filePath": "loaders/web.py",
+      "summary": "WebLoader extracts main content from HTML pages using trafilatura with a BeautifulSoup fallback for non-article-shaped pages.",
+      "tags": [
+        "loader",
+        "html",
+        "web-scraping",
+        "content-extraction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:chunkers/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "chunkers/__init__.py",
+      "summary": "Chunker package barrel that re-exports BaseChunker and the five concrete chunker implementations (Fixed, Recursive, Semantic, Sentence, Structured).",
+      "tags": [
+        "entry-point",
+        "barrel",
+        "exports"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:chunkers/base.py",
+      "type": "file",
+      "name": "base.py",
+      "filePath": "chunkers/base.py",
+      "summary": "Defines the BaseChunker ABC with sync chunk(text) and async achunk(text) methods; achunk defaults to delegating to chunk for sync implementations.",
+      "tags": [
+        "type-definition",
+        "abstract-base",
+        "interface"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:chunkers/fixed.py",
+      "type": "file",
+      "name": "fixed.py",
+      "filePath": "chunkers/fixed.py",
+      "summary": "FixedSizeChunker splits text into fixed character-sized chunks with configurable overlap; validates size and overlap constraints in the constructor.",
+      "tags": [
+        "chunker",
+        "fixed-size",
+        "character-based"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:chunkers/recursive.py",
+      "type": "file",
+      "name": "recursive.py",
+      "filePath": "chunkers/recursive.py",
+      "summary": "RecursiveChunker wraps LangChain's RecursiveCharacterTextSplitter to split text on a hierarchy of separators (paragraphs, lines, sentences, words).",
+      "tags": [
+        "chunker",
+        "recursive",
+        "langchain"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:chunkers/semantic.py",
+      "type": "file",
+      "name": "semantic.py",
+      "filePath": "chunkers/semantic.py",
+      "summary": "SemanticChunker groups sentences by embedding-cosine similarity with merging by similarity threshold; async-only \u2014 calling sync chunk() raises NotImplementedError.",
+      "tags": [
+        "chunker",
+        "semantic",
+        "async-only",
+        "embeddings"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Uses asyncio.to_thread to bridge sync embedding provider into async context; numpy for vector math; falls back to RecursiveChunker for over-sized merged groups."
+    },
+    {
+      "id": "file:chunkers/sentence.py",
+      "type": "file",
+      "name": "sentence.py",
+      "filePath": "chunkers/sentence.py",
+      "summary": "SentenceChunker uses spaCy en_core_web_sm to detect sentence boundaries and packs sentences into target-sized chunks; lazy-loads the spaCy model.",
+      "tags": [
+        "chunker",
+        "sentence",
+        "spacy",
+        "nlp"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Breaks on scanned PDFs where text has no whitespace boundaries \u2014 known fragility documented in CLAUDE.md."
+    },
+    {
+      "id": "file:chunkers/structured.py",
+      "type": "file",
+      "name": "structured.py",
+      "filePath": "chunkers/structured.py",
+      "summary": "StructuredChunker auto-detects Markdown vs HTML vs plain text and dispatches to format-aware chunking that respects section/heading boundaries; falls back to RecursiveChunker for plain text.",
+      "tags": [
+        "chunker",
+        "structured",
+        "markdown",
+        "html"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:loaders/base.py:BaseLoader",
+      "type": "class",
+      "name": "BaseLoader",
+      "filePath": "loaders/base.py",
+      "lineRange": [
+        11,
+        48
+      ],
+      "summary": "Abstract base class declaring the loader contract: supported_extensions list, loader_name string, and load(content: bytes, filename: str) -> str method.",
+      "tags": [
+        "abstract-base",
+        "interface",
+        "loader"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:loaders/audio.py:AudioLoader",
+      "type": "class",
+      "name": "AudioLoader",
+      "filePath": "loaders/audio.py",
+      "lineRange": [
+        30,
+        199
+      ],
+      "summary": "Concrete loader that transcribes audio via OpenAI Whisper API or local whisper, with duration estimation, cost warnings, and API->local fallback on connection errors.",
+      "tags": [
+        "loader",
+        "audio",
+        "transcription"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:loaders/image.py:ImageLoader",
+      "type": "class",
+      "name": "ImageLoader",
+      "filePath": "loaders/image.py",
+      "lineRange": [
+        22,
+        119
+      ],
+      "summary": "Concrete loader that performs OCR via pytesseract with optional grayscale, contrast, and sharpen preprocessing for improved accuracy.",
+      "tags": [
+        "loader",
+        "image",
+        "ocr"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:loaders/json_loader.py:JsonLoader",
+      "type": "class",
+      "name": "JsonLoader",
+      "filePath": "loaders/json_loader.py",
+      "lineRange": [
+        8,
+        80
+      ],
+      "summary": "Concrete loader that recursively walks JSON/JSONL data and concatenates string leaf values into a single text payload.",
+      "tags": [
+        "loader",
+        "json",
+        "data"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:loaders/markdown.py:MarkdownLoader",
+      "type": "class",
+      "name": "MarkdownLoader",
+      "filePath": "loaders/markdown.py",
+      "lineRange": [
+        8,
+        66
+      ],
+      "summary": "Concrete loader that strips Markdown syntax via regex to produce plain text suitable for downstream chunking.",
+      "tags": [
+        "loader",
+        "markdown"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:loaders/pdf.py:PdfLoader",
+      "type": "class",
+      "name": "PdfLoader",
+      "filePath": "loaders/pdf.py",
+      "lineRange": [
+        10,
+        37
+      ],
+      "summary": "Concrete loader that extracts page-level text from PDFs via pypdf; no OCR fallback for scanned documents.",
+      "tags": [
+        "loader",
+        "pdf"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:loaders/text.py:TextLoader",
+      "type": "class",
+      "name": "TextLoader",
+      "filePath": "loaders/text.py",
+      "lineRange": [
+        6,
+        31
+      ],
+      "summary": "Concrete fallback loader that decodes bytes as UTF-8 with replacement; used for unknown extensions.",
+      "tags": [
+        "loader",
+        "text",
+        "fallback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:loaders/web.py:WebLoader",
+      "type": "class",
+      "name": "WebLoader",
+      "filePath": "loaders/web.py",
+      "lineRange": [
+        16,
+        71
+      ],
+      "summary": "Concrete loader that extracts article content from HTML using trafilatura with BeautifulSoup fallback.",
+      "tags": [
+        "loader",
+        "html",
+        "web-scraping"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:chunkers/base.py:BaseChunker",
+      "type": "class",
+      "name": "BaseChunker",
+      "filePath": "chunkers/base.py",
+      "lineRange": [
+        6,
+        31
+      ],
+      "summary": "Abstract base class declaring sync chunk(text) -> list[str] and async achunk(text); achunk defaults to wrapping chunk so sync subclasses get async support free.",
+      "tags": [
+        "abstract-base",
+        "interface",
+        "chunker"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:chunkers/fixed.py:FixedSizeChunker",
+      "type": "class",
+      "name": "FixedSizeChunker",
+      "filePath": "chunkers/fixed.py",
+      "lineRange": [
+        32,
+        75
+      ],
+      "summary": "Concrete chunker that produces fixed character-sized chunks with configurable overlap and constructor validation.",
+      "tags": [
+        "chunker",
+        "fixed-size"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:chunkers/recursive.py:RecursiveChunker",
+      "type": "class",
+      "name": "RecursiveChunker",
+      "filePath": "chunkers/recursive.py",
+      "lineRange": [
+        26,
+        59
+      ],
+      "summary": "Concrete chunker that wraps LangChain's RecursiveCharacterTextSplitter to recursively split on separator hierarchies.",
+      "tags": [
+        "chunker",
+        "recursive",
+        "langchain"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:chunkers/semantic.py:SemanticChunker",
+      "type": "class",
+      "name": "SemanticChunker",
+      "filePath": "chunkers/semantic.py",
+      "lineRange": [
+        38,
+        142
+      ],
+      "summary": "Async-only chunker that groups sentences by embedding-cosine similarity; sync chunk() raises NotImplementedError. Uses asyncio.to_thread to bridge the sync embedding provider into async context.",
+      "tags": [
+        "chunker",
+        "semantic",
+        "async-only",
+        "embeddings"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:chunkers/sentence.py:SentenceChunker",
+      "type": "class",
+      "name": "SentenceChunker",
+      "filePath": "chunkers/sentence.py",
+      "lineRange": [
+        24,
+        116
+      ],
+      "summary": "Concrete chunker that uses spaCy sentence segmentation and packs sentences into target-sized chunks; lazy-loads en_core_web_sm.",
+      "tags": [
+        "chunker",
+        "sentence",
+        "spacy",
+        "nlp"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:chunkers/structured.py:StructuredChunker",
+      "type": "class",
+      "name": "StructuredChunker",
+      "filePath": "chunkers/structured.py",
+      "lineRange": [
+        38,
+        139
+      ],
+      "summary": "Concrete chunker that detects Markdown/HTML/plain text and dispatches to format-aware chunking that respects section and heading boundaries.",
+      "tags": [
+        "chunker",
+        "structured",
+        "markdown",
+        "html"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:loaders/__init__.py:get_loader_for_file",
+      "type": "function",
+      "name": "get_loader_for_file",
+      "filePath": "loaders/__init__.py",
+      "lineRange": [
+        67,
+        107
+      ],
+      "summary": "Factory that resolves a filename's extension to the registered loader class, falls back to TextLoader for unknown extensions, and injects Settings into AudioLoader/ImageLoader.",
+      "tags": [
+        "factory",
+        "registry",
+        "dispatch"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:embedding_providers/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "embedding_providers/__init__.py",
+      "summary": "Embedding providers package entry point that defines EmbeddingProviderFactory dispatching to Local, OpenAI, or Bedrock implementations based on Settings.",
+      "tags": [
+        "entry-point",
+        "factory",
+        "barrel",
+        "embeddings"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:embedding_providers/__init__.py:EmbeddingProviderFactory",
+      "type": "class",
+      "name": "EmbeddingProviderFactory",
+      "filePath": "embedding_providers/__init__.py",
+      "lineRange": [
+        14,
+        57
+      ],
+      "summary": "Factory that constructs the configured EmbeddingProvider (local SentenceTransformers, OpenAI, or Bedrock) from Settings, raising ValueError on unknown providers.",
+      "tags": [
+        "factory",
+        "dispatch",
+        "embeddings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:embedding_providers/base.py",
+      "type": "file",
+      "name": "base.py",
+      "filePath": "embedding_providers/base.py",
+      "summary": "Defines the EmbeddingProvider abstract base class with provider_name, dimensions, and embed contracts that all embedding implementations must satisfy.",
+      "tags": [
+        "abstract-class",
+        "type-definition",
+        "embeddings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:embedding_providers/base.py:EmbeddingProvider",
+      "type": "class",
+      "name": "EmbeddingProvider",
+      "filePath": "embedding_providers/base.py",
+      "lineRange": [
+        6,
+        42
+      ],
+      "summary": "Abstract base class declaring synchronous embed(texts) and metadata properties; concrete subclasses are wrapped in asyncio.to_thread by callers.",
+      "tags": [
+        "abstract-class",
+        "interface",
+        "embeddings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:embedding_providers/bedrock_provider.py",
+      "type": "file",
+      "name": "bedrock_provider.py",
+      "filePath": "embedding_providers/bedrock_provider.py",
+      "summary": "AWS Bedrock embedding provider using boto3 to invoke Titan/Cohere embedding models one document at a time.",
+      "tags": [
+        "embeddings",
+        "aws",
+        "bedrock",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:embedding_providers/bedrock_provider.py:BedrockProvider",
+      "type": "class",
+      "name": "BedrockProvider",
+      "filePath": "embedding_providers/bedrock_provider.py",
+      "lineRange": [
+        13,
+        65
+      ],
+      "summary": "Embeds texts via Bedrock invoke_model; constructs JSON payloads, handles per-document iteration, and validates inputs.",
+      "tags": [
+        "embeddings",
+        "aws",
+        "bedrock"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:embedding_providers/local_provider.py",
+      "type": "file",
+      "name": "local_provider.py",
+      "filePath": "embedding_providers/local_provider.py",
+      "summary": "Local embedding provider that wraps sentence-transformers SentenceTransformer for offline/dev use without external API calls.",
+      "tags": [
+        "embeddings",
+        "local",
+        "sentence-transformers"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:embedding_providers/local_provider.py:LocalProvider",
+      "type": "class",
+      "name": "LocalProvider",
+      "filePath": "embedding_providers/local_provider.py",
+      "lineRange": [
+        8,
+        40
+      ],
+      "summary": "Wraps a SentenceTransformer model loaded at init time; encodes batches of texts and returns Python lists for downstream OpenSearch upsert.",
+      "tags": [
+        "embeddings",
+        "local",
+        "ml"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:embedding_providers/openai_provider.py",
+      "type": "file",
+      "name": "openai_provider.py",
+      "filePath": "embedding_providers/openai_provider.py",
+      "summary": "OpenAI embeddings provider that calls the embeddings API with the configured model and api_key from Settings.",
+      "tags": [
+        "embeddings",
+        "openai",
+        "api-client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:embedding_providers/openai_provider.py:OpenAIProvider",
+      "type": "class",
+      "name": "OpenAIProvider",
+      "filePath": "embedding_providers/openai_provider.py",
+      "lineRange": [
+        10,
+        51
+      ],
+      "summary": "Constructs an OpenAI client from Settings.openai_api_key and dispatches batched embed requests to /v1/embeddings.",
+      "tags": [
+        "embeddings",
+        "openai"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:llm_providers/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "llm_providers/__init__.py",
+      "summary": "LLM providers package entry point exposing LLMProviderFactory which dispatches to Anthropic, OpenAI, or Bedrock generation backends.",
+      "tags": [
+        "entry-point",
+        "factory",
+        "barrel",
+        "llm"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:llm_providers/__init__.py:LLMProviderFactory",
+      "type": "class",
+      "name": "LLMProviderFactory",
+      "filePath": "llm_providers/__init__.py",
+      "lineRange": [
+        10,
+        46
+      ],
+      "summary": "Factory selecting the BaseLLMProvider implementation from Settings.llm_provider (anthropic/openai/bedrock); raises ValueError on unknown values.",
+      "tags": [
+        "factory",
+        "dispatch",
+        "llm"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:llm_providers/base.py",
+      "type": "file",
+      "name": "base.py",
+      "filePath": "llm_providers/base.py",
+      "summary": "Defines BaseLLMProvider ABC with sync generate() and async stream() contracts plus provider_name/model metadata properties.",
+      "tags": [
+        "abstract-class",
+        "interface",
+        "llm",
+        "type-definition"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:llm_providers/base.py:BaseLLMProvider",
+      "type": "class",
+      "name": "BaseLLMProvider",
+      "filePath": "llm_providers/base.py",
+      "lineRange": [
+        7,
+        62
+      ],
+      "summary": "Abstract LLM provider declaring synchronous generate(prompt, max_tokens) and async stream() generator; sync calls are wrapped via asyncio.to_thread by callers.",
+      "tags": [
+        "abstract-class",
+        "llm",
+        "interface"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:llm_providers/anthropic.py",
+      "type": "file",
+      "name": "anthropic.py",
+      "filePath": "llm_providers/anthropic.py",
+      "summary": "Anthropic Claude provider implementing generate() and stream() with typed exception handling for APIConnectionError mapped to ConnectionError/RuntimeError.",
+      "tags": [
+        "llm",
+        "anthropic",
+        "claude",
+        "streaming"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:llm_providers/anthropic.py:AnthropicProvider",
+      "type": "class",
+      "name": "AnthropicProvider",
+      "filePath": "llm_providers/anthropic.py",
+      "lineRange": [
+        11,
+        120
+      ],
+      "summary": "Claude provider with messages.create for sync generation and messages.stream for token streaming; validates prompts and surfaces typed SDK exceptions.",
+      "tags": [
+        "llm",
+        "anthropic",
+        "streaming"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:llm_providers/bedrock.py",
+      "type": "file",
+      "name": "bedrock.py",
+      "filePath": "llm_providers/bedrock.py",
+      "summary": "AWS Bedrock LLM provider invoking Claude/Titan models through invoke_model and invoke_model_with_response_stream with ClientError handling.",
+      "tags": [
+        "llm",
+        "aws",
+        "bedrock",
+        "streaming"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:llm_providers/bedrock.py:BedrockProvider",
+      "type": "class",
+      "name": "BedrockProvider",
+      "filePath": "llm_providers/bedrock.py",
+      "lineRange": [
+        12,
+        144
+      ],
+      "summary": "Generates and streams completions via Bedrock; parses JSON event chunks for streaming and maps ClientError to ConnectionError/RuntimeError.",
+      "tags": [
+        "llm",
+        "aws",
+        "bedrock",
+        "streaming"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:llm_providers/openai.py",
+      "type": "file",
+      "name": "openai.py",
+      "filePath": "llm_providers/openai.py",
+      "summary": "OpenAI chat completions provider supporting both sync generate() and streaming via the chat.completions API with typed APIConnectionError handling.",
+      "tags": [
+        "llm",
+        "openai",
+        "streaming"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:llm_providers/openai.py:OpenAIProvider",
+      "type": "class",
+      "name": "OpenAIProvider",
+      "filePath": "llm_providers/openai.py",
+      "lineRange": [
+        11,
+        127
+      ],
+      "summary": "Wraps OpenAI SDK's chat.completions.create with stream=True/False, validates prompts and translates SDK errors into ConnectionError/RuntimeError.",
+      "tags": [
+        "llm",
+        "openai",
+        "streaming"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "service:docker-compose.yml",
+      "type": "service",
+      "name": "docker-compose.yml",
+      "filePath": "docker-compose.yml",
+      "summary": "Local development stack running OpenSearch on port 9200 (and likely OpenSearch Dashboards) for the RAG pipeline's vector store.",
+      "tags": [
+        "containerization",
+        "orchestration",
+        "infrastructure",
+        "opensearch"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/claude-pr-review.yml",
+      "type": "pipeline",
+      "name": "claude-pr-review.yml",
+      "filePath": ".github/workflows/claude-pr-review.yml",
+      "summary": "GitHub Actions workflow that runs Claude PR review on pull request events to provide automated code feedback.",
+      "tags": [
+        "ci-cd",
+        "github-actions",
+        "code-review",
+        "automation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/tests.yml",
+      "type": "pipeline",
+      "name": "tests.yml",
+      "filePath": ".github/workflows/tests.yml",
+      "summary": "GitHub Actions workflow that runs pytest and ruff on push/pull_request to validate the RAG pipeline.",
+      "tags": [
+        "ci-cd",
+        "github-actions",
+        "testing",
+        "lint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.claude/settings.json",
+      "type": "config",
+      "name": "settings.json",
+      "filePath": ".claude/settings.json",
+      "summary": "Claude Code project settings configuring permissions, model selection, hooks, and enabled plugins for the repository.",
+      "tags": [
+        "configuration",
+        "claude-code",
+        "permissions",
+        "hooks"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:test_phase2.sh",
+      "type": "file",
+      "name": "test_phase2.sh",
+      "filePath": "test_phase2.sh",
+      "summary": "End-to-end shell test script that exercises Phase 2 RAG endpoints (/query and /query/stream) against a running app instance.",
+      "tags": [
+        "test",
+        "script",
+        "integration-test",
+        "shell"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "tests/__init__.py",
+      "summary": "Empty package marker for the tests package.",
+      "tags": [
+        "test",
+        "package-init",
+        "boilerplate"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_app_query.py",
+      "type": "file",
+      "name": "test_app_query.py",
+      "filePath": "tests/test_app_query.py",
+      "summary": "FastAPI tests for /query and /query/stream endpoints covering source attribution, validation errors, and orchestrator integration.",
+      "tags": [
+        "test",
+        "api-handler",
+        "rag",
+        "integration-test"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_app_query.py:mock_rag_orchestrator",
+      "type": "function",
+      "name": "mock_rag_orchestrator",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        17,
+        41
+      ],
+      "summary": "Pytest fixture providing a mocked RAGOrchestrator with deterministic query/stream return values.",
+      "tags": [
+        "fixture",
+        "mock",
+        "rag"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_source_format",
+      "type": "function",
+      "name": "test_query_source_format",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        130,
+        147
+      ],
+      "summary": "Verifies /query response includes properly formatted source attribution dictionaries.",
+      "tags": [
+        "test",
+        "api-handler",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_calls_rag_orchestrator",
+      "type": "function",
+      "name": "test_query_calls_rag_orchestrator",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        150,
+        161
+      ],
+      "summary": "Ensures /query endpoint invokes the injected RAGOrchestrator with parsed parameters.",
+      "tags": [
+        "test",
+        "api-handler",
+        "rag"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_returns_422_on_invalid_k",
+      "type": "function",
+      "name": "test_query_returns_422_on_invalid_k",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        208,
+        222
+      ],
+      "summary": "Verifies Pydantic validation rejects out-of-range top_k values.",
+      "tags": [
+        "test",
+        "validation",
+        "api-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_returns_422_on_invalid_max_tokens",
+      "type": "function",
+      "name": "test_query_returns_422_on_invalid_max_tokens",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        225,
+        239
+      ],
+      "summary": "Verifies Pydantic validation rejects invalid max_tokens.",
+      "tags": [
+        "test",
+        "validation",
+        "api-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_returns_400_on_value_error",
+      "type": "function",
+      "name": "test_query_returns_400_on_value_error",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        246,
+        256
+      ],
+      "summary": "Confirms ValueError from orchestrator surfaces as HTTP 400.",
+      "tags": [
+        "test",
+        "error-handling",
+        "api-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_returns_500_on_runtime_error",
+      "type": "function",
+      "name": "test_query_returns_500_on_runtime_error",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        259,
+        269
+      ],
+      "summary": "Confirms RuntimeError from orchestrator surfaces as HTTP 500.",
+      "tags": [
+        "test",
+        "error-handling",
+        "api-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_returns_500_on_unexpected_error",
+      "type": "function",
+      "name": "test_query_returns_500_on_unexpected_error",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        272,
+        282
+      ],
+      "summary": "Confirms unexpected exceptions surface as HTTP 500 without leaking internals.",
+      "tags": [
+        "test",
+        "error-handling",
+        "api-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_with_no_results",
+      "type": "function",
+      "name": "test_query_with_no_results",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        289,
+        306
+      ],
+      "summary": "Verifies /query returns no-results message when vector search yields nothing.",
+      "tags": [
+        "test",
+        "api-handler",
+        "edge-case"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_app_query.py:test_query_integration_with_multiple_sources",
+      "type": "function",
+      "name": "test_query_integration_with_multiple_sources",
+      "filePath": "tests/test_app_query.py",
+      "lineRange": [
+        313,
+        372
+      ],
+      "summary": "End-to-end style test asserting source ordering and metadata across multiple chunks.",
+      "tags": [
+        "test",
+        "integration-test",
+        "rag"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_app.py",
+      "type": "file",
+      "name": "test_app.py",
+      "filePath": "tests/test_app.py",
+      "summary": "FastAPI tests for /ingest and /status endpoints with mocked queue dependency injection.",
+      "tags": [
+        "test",
+        "api-handler",
+        "fastapi"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_config.py",
+      "type": "file",
+      "name": "test_config.py",
+      "filePath": "tests/test_config.py",
+      "summary": "Tests Settings validation, env var loading, dimension derivation, and index name auto-generation in config.py.",
+      "tags": [
+        "test",
+        "configuration",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_config.py:test_explicit_index_logs_warning",
+      "type": "function",
+      "name": "test_explicit_index_logs_warning",
+      "filePath": "tests/test_config.py",
+      "lineRange": [
+        125,
+        139
+      ],
+      "summary": "Verifies a warning is logged when opensearch_index is explicitly overridden, bypassing safety naming.",
+      "tags": [
+        "test",
+        "configuration",
+        "logging"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_cost_estimation.py",
+      "type": "file",
+      "name": "test_cost_estimation.py",
+      "filePath": "tests/test_cost_estimation.py",
+      "summary": "Tests embedding and LLM cost estimation logic across providers and model pricing tiers.",
+      "tags": [
+        "test",
+        "cost",
+        "utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_fixed_chunker.py",
+      "type": "file",
+      "name": "test_fixed_chunker.py",
+      "filePath": "tests/test_fixed_chunker.py",
+      "summary": "Tests FixedSizeChunker boundary behavior, overlap logic, and constructor validation.",
+      "tags": [
+        "test",
+        "chunker",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_fixed_chunker.py:TestFixedSizeChunker",
+      "type": "class",
+      "name": "TestFixedSizeChunker",
+      "filePath": "tests/test_fixed_chunker.py",
+      "lineRange": [
+        8,
+        51
+      ],
+      "summary": "Test cases for FixedSizeChunker covering chunking boundaries and overlap semantics.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_fixed_chunker.py:TestFixedSizeChunkerValidation",
+      "type": "class",
+      "name": "TestFixedSizeChunkerValidation",
+      "filePath": "tests/test_fixed_chunker.py",
+      "lineRange": [
+        54,
+        71
+      ],
+      "summary": "Tests for FixedSizeChunker constructor argument validation.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_integration.py",
+      "type": "file",
+      "name": "test_integration.py",
+      "filePath": "tests/test_integration.py",
+      "summary": "End-to-end integration tests using real LocalProvider embeddings and real OpenSearch (skipped when unavailable) to verify search, RAG orchestration, and streaming.",
+      "tags": [
+        "test",
+        "integration-test",
+        "rag",
+        "vector-store"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_integration.py:opensearch_available",
+      "type": "function",
+      "name": "opensearch_available",
+      "filePath": "tests/test_integration.py",
+      "lineRange": [
+        29,
+        40
+      ],
+      "summary": "Probes localhost OpenSearch and skips integration tests when unreachable.",
+      "tags": [
+        "fixture",
+        "integration-test",
+        "opensearch"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_integration.py:vector_store",
+      "type": "function",
+      "name": "vector_store",
+      "filePath": "tests/test_integration.py",
+      "lineRange": [
+        61,
+        76
+      ],
+      "summary": "Pytest fixture creating a real VectorStore against a test OpenSearch index, with cleanup.",
+      "tags": [
+        "fixture",
+        "integration-test",
+        "vector-store"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_integration.py:test_search_finds_semantically_similar_chunks",
+      "type": "function",
+      "name": "test_search_finds_semantically_similar_chunks",
+      "filePath": "tests/test_integration.py",
+      "lineRange": [
+        83,
+        121
+      ],
+      "summary": "End-to-end semantic search test using LocalProvider embeddings and real OpenSearch kNN.",
+      "tags": [
+        "test",
+        "integration-test",
+        "vector-store"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_integration.py:test_rag_orchestrator_end_to_end",
+      "type": "function",
+      "name": "test_rag_orchestrator_end_to_end",
+      "filePath": "tests/test_integration.py",
+      "lineRange": [
+        128,
+        173
+      ],
+      "summary": "Full RAG flow with real embeddings, real vector store, and a mocked LLM.",
+      "tags": [
+        "test",
+        "integration-test",
+        "rag"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_integration.py:test_rag_query_returns_no_results_message_for_empty_index",
+      "type": "function",
+      "name": "test_rag_query_returns_no_results_message_for_empty_index",
+      "filePath": "tests/test_integration.py",
+      "lineRange": [
+        180,
+        200
+      ],
+      "summary": "Verifies graceful no-results handling against a real but empty index.",
+      "tags": [
+        "test",
+        "integration-test",
+        "edge-case"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_integration.py:test_bulk_upsert_overwrites_same_chunk_id",
+      "type": "function",
+      "name": "test_bulk_upsert_overwrites_same_chunk_id",
+      "filePath": "tests/test_integration.py",
+      "lineRange": [
+        207,
+        233
+      ],
+      "summary": "Confirms bulk_upsert idempotency: same chunk_id overwrites prior content.",
+      "tags": [
+        "test",
+        "integration-test",
+        "vector-store"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_integration.py:test_rag_stream_yields_prelude_then_content",
+      "type": "function",
+      "name": "test_rag_stream_yields_prelude_then_content",
+      "filePath": "tests/test_integration.py",
+      "lineRange": [
+        240,
+        284
+      ],
+      "summary": "Streaming RAG end-to-end test asserting prelude-then-content emission order.",
+      "tags": [
+        "test",
+        "integration-test",
+        "streaming"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_llm_providers.py",
+      "type": "file",
+      "name": "test_llm_providers.py",
+      "filePath": "tests/test_llm_providers.py",
+      "summary": "Unit tests covering Anthropic, OpenAI, and Bedrock LLM providers including generate, stream, error wrapping, and typed exception handling.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_anthropic_generate_returns_text",
+      "type": "function",
+      "name": "test_anthropic_generate_returns_text",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        147,
+        161
+      ],
+      "summary": "Verifies AnthropicProvider.generate returns concatenated text from the SDK response.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "anthropic"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_anthropic_generate_raises_on_empty_response",
+      "type": "function",
+      "name": "test_anthropic_generate_raises_on_empty_response",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        164,
+        174
+      ],
+      "summary": "Ensures empty Anthropic responses raise a typed runtime error.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_anthropic_generate_wraps_connection_error",
+      "type": "function",
+      "name": "test_anthropic_generate_wraps_connection_error",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        177,
+        187
+      ],
+      "summary": "Confirms Anthropic connection errors are wrapped in the project's typed exception.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_anthropic_generate_wraps_api_error",
+      "type": "function",
+      "name": "test_anthropic_generate_wraps_api_error",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        190,
+        202
+      ],
+      "summary": "Confirms Anthropic API errors are wrapped in the project's typed exception.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_openai_generate_returns_text",
+      "type": "function",
+      "name": "test_openai_generate_returns_text",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        209,
+        224
+      ],
+      "summary": "Verifies OpenAIProvider.generate returns content from the chat completion.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "openai"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_openai_generate_raises_on_empty_choices",
+      "type": "function",
+      "name": "test_openai_generate_raises_on_empty_choices",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        227,
+        237
+      ],
+      "summary": "Ensures empty OpenAI choices array raises a typed runtime error.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_openai_generate_raises_on_empty_content",
+      "type": "function",
+      "name": "test_openai_generate_raises_on_empty_content",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        240,
+        252
+      ],
+      "summary": "Ensures empty OpenAI content raises a typed runtime error.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_bedrock_generate_raises_on_empty_content",
+      "type": "function",
+      "name": "test_bedrock_generate_raises_on_empty_content",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        287,
+        297
+      ],
+      "summary": "Ensures Bedrock returning empty content raises a typed runtime error.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_bedrock_generate_wraps_networking_error_as_connection_error",
+      "type": "function",
+      "name": "test_bedrock_generate_wraps_networking_error_as_connection_error",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        300,
+        312
+      ],
+      "summary": "Confirms Bedrock networking errors are wrapped as typed connection errors.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_bedrock_generate_wraps_other_client_errors_as_runtime_error",
+      "type": "function",
+      "name": "test_bedrock_generate_wraps_other_client_errors_as_runtime_error",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        315,
+        327
+      ],
+      "summary": "Confirms generic Bedrock client errors are wrapped as runtime errors.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_anthropic_stream_yields_chunks",
+      "type": "function",
+      "name": "test_anthropic_stream_yields_chunks",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        334,
+        346
+      ],
+      "summary": "Verifies AnthropicProvider.stream yields incremental text deltas.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "streaming"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_openai_stream_yields_chunks",
+      "type": "function",
+      "name": "test_openai_stream_yields_chunks",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        349,
+        369
+      ],
+      "summary": "Verifies OpenAIProvider.stream yields incremental text deltas.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "streaming"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_llm_providers.py:test_bedrock_stream_yields_text_deltas",
+      "type": "function",
+      "name": "test_bedrock_stream_yields_text_deltas",
+      "filePath": "tests/test_llm_providers.py",
+      "lineRange": [
+        372,
+        391
+      ],
+      "summary": "Verifies BedrockProvider.stream parses event-stream chunks into text deltas.",
+      "tags": [
+        "test",
+        "llm-provider",
+        "streaming"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_pipeline.py",
+      "type": "file",
+      "name": "test_pipeline.py",
+      "filePath": "tests/test_pipeline.py",
+      "summary": "Tests pipeline orchestration covering load -> chunk -> embed -> store flow, retries, and multi-format ingestion (JSON, Markdown, HTML, JSONL).",
+      "tags": [
+        "test",
+        "pipeline",
+        "orchestration"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_pipeline.py:test_ingest_retries_embed_on_transient_failure",
+      "type": "function",
+      "name": "test_ingest_retries_embed_on_transient_failure",
+      "filePath": "tests/test_pipeline.py",
+      "lineRange": [
+        157,
+        170
+      ],
+      "summary": "Verifies pipeline retries embedding on transient errors via tenacity backoff.",
+      "tags": [
+        "test",
+        "pipeline",
+        "retry"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_pipeline.py:test_ingest_json_document",
+      "type": "function",
+      "name": "test_ingest_json_document",
+      "filePath": "tests/test_pipeline.py",
+      "lineRange": [
+        176,
+        187
+      ],
+      "summary": "End-to-end ingest of a JSON document through the pipeline.",
+      "tags": [
+        "test",
+        "pipeline",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_pipeline.py:test_ingest_markdown_document",
+      "type": "function",
+      "name": "test_ingest_markdown_document",
+      "filePath": "tests/test_pipeline.py",
+      "lineRange": [
+        190,
+        211
+      ],
+      "summary": "End-to-end ingest of a Markdown document with structured chunking.",
+      "tags": [
+        "test",
+        "pipeline",
+        "markdown"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_pipeline.py:test_ingest_html_document",
+      "type": "function",
+      "name": "test_ingest_html_document",
+      "filePath": "tests/test_pipeline.py",
+      "lineRange": [
+        214,
+        227
+      ],
+      "summary": "End-to-end ingest of an HTML document via WebLoader.",
+      "tags": [
+        "test",
+        "pipeline",
+        "html"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_pipeline.py:test_ingest_jsonl_document",
+      "type": "function",
+      "name": "test_ingest_jsonl_document",
+      "filePath": "tests/test_pipeline.py",
+      "lineRange": [
+        230,
+        242
+      ],
+      "summary": "End-to-end ingest of a JSONL line-delimited document.",
+      "tags": [
+        "test",
+        "pipeline",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_providers.py",
+      "type": "file",
+      "name": "test_providers.py",
+      "filePath": "tests/test_providers.py",
+      "summary": "Unit tests for Bedrock, Local, and OpenAI embedding providers including dimension validation and retry behavior.",
+      "tags": [
+        "test",
+        "embedding",
+        "provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_providers.py:openai_provider",
+      "type": "function",
+      "name": "openai_provider",
+      "filePath": "tests/test_providers.py",
+      "lineRange": [
+        70,
+        84
+      ],
+      "summary": "Pytest fixture creating an OpenAIEmbeddingProvider with a mocked client.",
+      "tags": [
+        "fixture",
+        "embedding",
+        "openai"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_queue.py",
+      "type": "file",
+      "name": "test_queue.py",
+      "filePath": "tests/test_queue.py",
+      "summary": "Tests LocalQueue enqueue/dequeue, status tracking, and document_id propagation.",
+      "tags": [
+        "test",
+        "queue",
+        "async"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_queue.py:test_get_status_returns_complete_after_successful_processing",
+      "type": "function",
+      "name": "test_get_status_returns_complete_after_successful_processing",
+      "filePath": "tests/test_queue.py",
+      "lineRange": [
+        74,
+        88
+      ],
+      "summary": "Verifies LocalQueue status transitions to complete after processing.",
+      "tags": [
+        "test",
+        "queue",
+        "status"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_queue.py:test_complete_result_includes_document_id",
+      "type": "function",
+      "name": "test_complete_result_includes_document_id",
+      "filePath": "tests/test_queue.py",
+      "lineRange": [
+        100,
+        112
+      ],
+      "summary": "Confirms completion result payload exposes the document_id for clients.",
+      "tags": [
+        "test",
+        "queue",
+        "status"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_rag.py",
+      "type": "file",
+      "name": "test_rag.py",
+      "filePath": "tests/test_rag.py",
+      "summary": "Tests RAGOrchestrator query, stream, prompt construction, and source attribution against a mocked vector store.",
+      "tags": [
+        "test",
+        "rag",
+        "prompt"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_rag.py:mock_vector_store",
+      "type": "function",
+      "name": "mock_vector_store",
+      "filePath": "tests/test_rag.py",
+      "lineRange": [
+        32,
+        51
+      ],
+      "summary": "Pytest fixture providing a mocked VectorStore returning canned search hits.",
+      "tags": [
+        "fixture",
+        "mock",
+        "vector-store"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_rag.py:test_query_prompt_contains_query_and_context",
+      "type": "function",
+      "name": "test_query_prompt_contains_query_and_context",
+      "filePath": "tests/test_rag.py",
+      "lineRange": [
+        105,
+        119
+      ],
+      "summary": "Verifies the constructed RAG prompt embeds both user query and retrieved context.",
+      "tags": [
+        "test",
+        "rag",
+        "prompt"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_rag.py:test_stream_yields_prelude_then_chunks",
+      "type": "function",
+      "name": "test_stream_yields_prelude_then_chunks",
+      "filePath": "tests/test_rag.py",
+      "lineRange": [
+        201,
+        221
+      ],
+      "summary": "Verifies RAGOrchestrator.stream emits sources prelude before content chunks.",
+      "tags": [
+        "test",
+        "rag",
+        "streaming"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_rag.py:test_stream_emits_no_results_message_when_search_empty",
+      "type": "function",
+      "name": "test_stream_emits_no_results_message_when_search_empty",
+      "filePath": "tests/test_rag.py",
+      "lineRange": [
+        224,
+        239
+      ],
+      "summary": "Verifies streaming path returns a no-results message instead of empty output.",
+      "tags": [
+        "test",
+        "rag",
+        "edge-case"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_recursive_chunker.py",
+      "type": "file",
+      "name": "test_recursive_chunker.py",
+      "filePath": "tests/test_recursive_chunker.py",
+      "summary": "Tests RecursiveChunker hierarchical splitting and separator priorities.",
+      "tags": [
+        "test",
+        "chunker"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_recursive_chunker.py:TestRecursiveChunker",
+      "type": "class",
+      "name": "TestRecursiveChunker",
+      "filePath": "tests/test_recursive_chunker.py",
+      "lineRange": [
+        6,
+        55
+      ],
+      "summary": "Test cases for RecursiveChunker hierarchical separator-driven splitting.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_semantic_chunker.py",
+      "type": "file",
+      "name": "test_semantic_chunker.py",
+      "filePath": "tests/test_semantic_chunker.py",
+      "summary": "Tests SemanticChunker async chunking with mocked embedding provider and verifies sync chunk() raises NotImplementedError.",
+      "tags": [
+        "test",
+        "chunker",
+        "async"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_semantic_chunker.py:TestSemanticChunker",
+      "type": "class",
+      "name": "TestSemanticChunker",
+      "filePath": "tests/test_semantic_chunker.py",
+      "lineRange": [
+        27,
+        108
+      ],
+      "summary": "Test cases for SemanticChunker async embedding-based chunking.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_sentence_chunker.py",
+      "type": "file",
+      "name": "test_sentence_chunker.py",
+      "filePath": "tests/test_sentence_chunker.py",
+      "summary": "Tests SentenceChunker spaCy-based sentence segmentation and grouping.",
+      "tags": [
+        "test",
+        "chunker",
+        "nlp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_sentence_chunker.py:TestSentenceChunker",
+      "type": "class",
+      "name": "TestSentenceChunker",
+      "filePath": "tests/test_sentence_chunker.py",
+      "lineRange": [
+        12,
+        63
+      ],
+      "summary": "Test cases for SentenceChunker spaCy-based sentence boundary detection.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_structured_chunker.py",
+      "type": "file",
+      "name": "test_structured_chunker.py",
+      "filePath": "tests/test_structured_chunker.py",
+      "summary": "Tests StructuredChunker section-based splitting for Markdown headings and HTML structure.",
+      "tags": [
+        "test",
+        "chunker",
+        "markdown"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_structured_chunker.py:TestStructuredChunkerMarkdown",
+      "type": "class",
+      "name": "TestStructuredChunkerMarkdown",
+      "filePath": "tests/test_structured_chunker.py",
+      "lineRange": [
+        6,
+        55
+      ],
+      "summary": "Test cases for StructuredChunker Markdown heading-aware splitting.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_structured_chunker.py:TestStructuredChunkerHTML",
+      "type": "class",
+      "name": "TestStructuredChunkerHTML",
+      "filePath": "tests/test_structured_chunker.py",
+      "lineRange": [
+        58,
+        72
+      ],
+      "summary": "Test cases for StructuredChunker HTML structure-aware splitting.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_vector_store.py",
+      "type": "file",
+      "name": "test_vector_store.py",
+      "filePath": "tests/test_vector_store.py",
+      "summary": "Tests OpenSearch vector store bulk_upsert, kNN search, metadata filtering, and result ordering.",
+      "tags": [
+        "test",
+        "vector-store",
+        "opensearch"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_vector_store.py:test_search_returns_results_ordered_by_score",
+      "type": "function",
+      "name": "test_search_returns_results_ordered_by_score",
+      "filePath": "tests/test_vector_store.py",
+      "lineRange": [
+        180,
+        214
+      ],
+      "summary": "Verifies search results come back ordered by descending similarity score.",
+      "tags": [
+        "test",
+        "vector-store",
+        "search"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_vector_store.py:test_search_uses_knn_query",
+      "type": "function",
+      "name": "test_search_uses_knn_query",
+      "filePath": "tests/test_vector_store.py",
+      "lineRange": [
+        217,
+        228
+      ],
+      "summary": "Confirms VectorStore.search issues an OpenSearch kNN query under the hood.",
+      "tags": [
+        "test",
+        "vector-store",
+        "knn"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_vector_store.py:test_search_includes_metadata_in_results",
+      "type": "function",
+      "name": "test_search_includes_metadata_in_results",
+      "filePath": "tests/test_vector_store.py",
+      "lineRange": [
+        261,
+        282
+      ],
+      "summary": "Verifies result hits carry through metadata fields from indexed documents.",
+      "tags": [
+        "test",
+        "vector-store",
+        "metadata"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_vector_store.py:test_search_with_metadata_filter",
+      "type": "function",
+      "name": "test_search_with_metadata_filter",
+      "filePath": "tests/test_vector_store.py",
+      "lineRange": [
+        285,
+        306
+      ],
+      "summary": "Tests metadata-filtered search restricting hits by document attributes.",
+      "tags": [
+        "test",
+        "vector-store",
+        "metadata"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_vector_store.py:test_search_handles_missing_metadata_gracefully",
+      "type": "function",
+      "name": "test_search_handles_missing_metadata_gracefully",
+      "filePath": "tests/test_vector_store.py",
+      "lineRange": [
+        309,
+        330
+      ],
+      "summary": "Verifies search degrades gracefully when documents lack expected metadata fields.",
+      "tags": [
+        "test",
+        "vector-store",
+        "edge-case"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_loaders/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "tests/test_loaders/__init__.py",
+      "summary": "Empty package marker for the test_loaders subpackage.",
+      "tags": [
+        "test",
+        "package-init",
+        "boilerplate"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_loaders/test_audio_loader.py",
+      "type": "file",
+      "name": "test_audio_loader.py",
+      "filePath": "tests/test_loaders/test_audio_loader.py",
+      "summary": "Tests AudioLoader covering Whisper API mode, local mode, missing API key errors, and unsupported extensions.",
+      "tags": [
+        "test",
+        "loader",
+        "audio"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:tests/test_loaders/test_audio_loader.py:TestAudioLoader",
+      "type": "class",
+      "name": "TestAudioLoader",
+      "filePath": "tests/test_loaders/test_audio_loader.py",
+      "lineRange": [
+        10,
+        252
+      ],
+      "summary": "Test cases for AudioLoader Whisper API and local-mode transcription.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_loaders/test_image_loader.py",
+      "type": "file",
+      "name": "test_image_loader.py",
+      "filePath": "tests/test_loaders/test_image_loader.py",
+      "summary": "Tests ImageLoader Tesseract OCR extraction including custom binary path injection and unsupported extensions.",
+      "tags": [
+        "test",
+        "loader",
+        "ocr"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_loaders/test_image_loader.py:TestImageLoader",
+      "type": "class",
+      "name": "TestImageLoader",
+      "filePath": "tests/test_loaders/test_image_loader.py",
+      "lineRange": [
+        10,
+        159
+      ],
+      "summary": "Test cases for ImageLoader Tesseract OCR extraction.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_loaders/test_json_loader.py",
+      "type": "file",
+      "name": "test_json_loader.py",
+      "filePath": "tests/test_loaders/test_json_loader.py",
+      "summary": "Tests JSONLoader and JSONLLoader handling of arrays, objects, line-delimited records, and malformed input.",
+      "tags": [
+        "test",
+        "loader",
+        "json"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_loaders/test_json_loader.py:TestJsonLoader",
+      "type": "class",
+      "name": "TestJsonLoader",
+      "filePath": "tests/test_loaders/test_json_loader.py",
+      "lineRange": [
+        6,
+        98
+      ],
+      "summary": "Test cases for JSONLoader and JSONLLoader parsing behavior.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "file",
+      "name": "test_loader_factory.py",
+      "filePath": "tests/test_loaders/test_loader_factory.py",
+      "summary": "Tests get_loader_for_file dispatch across all extensions, settings injection for Audio/Image, and unknown-extension fallback.",
+      "tags": [
+        "test",
+        "loader",
+        "factory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_loaders/test_loader_factory.py:TestGetLoaderForFile",
+      "type": "class",
+      "name": "TestGetLoaderForFile",
+      "filePath": "tests/test_loaders/test_loader_factory.py",
+      "lineRange": [
+        13,
+        123
+      ],
+      "summary": "Test cases for the get_loader_for_file factory dispatch logic.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_loaders/test_markdown_loader.py",
+      "type": "file",
+      "name": "test_markdown_loader.py",
+      "filePath": "tests/test_loaders/test_markdown_loader.py",
+      "summary": "Tests MarkdownLoader heading, code-block, list, and frontmatter extraction.",
+      "tags": [
+        "test",
+        "loader",
+        "markdown"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_loaders/test_markdown_loader.py:TestMarkdownLoader",
+      "type": "class",
+      "name": "TestMarkdownLoader",
+      "filePath": "tests/test_loaders/test_markdown_loader.py",
+      "lineRange": [
+        6,
+        137
+      ],
+      "summary": "Test cases for MarkdownLoader content extraction.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_loaders/test_pdf_loader.py",
+      "type": "file",
+      "name": "test_pdf_loader.py",
+      "filePath": "tests/test_loaders/test_pdf_loader.py",
+      "summary": "Tests PdfLoader text extraction across multi-page PDFs and empty/scanned edge cases.",
+      "tags": [
+        "test",
+        "loader",
+        "pdf"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_loaders/test_pdf_loader.py:TestPdfLoader",
+      "type": "class",
+      "name": "TestPdfLoader",
+      "filePath": "tests/test_loaders/test_pdf_loader.py",
+      "lineRange": [
+        8,
+        85
+      ],
+      "summary": "Test cases for PdfLoader text extraction across pages.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_loaders/test_text_loader.py",
+      "type": "file",
+      "name": "test_text_loader.py",
+      "filePath": "tests/test_loaders/test_text_loader.py",
+      "summary": "Tests TextLoader plain UTF-8 decoding and encoding fallbacks.",
+      "tags": [
+        "test",
+        "loader",
+        "text"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:tests/test_loaders/test_text_loader.py:TestTextLoader",
+      "type": "class",
+      "name": "TestTextLoader",
+      "filePath": "tests/test_loaders/test_text_loader.py",
+      "lineRange": [
+        6,
+        54
+      ],
+      "summary": "Test cases for TextLoader plain text decoding.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_loaders/test_web_loader.py",
+      "type": "file",
+      "name": "test_web_loader.py",
+      "filePath": "tests/test_loaders/test_web_loader.py",
+      "summary": "Tests WebLoader HTML to text extraction, script/style stripping, and link handling.",
+      "tags": [
+        "test",
+        "loader",
+        "html"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_loaders/test_web_loader.py:TestWebLoader",
+      "type": "class",
+      "name": "TestWebLoader",
+      "filePath": "tests/test_loaders/test_web_loader.py",
+      "lineRange": [
+        10,
+        124
+      ],
+      "summary": "Test cases for WebLoader HTML-to-text extraction.",
+      "tags": [
+        "test",
+        "test-suite",
+        "pytest"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:app.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:queue_.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:rag.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:chunkers/fixed.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:chunkers/recursive.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:chunkers/semantic.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:chunkers/sentence.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:chunkers/structured.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:embedding_providers/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:llm_providers/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:_build_chunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:create_app",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app.py",
+      "target": "class:app.py:QueryRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app.py",
+      "target": "class:app.py:QueryResponse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:create_app",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "class:app.py:QueryRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "class:app.py:QueryResponse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:cost_estimation.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:chunkers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:loaders/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "function:pipeline.py:ingest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "function:pipeline.py:load_document",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "function:pipeline.py:_embed_with_retry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "class:pipeline.py:IngestionResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "function:pipeline.py:ingest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "function:pipeline.py:load_document",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "class:pipeline.py:IngestionResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pipeline.py:ingest",
+      "target": "function:cost_estimation.py:log_cost_estimate",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "file:chunkers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "class:queue_.py:LocalQueue",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "class:queue_.py:JobResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "class:queue_.py:LocalQueue",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "class:queue_.py:JobResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:queue_.py:LocalQueue",
+      "target": "function:pipeline.py:ingest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:rag.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:rag.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:rag.py",
+      "target": "file:llm_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:rag.py",
+      "target": "class:rag.py:RAGOrchestrator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:rag.py",
+      "target": "class:rag.py:RAGResponse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:rag.py",
+      "target": "class:rag.py:RAGStreamPrelude",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:rag.py",
+      "target": "class:rag.py:RAGOrchestrator",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:rag.py",
+      "target": "class:rag.py:RAGResponse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:rag.py",
+      "target": "class:rag.py:RAGStreamPrelude",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "class:vector_store.py:VectorStore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "class:vector_store.py:ChunkVector",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "class:vector_store.py:SearchResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "class:vector_store.py:VectorStore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "class:vector_store.py:ChunkVector",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "class:vector_store.py:SearchResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:config.py",
+      "target": "class:config.py:Settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:config.py",
+      "target": "class:config.py:Settings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:cost_estimation.py",
+      "target": "function:cost_estimation.py:estimate_cost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:cost_estimation.py",
+      "target": "function:cost_estimation.py:log_cost_estimate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:cost_estimation.py",
+      "target": "function:cost_estimation.py:estimate_tokens",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:cost_estimation.py",
+      "target": "function:cost_estimation.py:estimate_cost",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:cost_estimation.py",
+      "target": "function:cost_estimation.py:log_cost_estimate",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:cost_estimation.py",
+      "target": "function:cost_estimation.py:estimate_tokens",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:embedding_comparison.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_comparison.py",
+      "target": "file:embedding_providers/bedrock_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_comparison.py",
+      "target": "file:embedding_providers/local_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_comparison.py",
+      "target": "file:embedding_providers/openai_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_comparison.py",
+      "target": "function:embedding_comparison.py:run_provider_comparison",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:embedding_comparison.py",
+      "target": "function:embedding_comparison.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:embedding_comparison.py",
+      "target": "function:embedding_comparison.py:cosine_similarity",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:smoke_test_day1.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:smoke_test_day1.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:smoke_test_day1.py",
+      "target": "file:chunkers/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:smoke_test_day1.py",
+      "target": "file:embedding_providers/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:smoke_test_day1.py",
+      "target": "file:llm_providers/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:smoke_test_day1.py",
+      "target": "function:smoke_test_day1.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "config:pyproject.toml",
+      "target": "file:app.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:pyproject.toml",
+      "target": "file:pipeline.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.env.example",
+      "target": "file:config.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:requirements.in",
+      "target": "config:requirements.txt",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:app.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:rag.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:app.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:config.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/architecture.md",
+      "target": "file:app.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/architecture.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/architecture.md",
+      "target": "file:rag.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/architecture.md",
+      "target": "file:vector_store.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/architecture.md",
+      "target": "file:config.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/PHASE-4-DESIGN.md",
+      "target": "file:queue_.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/PHASE-4-DESIGN.md",
+      "target": "file:app.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:TESTING.md",
+      "target": "file:rag.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:TESTING.md",
+      "target": "file:app.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/SPRINT.md",
+      "target": "document:CLAUDE.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:loaders/audio.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:loaders/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:loaders/image.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:loaders/json_loader.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:loaders/markdown.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:loaders/pdf.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:loaders/text.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:loaders/web.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "function:loaders/__init__.py:get_loader_for_file",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "function:loaders/__init__.py:get_loader_for_file",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:loaders/base.py",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/base.py",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:loaders/audio.py",
+      "target": "file:loaders/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/audio.py",
+      "target": "class:loaders/audio.py:AudioLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/audio.py",
+      "target": "class:loaders/audio.py:AudioLoader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:loaders/audio.py:AudioLoader",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:loaders/image.py",
+      "target": "file:loaders/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/image.py",
+      "target": "class:loaders/image.py:ImageLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/image.py",
+      "target": "class:loaders/image.py:ImageLoader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:loaders/image.py:ImageLoader",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:loaders/json_loader.py",
+      "target": "file:loaders/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/json_loader.py",
+      "target": "class:loaders/json_loader.py:JsonLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/json_loader.py",
+      "target": "class:loaders/json_loader.py:JsonLoader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:loaders/json_loader.py:JsonLoader",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:loaders/markdown.py",
+      "target": "file:loaders/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/markdown.py",
+      "target": "class:loaders/markdown.py:MarkdownLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/markdown.py",
+      "target": "class:loaders/markdown.py:MarkdownLoader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:loaders/markdown.py:MarkdownLoader",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:loaders/pdf.py",
+      "target": "file:loaders/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/pdf.py",
+      "target": "class:loaders/pdf.py:PdfLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/pdf.py",
+      "target": "class:loaders/pdf.py:PdfLoader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:loaders/pdf.py:PdfLoader",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:loaders/text.py",
+      "target": "file:loaders/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/text.py",
+      "target": "class:loaders/text.py:TextLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/text.py",
+      "target": "class:loaders/text.py:TextLoader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:loaders/text.py:TextLoader",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:loaders/web.py",
+      "target": "file:loaders/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/web.py",
+      "target": "class:loaders/web.py:WebLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:loaders/web.py",
+      "target": "class:loaders/web.py:WebLoader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:loaders/web.py:WebLoader",
+      "target": "class:loaders/base.py:BaseLoader",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:chunkers/__init__.py",
+      "target": "file:chunkers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/__init__.py",
+      "target": "file:chunkers/fixed.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/__init__.py",
+      "target": "file:chunkers/recursive.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/__init__.py",
+      "target": "file:chunkers/semantic.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/__init__.py",
+      "target": "file:chunkers/sentence.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/__init__.py",
+      "target": "file:chunkers/structured.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/base.py",
+      "target": "class:chunkers/base.py:BaseChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:chunkers/base.py",
+      "target": "class:chunkers/base.py:BaseChunker",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:chunkers/fixed.py",
+      "target": "file:chunkers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/fixed.py",
+      "target": "class:chunkers/fixed.py:FixedSizeChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:chunkers/fixed.py",
+      "target": "class:chunkers/fixed.py:FixedSizeChunker",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:chunkers/fixed.py:FixedSizeChunker",
+      "target": "class:chunkers/base.py:BaseChunker",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:chunkers/recursive.py",
+      "target": "file:chunkers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/recursive.py",
+      "target": "class:chunkers/recursive.py:RecursiveChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:chunkers/recursive.py",
+      "target": "class:chunkers/recursive.py:RecursiveChunker",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:chunkers/recursive.py:RecursiveChunker",
+      "target": "class:chunkers/base.py:BaseChunker",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:chunkers/semantic.py",
+      "target": "file:chunkers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/semantic.py",
+      "target": "file:chunkers/recursive.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/semantic.py",
+      "target": "file:cost_estimation.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/semantic.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/semantic.py",
+      "target": "class:chunkers/semantic.py:SemanticChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:chunkers/semantic.py",
+      "target": "class:chunkers/semantic.py:SemanticChunker",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:chunkers/semantic.py:SemanticChunker",
+      "target": "class:chunkers/base.py:BaseChunker",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:chunkers/semantic.py:SemanticChunker",
+      "target": "class:chunkers/recursive.py:RecursiveChunker",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:chunkers/sentence.py",
+      "target": "file:chunkers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/sentence.py",
+      "target": "class:chunkers/sentence.py:SentenceChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:chunkers/sentence.py",
+      "target": "class:chunkers/sentence.py:SentenceChunker",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:chunkers/sentence.py:SentenceChunker",
+      "target": "class:chunkers/base.py:BaseChunker",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:chunkers/structured.py",
+      "target": "file:chunkers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/structured.py",
+      "target": "file:chunkers/recursive.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/structured.py",
+      "target": "class:chunkers/structured.py:StructuredChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:chunkers/structured.py",
+      "target": "class:chunkers/structured.py:StructuredChunker",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:chunkers/structured.py:StructuredChunker",
+      "target": "class:chunkers/base.py:BaseChunker",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:chunkers/structured.py:StructuredChunker",
+      "target": "class:chunkers/recursive.py:RecursiveChunker",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:embedding_providers/__init__.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/__init__.py",
+      "target": "file:embedding_providers/bedrock_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/__init__.py",
+      "target": "file:embedding_providers/local_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/__init__.py",
+      "target": "file:embedding_providers/openai_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/__init__.py",
+      "target": "class:embedding_providers/__init__.py:EmbeddingProviderFactory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:embedding_providers/__init__.py",
+      "target": "class:embedding_providers/__init__.py:EmbeddingProviderFactory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:embedding_providers/base.py",
+      "target": "class:embedding_providers/base.py:EmbeddingProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:embedding_providers/base.py",
+      "target": "class:embedding_providers/base.py:EmbeddingProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:embedding_providers/bedrock_provider.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/bedrock_provider.py",
+      "target": "class:embedding_providers/bedrock_provider.py:BedrockProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:embedding_providers/bedrock_provider.py",
+      "target": "class:embedding_providers/bedrock_provider.py:BedrockProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:embedding_providers/bedrock_provider.py:BedrockProvider",
+      "target": "class:embedding_providers/base.py:EmbeddingProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:embedding_providers/local_provider.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/local_provider.py",
+      "target": "class:embedding_providers/local_provider.py:LocalProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:embedding_providers/local_provider.py",
+      "target": "class:embedding_providers/local_provider.py:LocalProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:embedding_providers/local_provider.py:LocalProvider",
+      "target": "class:embedding_providers/base.py:EmbeddingProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:embedding_providers/openai_provider.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/openai_provider.py",
+      "target": "class:embedding_providers/openai_provider.py:OpenAIProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:embedding_providers/openai_provider.py",
+      "target": "class:embedding_providers/openai_provider.py:OpenAIProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:embedding_providers/openai_provider.py:OpenAIProvider",
+      "target": "class:embedding_providers/base.py:EmbeddingProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:llm_providers/__init__.py",
+      "target": "file:llm_providers/anthropic.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/__init__.py",
+      "target": "file:llm_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/__init__.py",
+      "target": "file:llm_providers/bedrock.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/__init__.py",
+      "target": "file:llm_providers/openai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/__init__.py",
+      "target": "class:llm_providers/__init__.py:LLMProviderFactory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:llm_providers/__init__.py",
+      "target": "class:llm_providers/__init__.py:LLMProviderFactory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:llm_providers/base.py",
+      "target": "class:llm_providers/base.py:BaseLLMProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:llm_providers/base.py",
+      "target": "class:llm_providers/base.py:BaseLLMProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:llm_providers/anthropic.py",
+      "target": "file:llm_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/anthropic.py",
+      "target": "class:llm_providers/anthropic.py:AnthropicProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:llm_providers/anthropic.py",
+      "target": "class:llm_providers/anthropic.py:AnthropicProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:llm_providers/anthropic.py:AnthropicProvider",
+      "target": "class:llm_providers/base.py:BaseLLMProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:llm_providers/bedrock.py",
+      "target": "file:llm_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/bedrock.py",
+      "target": "class:llm_providers/bedrock.py:BedrockProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:llm_providers/bedrock.py",
+      "target": "class:llm_providers/bedrock.py:BedrockProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:llm_providers/bedrock.py:BedrockProvider",
+      "target": "class:llm_providers/base.py:BaseLLMProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:llm_providers/openai.py",
+      "target": "file:llm_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/openai.py",
+      "target": "class:llm_providers/openai.py:OpenAIProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:llm_providers/openai.py",
+      "target": "class:llm_providers/openai.py:OpenAIProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:llm_providers/openai.py:OpenAIProvider",
+      "target": "class:llm_providers/base.py:BaseLLMProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "service:docker-compose.yml",
+      "target": "file:vector_store.py",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "pipeline:.github/workflows/tests.yml",
+      "target": "file:app.py",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:test_phase2.sh",
+      "target": "file:app.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "file:app.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:tests/test_app_query.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "file:rag.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:rag.py",
+      "target": "file:tests/test_app_query.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "file:tests/test_app_query.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:mock_rag_orchestrator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_source_format",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_calls_rag_orchestrator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_returns_422_on_invalid_k",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_returns_422_on_invalid_max_tokens",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_returns_400_on_value_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_returns_500_on_runtime_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_returns_500_on_unexpected_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_with_no_results",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app_query.py",
+      "target": "function:tests/test_app_query.py:test_query_integration_with_multiple_sources",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_app.py",
+      "target": "file:app.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:tests/test_app.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_app.py",
+      "target": "file:queue_.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "file:tests/test_app.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_config.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:config.py",
+      "target": "file:tests/test_config.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_config.py",
+      "target": "function:tests/test_config.py:test_explicit_index_logs_warning",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_cost_estimation.py",
+      "target": "file:cost_estimation.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:cost_estimation.py",
+      "target": "file:tests/test_cost_estimation.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_fixed_chunker.py",
+      "target": "file:chunkers/fixed.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/fixed.py",
+      "target": "file:tests/test_fixed_chunker.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_fixed_chunker.py",
+      "target": "class:tests/test_fixed_chunker.py:TestFixedSizeChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_fixed_chunker.py",
+      "target": "class:tests/test_fixed_chunker.py:TestFixedSizeChunkerValidation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "file:embedding_providers/local_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/local_provider.py",
+      "target": "file:tests/test_integration.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "file:rag.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:rag.py",
+      "target": "file:tests/test_integration.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "file:tests/test_integration.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "function:tests/test_integration.py:opensearch_available",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "function:tests/test_integration.py:vector_store",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "function:tests/test_integration.py:test_search_finds_semantically_similar_chunks",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "function:tests/test_integration.py:test_rag_orchestrator_end_to_end",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "function:tests/test_integration.py:test_rag_query_returns_no_results_message_for_empty_index",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "function:tests/test_integration.py:test_bulk_upsert_overwrites_same_chunk_id",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_integration.py",
+      "target": "function:tests/test_integration.py:test_rag_stream_yields_prelude_then_content",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "file:llm_providers/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/__init__.py",
+      "target": "file:tests/test_llm_providers.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_anthropic_generate_returns_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_anthropic_generate_raises_on_empty_response",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_anthropic_generate_wraps_connection_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_anthropic_generate_wraps_api_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_openai_generate_returns_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_openai_generate_raises_on_empty_choices",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_openai_generate_raises_on_empty_content",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_bedrock_generate_raises_on_empty_content",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_bedrock_generate_wraps_networking_error_as_connection_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_bedrock_generate_wraps_other_client_errors_as_runtime_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_anthropic_stream_yields_chunks",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_openai_stream_yields_chunks",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_llm_providers.py",
+      "target": "function:tests/test_llm_providers.py:test_bedrock_stream_yields_text_deltas",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_pipeline.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:config.py",
+      "target": "file:tests/test_pipeline.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_pipeline.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_pipeline.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_pipeline.py",
+      "target": "function:tests/test_pipeline.py:test_ingest_retries_embed_on_transient_failure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_pipeline.py",
+      "target": "function:tests/test_pipeline.py:test_ingest_json_document",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_pipeline.py",
+      "target": "function:tests/test_pipeline.py:test_ingest_markdown_document",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_pipeline.py",
+      "target": "function:tests/test_pipeline.py:test_ingest_html_document",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_pipeline.py",
+      "target": "function:tests/test_pipeline.py:test_ingest_jsonl_document",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_providers.py",
+      "target": "file:embedding_providers/bedrock_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/bedrock_provider.py",
+      "target": "file:tests/test_providers.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_providers.py",
+      "target": "file:embedding_providers/local_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/local_provider.py",
+      "target": "file:tests/test_providers.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_providers.py",
+      "target": "file:embedding_providers/openai_provider.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/openai_provider.py",
+      "target": "file:tests/test_providers.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_providers.py",
+      "target": "function:tests/test_providers.py:openai_provider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_queue.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:config.py",
+      "target": "file:tests/test_queue.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_queue.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_queue.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_queue.py",
+      "target": "file:queue_.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:queue_.py",
+      "target": "file:tests/test_queue.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_queue.py",
+      "target": "function:tests/test_queue.py:test_get_status_returns_complete_after_successful_processing",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_queue.py",
+      "target": "function:tests/test_queue.py:test_complete_result_includes_document_id",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_rag.py",
+      "target": "file:rag.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:rag.py",
+      "target": "file:tests/test_rag.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_rag.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "file:tests/test_rag.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_rag.py",
+      "target": "function:tests/test_rag.py:mock_vector_store",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_rag.py",
+      "target": "function:tests/test_rag.py:test_query_prompt_contains_query_and_context",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_rag.py",
+      "target": "function:tests/test_rag.py:test_stream_yields_prelude_then_chunks",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_rag.py",
+      "target": "function:tests/test_rag.py:test_stream_emits_no_results_message_when_search_empty",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_recursive_chunker.py",
+      "target": "file:chunkers/recursive.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/recursive.py",
+      "target": "file:tests/test_recursive_chunker.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_recursive_chunker.py",
+      "target": "class:tests/test_recursive_chunker.py:TestRecursiveChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_semantic_chunker.py",
+      "target": "file:chunkers/semantic.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/semantic.py",
+      "target": "file:tests/test_semantic_chunker.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_semantic_chunker.py",
+      "target": "file:embedding_providers/base.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/base.py",
+      "target": "file:tests/test_semantic_chunker.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_semantic_chunker.py",
+      "target": "class:tests/test_semantic_chunker.py:TestSemanticChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_sentence_chunker.py",
+      "target": "file:chunkers/sentence.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/sentence.py",
+      "target": "file:tests/test_sentence_chunker.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_sentence_chunker.py",
+      "target": "class:tests/test_sentence_chunker.py:TestSentenceChunker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_structured_chunker.py",
+      "target": "file:chunkers/structured.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:chunkers/structured.py",
+      "target": "file:tests/test_structured_chunker.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_structured_chunker.py",
+      "target": "class:tests/test_structured_chunker.py:TestStructuredChunkerMarkdown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_structured_chunker.py",
+      "target": "class:tests/test_structured_chunker.py:TestStructuredChunkerHTML",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_vector_store.py",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:vector_store.py",
+      "target": "file:tests/test_vector_store.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_vector_store.py",
+      "target": "function:tests/test_vector_store.py:test_search_returns_results_ordered_by_score",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_vector_store.py",
+      "target": "function:tests/test_vector_store.py:test_search_uses_knn_query",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_vector_store.py",
+      "target": "function:tests/test_vector_store.py:test_search_includes_metadata_in_results",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_vector_store.py",
+      "target": "function:tests/test_vector_store.py:test_search_with_metadata_filter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_vector_store.py",
+      "target": "function:tests/test_vector_store.py:test_search_handles_missing_metadata_gracefully",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_loaders/test_audio_loader.py",
+      "target": "file:loaders/audio.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/audio.py",
+      "target": "file:tests/test_loaders/test_audio_loader.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_audio_loader.py",
+      "target": "class:tests/test_loaders/test_audio_loader.py:TestAudioLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_loaders/test_image_loader.py",
+      "target": "file:loaders/image.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/image.py",
+      "target": "file:tests/test_loaders/test_image_loader.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_image_loader.py",
+      "target": "class:tests/test_loaders/test_image_loader.py:TestImageLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_loaders/test_json_loader.py",
+      "target": "file:loaders/json_loader.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/json_loader.py",
+      "target": "file:tests/test_loaders/test_json_loader.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_json_loader.py",
+      "target": "class:tests/test_loaders/test_json_loader.py:TestJsonLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "file:loaders/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/__init__.py",
+      "target": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "file:loaders/audio.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/audio.py",
+      "target": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "file:loaders/image.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/image.py",
+      "target": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "file:loaders/json_loader.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/json_loader.py",
+      "target": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "file:loaders/markdown.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/markdown.py",
+      "target": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "file:loaders/pdf.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/pdf.py",
+      "target": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "file:loaders/text.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/text.py",
+      "target": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "file:loaders/web.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/web.py",
+      "target": "file:tests/test_loaders/test_loader_factory.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_loader_factory.py",
+      "target": "class:tests/test_loaders/test_loader_factory.py:TestGetLoaderForFile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_loaders/test_markdown_loader.py",
+      "target": "file:loaders/markdown.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/markdown.py",
+      "target": "file:tests/test_loaders/test_markdown_loader.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_markdown_loader.py",
+      "target": "class:tests/test_loaders/test_markdown_loader.py:TestMarkdownLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_loaders/test_pdf_loader.py",
+      "target": "file:loaders/pdf.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/pdf.py",
+      "target": "file:tests/test_loaders/test_pdf_loader.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_pdf_loader.py",
+      "target": "class:tests/test_loaders/test_pdf_loader.py:TestPdfLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_loaders/test_text_loader.py",
+      "target": "file:loaders/text.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/text.py",
+      "target": "file:tests/test_loaders/test_text_loader.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_text_loader.py",
+      "target": "class:tests/test_loaders/test_text_loader.py:TestTextLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_loaders/test_web_loader.py",
+      "target": "file:loaders/web.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:loaders/web.py",
+      "target": "file:tests/test_loaders/test_web_loader.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_loaders/test_web_loader.py",
+      "target": "class:tests/test_loaders/test_web_loader.py:TestWebLoader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:embedding_providers/__init__.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/bedrock_provider.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:embedding_providers/openai_provider.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:llm_providers/__init__.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:api",
+      "name": "API Layer",
+      "description": "FastAPI application exposing ingestion and RAG query endpoints (/ingest, /query, /query/stream) with dependency-injected pipeline, RAG service, and queue.",
+      "nodeIds": [
+        "file:app.py"
+      ]
+    },
+    {
+      "id": "layer:orchestration",
+      "name": "Orchestration Layer",
+      "description": "Coordinates the load -> chunk -> embed -> store ingestion flow and the embed-query -> k-NN search -> LLM synthesize query flow, plus the in-memory work queue feeding the pipeline.",
+      "nodeIds": [
+        "file:pipeline.py",
+        "file:rag.py",
+        "file:queue_.py"
+      ]
+    },
+    {
+      "id": "layer:loaders",
+      "name": "Document Loaders",
+      "description": "Pluggable BaseLoader implementations for PDF, text, markdown, JSON, web, image (OCR), and audio (Whisper) document ingestion, dispatched via LOADER_REGISTRY.",
+      "nodeIds": [
+        "file:loaders/__init__.py",
+        "file:loaders/base.py",
+        "file:loaders/audio.py",
+        "file:loaders/image.py",
+        "file:loaders/json_loader.py",
+        "file:loaders/markdown.py",
+        "file:loaders/pdf.py",
+        "file:loaders/text.py",
+        "file:loaders/web.py"
+      ]
+    },
+    {
+      "id": "layer:chunkers",
+      "name": "Chunking Strategies",
+      "description": "BaseChunker subclasses implementing fixed-size, recursive, sentence, semantic (async), and structured chunking strategies for splitting loaded text into embeddable units.",
+      "nodeIds": [
+        "file:chunkers/__init__.py",
+        "file:chunkers/base.py",
+        "file:chunkers/fixed.py",
+        "file:chunkers/recursive.py",
+        "file:chunkers/semantic.py",
+        "file:chunkers/sentence.py",
+        "file:chunkers/structured.py"
+      ]
+    },
+    {
+      "id": "layer:providers",
+      "name": "Embedding & LLM Providers",
+      "description": "Provider abstraction layer with factory dispatch for embedding providers (OpenAI, Bedrock, local sentence-transformers) and LLM providers (Anthropic, OpenAI, Bedrock) used by the RAG layer.",
+      "nodeIds": [
+        "file:embedding_providers/__init__.py",
+        "file:embedding_providers/base.py",
+        "file:embedding_providers/bedrock_provider.py",
+        "file:embedding_providers/local_provider.py",
+        "file:embedding_providers/openai_provider.py",
+        "file:llm_providers/__init__.py",
+        "file:llm_providers/base.py",
+        "file:llm_providers/anthropic.py",
+        "file:llm_providers/bedrock.py",
+        "file:llm_providers/openai.py"
+      ]
+    },
+    {
+      "id": "layer:persistence",
+      "name": "Persistence Layer",
+      "description": "OpenSearch vector store wrapper handling index creation, SHA-256 dedup keys, bulk upsert, and k-NN similarity search; index name encodes embedding model and dimensions.",
+      "nodeIds": [
+        "file:vector_store.py"
+      ]
+    },
+    {
+      "id": "layer:configuration",
+      "name": "Configuration & Utilities",
+      "description": "Pydantic Settings module (single source of truth for env vars and MODEL_DIMENSIONS), cost estimation helpers, demo/smoke scripts, and language-level project config (pyproject.toml, requirements).",
+      "nodeIds": [
+        "file:config.py",
+        "file:cost_estimation.py",
+        "file:embedding_comparison.py",
+        "file:smoke_test_day1.py",
+        "config:pyproject.toml",
+        "config:.env.example",
+        "config:requirements.in",
+        "config:requirements.txt"
+      ]
+    },
+    {
+      "id": "layer:tests",
+      "name": "Test Suite",
+      "description": "Pytest unit and integration tests covering app endpoints, pipeline, RAG, queue, vector store, all chunkers, all loaders, all embedding/LLM providers, plus the Phase 2 end-to-end shell harness.",
+      "nodeIds": [
+        "file:tests/__init__.py",
+        "file:tests/test_app_query.py",
+        "file:tests/test_app.py",
+        "file:tests/test_config.py",
+        "file:tests/test_cost_estimation.py",
+        "file:tests/test_fixed_chunker.py",
+        "file:tests/test_integration.py",
+        "file:tests/test_llm_providers.py",
+        "file:tests/test_pipeline.py",
+        "file:tests/test_providers.py",
+        "file:tests/test_queue.py",
+        "file:tests/test_rag.py",
+        "file:tests/test_recursive_chunker.py",
+        "file:tests/test_semantic_chunker.py",
+        "file:tests/test_sentence_chunker.py",
+        "file:tests/test_structured_chunker.py",
+        "file:tests/test_vector_store.py",
+        "file:tests/test_loaders/__init__.py",
+        "file:tests/test_loaders/test_audio_loader.py",
+        "file:tests/test_loaders/test_image_loader.py",
+        "file:tests/test_loaders/test_json_loader.py",
+        "file:tests/test_loaders/test_loader_factory.py",
+        "file:tests/test_loaders/test_markdown_loader.py",
+        "file:tests/test_loaders/test_pdf_loader.py",
+        "file:tests/test_loaders/test_text_loader.py",
+        "file:tests/test_loaders/test_web_loader.py",
+        "file:test_phase2.sh"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation",
+      "description": "Project-level guidance and design docs: README, Claude Code instructions, testing guide, architecture, sprint plan, and Phase 4 design proposal.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CLAUDE.md",
+        "document:TESTING.md",
+        "document:docs/architecture.md",
+        "document:docs/SPRINT.md",
+        "document:docs/PHASE-4-DESIGN.md"
+      ]
+    },
+    {
+      "id": "layer:infrastructure",
+      "name": "Infrastructure & CI",
+      "description": "Local OpenSearch docker-compose stack, GitHub Actions workflows for tests and Claude PR review, and Claude Code harness settings.",
+      "nodeIds": [
+        "service:docker-compose.yml",
+        "pipeline:.github/workflows/claude-pr-review.yml",
+        "pipeline:.github/workflows/tests.yml",
+        "config:.claude/settings.json"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Project Overview",
+      "description": "Start with the README and CLAUDE.md to understand what this project is: a production-grade RAG document ingestion pipeline built on FastAPI and OpenSearch with multi-LLM support. The README frames the load -> chunk -> embed -> store flow and the query path (embed_query -> k-NN -> format_context -> LLM generate), while CLAUDE.md captures phase status, extension points, and fragile-area warnings that orient any newcomer.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CLAUDE.md"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Architecture Deep Dive",
+      "description": "The architecture document expands the overview into component-by-component design: how the linear ingestion pipeline is orchestrated, how the RAG query layer composes embedding + vector store + LLM, and why one provider per deployment is a hard constraint. Read this before any code so you have a mental map of the modules you are about to encounter.",
+      "nodeIds": [
+        "document:docs/architecture.md"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "FastAPI Entry Point",
+      "description": "app.py is the HTTP surface of the system. It wires the FastAPI application via a create_app() factory (which lets tests inject mock queue and store), exposes /ingest, /query, and /query/stream, and is the place where async handlers call into the synchronous pipeline using asyncio.to_thread. Treat this file as the contract between the outside world and every module that follows.",
+      "nodeIds": [
+        "file:app.py"
+      ],
+      "languageLesson": "FastAPI's dependency-injection style pairs naturally with a create_app() factory: production wires real services, tests wire fakes, and the route handlers stay identical. StreamingResponse with an async generator is how /query/stream pushes LLM tokens to the client without buffering."
+    },
+    {
+      "order": 4,
+      "title": "Configuration",
+      "description": "config.py centralizes every tunable: LLM provider selection, embedding provider, chunker type, OpenSearch settings, and the MODEL_DIMENSIONS registry that derives the index name. This is the single source of truth for runtime behavior - per CLAUDE.md, no module is allowed to read environment variables directly, so understanding Settings here unlocks everything downstream.",
+      "nodeIds": [
+        "file:config.py",
+        "config:.env.example"
+      ],
+      "languageLesson": "Pydantic Settings reads environment variables with type coercion and validation at startup, so misconfiguration fails fast instead of producing silent runtime bugs. Literal types on fields like llm_provider give you exhaustive switch-style dispatch in factories."
+    },
+    {
+      "order": 5,
+      "title": "Ingestion Pipeline",
+      "description": "pipeline.py orchestrates the linear load -> chunk -> embed -> store flow that the README promises. queue_.py provides the LocalQueue abstraction that decouples request acceptance from processing - today an in-process queue, tomorrow SQS (Phase 4). Together they show how the pipeline stays synchronous internally while the API layer remains async by wrapping calls in asyncio.to_thread.",
+      "nodeIds": [
+        "file:pipeline.py",
+        "file:queue_.py"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Loaders - Format Adapters",
+      "description": "Every supported document format (PDF, Markdown, text, JSON, web, audio, image) is a subclass of BaseLoader with a uniform load(bytes, str) -> str signature. loaders/__init__.py holds the LOADER_REGISTRY and get_loader_for_file() dispatcher that injects Settings into loaders that need API keys (audio) or binaries (image OCR). The PDF loader is a representative concrete implementation worth reading end to end.",
+      "nodeIds": [
+        "file:loaders/base.py",
+        "file:loaders/__init__.py",
+        "file:loaders/pdf.py"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Chunkers - Splitting Strategies",
+      "description": "BaseChunker defines the chunk(text) -> list[str] contract; five strategies implement it. The fixed chunker is the simple baseline; the semantic chunker is async-only (achunk) because it embeds candidate boundaries to find natural breaks - never call its sync chunk() method, it raises NotImplementedError. Together they illustrate the project's pattern of swapping algorithms behind a stable interface.",
+      "nodeIds": [
+        "file:chunkers/base.py",
+        "file:chunkers/fixed.py",
+        "file:chunkers/semantic.py"
+      ],
+      "languageLesson": "Python's abc module enforces interface contracts at instantiation time. Mixing sync and async methods on one base class is a smell - here it is intentional and documented, with chunk() raising NotImplementedError to make the misuse loud rather than silent."
+    },
+    {
+      "order": 8,
+      "title": "Embedding Providers and Factory",
+      "description": "Embedding providers (OpenAI, Bedrock, local SentenceTransformers) all implement EmbeddingProvider with embed(), provider_name, and dimensions. embedding_providers/__init__.py is the EmbeddingProviderFactory - a dispatch over Settings.embedding_provider that returns the configured implementation. Dimensions registered in MODEL_DIMENSIONS feed back into the OpenSearch index name, which is why switching providers requires full re-ingestion.",
+      "nodeIds": [
+        "file:embedding_providers/__init__.py",
+        "file:embedding_providers/base.py",
+        "file:embedding_providers/openai_provider.py"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Vector Store",
+      "description": "vector_store.py wraps OpenSearch with two key behaviors: SHA-256 content-based dedup keys (so re-ingesting the same document is a no-op) and bulk_upsert that surfaces item-level failures as RuntimeError while still committing successful items. The index name embeds the embedding model and dimensions to prevent cross-model contamination. This is the persistence boundary for both ingestion and query.",
+      "nodeIds": [
+        "file:vector_store.py"
+      ]
+    },
+    {
+      "order": 10,
+      "title": "RAG Orchestrator and LLM Providers",
+      "description": "rag.py composes the query path: embed the question, k-NN search the vector store, format retrieved chunks into a prompt, and call the LLM. llm_providers/__init__.py is the LLMProviderFactory dispatching across Anthropic, OpenAI, and Bedrock; BaseLLMProvider defines sync generate() and async stream() so /query and /query/stream can share the same backend. Per CLAUDE.md, providers must catch typed SDK exceptions - never string-match.",
+      "nodeIds": [
+        "file:rag.py",
+        "file:llm_providers/__init__.py",
+        "file:llm_providers/base.py",
+        "file:llm_providers/anthropic.py"
+      ]
+    },
+    {
+      "order": 11,
+      "title": "Tests - Unit and Integration Patterns",
+      "description": "The test suite mirrors the module layout: test_pipeline.py exercises the orchestration with mock queue and store injected via create_app(), test_rag.py validates the query path, and test_integration.py spins up real wiring across providers (335 unit tests + 5 integration tests as of Phase 2.1). Read these to learn the project's mocking conventions and to see the contracts each module is held to.",
+      "nodeIds": [
+        "file:tests/test_pipeline.py",
+        "file:tests/test_rag.py",
+        "file:tests/test_integration.py",
+        "document:TESTING.md"
+      ]
+    },
+    {
+      "order": 12,
+      "title": "Infrastructure and CI",
+      "description": "docker-compose.yml provisions OpenSearch (and LocalStack/SQS) for local development - the same services the integration tests target. The GitHub Actions workflows run the pytest suite on every push and gate PRs through an automated Claude review. This is how the project keeps the documentation-sync rule and the no-silent-data-loss invariants enforceable across contributors.",
+      "nodeIds": [
+        "service:docker-compose.yml",
+        "pipeline:.github/workflows/tests.yml",
+        "pipeline:.github/workflows/claude-pr-review.yml"
+      ],
+      "languageLesson": "docker-compose service ordering with depends_on plus health checks is what lets integration tests reliably wait for OpenSearch to be ready. GitHub Actions matrix builds are the standard way to test against multiple Python versions in a single workflow file."
+    }
+  ]
+}

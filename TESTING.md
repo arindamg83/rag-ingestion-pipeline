@@ -1,4 +1,4 @@
-# Testing Phase 2 RAG Query Layer
+# Testing Guide
 
 ## Prerequisites
 
@@ -12,9 +12,9 @@
    cp .env.example .env
    ```
 
-3. **Add Phase 2 LLM configuration** to `.env`:
+3. **Add LLM configuration** to `.env`:
    ```bash
-   # LLM Provider (Phase 2)
+   # LLM Provider
    LLM_PROVIDER=anthropic           # or: openai | bedrock
    LLM_MODEL=claude-sonnet-4-5      # or: gpt-4 | anthropic.claude-3-sonnet-20240229-v1:0
    ANTHROPIC_API_KEY=sk-ant-...     # Get from https://console.anthropic.com
