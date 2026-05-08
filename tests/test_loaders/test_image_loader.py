@@ -39,7 +39,7 @@ class TestImageLoader:
 
         with patch("loaders.image.Image") as mock_image_class:
             with patch("loaders.image.ImageEnhance") as mock_enhance_class:
-                with patch("loaders.image.ImageFilter") as mock_filter_class:
+                with patch("loaders.image.ImageFilter"):
                     with patch("loaders.image.pytesseract") as mock_tess:
                         # Setup mock chain
                         mock_img = MagicMock()

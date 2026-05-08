@@ -10,7 +10,7 @@ so the swap is transparent.
 
 import asyncio
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 
 from chunkers.base import BaseChunker

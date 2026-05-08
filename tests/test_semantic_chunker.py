@@ -18,7 +18,6 @@ def _make_provider(vectors: list[list[float]]) -> EmbeddingProvider:
 
 def _unit_vector(angle_deg: float, dims: int = 4) -> list[float]:
     """Return a unit vector pointing in the given direction (first two dims only)."""
-    import math
     angle = math.radians(angle_deg)
     v = [math.cos(angle), math.sin(angle)] + [0.0] * (dims - 2)
     return v

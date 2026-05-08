@@ -1,6 +1,5 @@
 """Audio loader using Whisper (API or local) for transcription."""
 
-import io
 import logging
 import tempfile
 from pathlib import Path
@@ -24,7 +23,7 @@ try:
 except ImportError:
     OpenAI = None  # type: ignore
 
-from loaders.base import BaseLoader
+from loaders.base import BaseLoader  # noqa: E402
 
 
 class AudioLoader(BaseLoader):
