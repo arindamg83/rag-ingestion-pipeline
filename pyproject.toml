@@ -44,6 +44,10 @@ dev = [
     "ruff>=0.4.0",
     "pip-tools>=7.4.0",
 ]
+notebook = [
+    "jupyterlab>=4.2.0",
+    "ipykernel>=6.29.0",
+]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
