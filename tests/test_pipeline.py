@@ -5,7 +5,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from config import Settings
-from pipeline import IngestionResult, compute_document_id, load_document, ingest
+from pipeline import compute_document_id, load_document, ingest
 
 
 # ---------------------------------------------------------------------------
