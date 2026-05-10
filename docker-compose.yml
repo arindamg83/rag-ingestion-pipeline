@@ -1,7 +1,40 @@
-# Local development stack — OpenSearch only.
+# Local development & demo stack — API + OpenSearch.
 # Production deployment uses managed OpenSearch (see docs/PHASE-4-DESIGN.md).
+#
+# Quickstart:  docker compose up --build
+# API:         http://localhost:8000  (docs at /docs)
+# OpenSearch:  http://localhost:9200
 
 services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-api
+    ports:
+      - "8000:8000"
+    environment:
+      # Inside the compose network, OpenSearch is reachable by service name.
+      OPENSEARCH_URL: http://opensearch:9200
+      # Defaults match the local provider so the stack runs key-free out of the box.
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      CHUNKER: ${CHUNKER:-recursive}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_MODEL: ${LLM_MODEL:-claude-sonnet-4-5}
+      # API keys forwarded from host .env / shell — never baked into the image.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    networks:
+      - rag-network
+    restart: unless-stopped
+
   opensearch:
     image: opensearchproject/opensearch:2.11.0
     container_name: rag-opensearch

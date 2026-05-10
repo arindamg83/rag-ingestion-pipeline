@@ -153,11 +153,29 @@ cp .env.example .env
 
 ```bash
 # Start local OpenSearch
-docker-compose up -d
+docker-compose up -d opensearch
 
-# Run the API
+# Run the API on the host (auto-reloads on code changes)
 uvicorn app:app --reload
 ```
+
+### Run the full stack in Docker
+
+For a containerized API + OpenSearch (matches what we deploy to App Runner):
+
+```bash
+# API keys are read from your local .env / shell — never baked into the image
+docker compose up --build
+
+# Then exercise the endpoints
+curl http://localhost:8000/health
+curl -X POST http://localhost:8000/ingest -F file=@README.md
+curl -X POST http://localhost:8000/query -H "Content-Type: application/json" \
+     -d '{"query":"What does this pipeline do?","k":3}'
+```
+
+The image is multi-stage (~400 MB runtime). Sentence-transformer model weights
+download lazily on first `/ingest` call, so the image stays slim and config-agnostic.
 
 ### Run tests
 
