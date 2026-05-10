@@ -1,0 +1,66 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.egg-info
+.pytest_cache
+.ruff_cache
+.mypy_cache
+
+# Virtual environments — never bake into image
+.venv
+test_env
+venv
+env
+ENV
+
+# Local dev
+.env
+.env.local
+*.local
+
+# IDE / editor
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+
+# Build artifacts
+build
+dist
+*.egg
+
+# Tests and dev-only files
+tests
+test_phase2.sh
+smoke_test_day1.py
+embedding_comparison.py
+TESTING.md
+
+# Notebooks (built-in only — devs run them locally)
+notebooks
+*.ipynb
+.ipynb_checkpoints
+
+# Documentation that doesn't need to ship
+docs
+README.md
+LICENSE
+CLAUDE.md
+.claude
+.understand-anything
+
+# CI / GitHub
+.github
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
