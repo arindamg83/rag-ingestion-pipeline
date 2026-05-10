@@ -22,8 +22,8 @@
       "pytest"
     ],
     "description": "A production-grade RAG system with document ingestion, vector storage, and query APIs. Ingests documents (PDFs, text, CSVs, images, audio), chunks them, generates embeddings, stores them in OpenSearch, and serves LLM-powered synthesis from retrieved context.",
-    "analyzedAt": "2026-05-06T17:10:06.344221+00:00",
-    "gitCommitHash": "375e20a6d729510c086a54dfe9d4bf94c455b1bb"
+    "analyzedAt": "2026-05-08T16:28:11.995839+00:00",
+    "gitCommitHash": "0798dab9a7c84e4a03df645699049ccada131dba"
   },
   "nodes": [
     {
@@ -2949,6 +2949,20 @@
         "pytest"
       ],
       "complexity": "complex"
+    },
+    {
+      "id": "file:notebooks/pipeline_walkthrough.ipynb",
+      "type": "file",
+      "name": "pipeline_walkthrough.ipynb",
+      "filePath": "notebooks/pipeline_walkthrough.ipynb",
+      "summary": "Interactive Jupyter walkthrough of the load \u2192 chunk \u2192 embed \u2192 store pipeline plus the RAG query and streaming layers. Imports directly from project modules so the notebook stays in sync with the code; doubles as developer-onboarding and demo material.",
+      "tags": [
+        "notebook",
+        "documentation",
+        "demo",
+        "walkthrough"
+      ],
+      "complexity": "simple"
     }
   ],
   "edges": [
@@ -5534,6 +5548,62 @@
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
+    },
+    {
+      "source": "file:notebooks/pipeline_walkthrough.ipynb",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:notebooks/pipeline_walkthrough.ipynb",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:notebooks/pipeline_walkthrough.ipynb",
+      "target": "file:rag.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:notebooks/pipeline_walkthrough.ipynb",
+      "target": "file:vector_store.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:notebooks/pipeline_walkthrough.ipynb",
+      "target": "file:loaders/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:notebooks/pipeline_walkthrough.ipynb",
+      "target": "file:chunkers/recursive.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:notebooks/pipeline_walkthrough.ipynb",
+      "target": "file:embedding_providers/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:notebooks/pipeline_walkthrough.ipynb",
+      "target": "file:llm_providers/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.5
     }
   ],
   "layers": [
@@ -5669,7 +5739,8 @@
         "document:TESTING.md",
         "document:docs/architecture.md",
         "document:docs/SPRINT.md",
-        "document:docs/PHASE-4-DESIGN.md"
+        "document:docs/PHASE-4-DESIGN.md",
+        "file:notebooks/pipeline_walkthrough.ipynb"
       ]
     },
     {
