@@ -1,0 +1,27 @@
+{
+  "faithfulness": {
+    "agreement": 1.0,
+    "n": 25,
+    "model": "gpt-4o-mini",
+    "disagreements": []
+  },
+  "answer_relevance": {
+    "agreement": 0.92,
+    "n": 25,
+    "model": "gpt-4o-mini",
+    "disagreements": [
+      {
+        "id": "cal046",
+        "human": 1,
+        "judge": 0,
+        "raw": "No - The answer does not specify the hour or provide a complete time."
+      },
+      {
+        "id": "cal049",
+        "human": 1,
+        "judge": 0,
+        "raw": "No \u2014 the ANSWER does not address the question about Mars."
+      }
+    ]
+  }
+}
