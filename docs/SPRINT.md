@@ -20,8 +20,9 @@ This file is allowed to go stale once the sprint ends. CLAUDE.md is not.
 | 3 | 2026-05-07 | Phase 2 — Multi-provider + streaming + attribution | ✓ Done |
 | 4 | 2026-05-08 | Phase 2 — Ship + LinkedIn post #1 | ✓ Done (initial); 2.1 hardening followed |
 | 5–6 | 2026-05-09 → 2026-05-10 | Light work / DDIA reading | — |
-| 7 | 2026-05-11 | Phase 3 — Multi-stage Dockerfile + docker-compose | — |
-| 8 | 2026-05-12 | Phase 3 — Cloud deploy (App Runner / Fly.io) + Loom #1 | — |
+| 7 | 2026-05-11 | Phase 3 — Multi-stage Dockerfile + docker-compose | ✓ Done |
+| 7 | 2026-05-11 | **Eval framework v1** (unplanned interrupt) | ✓ Done |
+| 8 | 2026-05-12 | Phase 3 — Cloud deploy (App Runner / Fly.io) + Loom #1 | — (shifted) |
 | 9 | 2026-05-13 | LangGraph — 2-agent graph (Researcher + Synthesizer) | — |
 | 10 | 2026-05-14 | LangGraph — Critic agent + routing + LangSmith review | — |
 | 11 | 2026-05-15 | LangGraph — Streamlit demo + Loom #2 + LinkedIn #3 | — |
@@ -37,12 +38,52 @@ After Phase 2 was shipped, an Opus-led review found 4 critical issues:
 All fixed before resuming Phase 3. Findings + fix log: see git history around
 2026-05-05 and the hardening plan in `.claude/plans/`.
 
-### Day 7 (Phase 3 — Docker)
+### Day 7 (Phase 3 — Docker) — ✓ Done
 
-- [ ] Multi-stage Dockerfile (builder + slim runtime)
-- [ ] docker-compose.yml: api + opensearch services (extend current dev-only file)
-- [ ] README quickstart: `docker-compose up` instructions
-- [ ] Smoke test: full stack runs in containers, `/health` returns `ok`
+- [x] Multi-stage Dockerfile (builder + slim runtime)
+- [x] docker-compose.yml: api + opensearch services (later extended with Phoenix sidecar by the eval interrupt below)
+- [x] README quickstart: `docker-compose up` instructions
+- [x] Smoke test: full stack runs in containers, `/health` returns `ok`
+
+Commit: `36ebb7c feat: Phase 3 Day 7 — multi-stage Dockerfile + extended compose stack`
+
+### Day 7 (interrupt) — Eval framework v1 — ✓ Done
+
+Unplanned interrupt. After Phase 3 Day 7 landed in the morning, the rest of the
+day went to building a full RAG eval framework — driven by the LinkedIn /
+portfolio thesis that "evals are an error-analysis discipline, not a framework
+choice." Builds the credible foundation for the long-form system-design video.
+
+**What shipped (23 commits, ~$2.30 spend):**
+
+- **Apollo 11 multimodal corpus** committed (~99 MB across 4 modalities): NASA mission report PDF, 87 MB Apollo 11 highlights audio, AS11-40-5903 + AS11-44-6642 photos, ALSJ HTML transcripts. SHA-256 byte-stability gate via `fetch_corpus.py`.
+- **200 Q&A pairs**: 30 hand-curated with verified `gold_chunk_ids` + 170 synthetic via Ragas TestsetGenerator.
+- **50 calibration labels** (25 faithfulness + 25 answer_relevance, ~13/12 positive/negative each).
+- **Binary LLM judges** (faithfulness, answer_relevance, task_success) with `gpt-4o-mini`, calibrated to **1.000 / 0.920** vs humans — clears Hamel Husain's 0.90 bar. Suite refuses to run below threshold.
+- **Tier 1 deterministic metrics** (`hit_rate@k`, `recall@k`, `MRR`, `context_precision`) + **Tier 2 LLM-judge metrics** wired as pytest tests under `eval_tier1` / `eval_tier2` markers.
+- **Phoenix tracing** as docker-compose sidecar; auto-instruments OpenAI/Anthropic/Bedrock via openinference.
+- **Two-tier CI**: extended `tests.yml` for PR-gating Tier 1 (~$0.01/run); new `evals-nightly.yml` for Tier 2 (cron 06:00 UTC + `needs-eval` PR label).
+- **Production bugs surfaced and fixed**:
+  - Chunked Whisper API transcription for files >24 MB (`loaders/audio.py`) — Whisper's 25 MB cap broke the 87 MB Apollo audio.
+  - Empty-text pipeline short-circuit (`pipeline.py`) — photos with no OCR text used to crash `OpenAIProvider.embed([])`.
+  - `VectorStore.count_documents()` added for fixture diagnostics.
+- **Docs**: `docs/EVAL.md` (methodology), `docs/EVAL_BASELINE.md` (numbers + interpretation), `CLAUDE.md` extended with eval commands + a new "Eval suite" fragile-area subsection.
+
+**Baseline numbers** (n=30 gold-tagged human Q&A; see `docs/EVAL_BASELINE.md`):
+
+| Metric | Score |
+|---|---|
+| hit_rate@5 | 0.567 |
+| recall@5 | 0.533 |
+| MRR | 0.436 |
+| context_precision | 0.434 |
+| faithfulness | 0.867 |
+| answer_relevance | 0.793 |
+| task_success | 0.690 |
+
+Diagnostic: retrieval is the weakest link (hit_rate 0.567); generation stays grounded when context is good (faithfulness 0.867); task_success bottlenecked by retrieval. Exactly the kind of signal the thesis predicts evals deliver.
+
+**Manual action still owed** (not blocking): add `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` to GitHub repo Actions secrets so CI passes.
 
 ### Day 8 (Phase 3 — Cloud Deploy + Loom Demo)
 
