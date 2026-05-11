@@ -172,6 +172,28 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 - **Keep this file in sync with the code** — stale CLAUDE.md is a defect
 - **Clean up agent worktrees after applying their changes** — `git worktree remove .claude/worktrees/<id>` then `git branch -d <branch>`; worktrees are temporary workspaces, not long-lived branches
 
+### Push policy
+
+**Commit frequently. Push sparingly.** Frequent pushes burn CI minutes,
+clutter the remote history, and (in this repo) accidentally force-sync
+`main` from `develop`.
+
+Push to origin only when one of these is true:
+- The user explicitly says "push" / "ship" / equivalent
+- End of a work session (genuine wrap-up checkpoint)
+- About to open a PR
+- CI is broken on origin and a fix is ready
+- Stepping away from the work for a while
+
+Do NOT push because:
+- A single commit just landed and tests pass — that's a commit signal, not a push signal
+- A doc cleanup or small refactor feels "done" — batch it with the next real push
+- `main` and `develop` have drifted by one commit — let them drift; sync at session boundaries
+
+Sync `main` from `develop` is a separate, deliberate action — not paired with every push.
+A PreToolUse hook (`.claude/hooks/check-git-push.sh`) blocks `git push` commands
+as a belt-and-suspenders guard; if it fires, confirm with the user before retrying.
+
 ## Testing Notes
 
 - Mock queue and store are injected via `create_app()` factory in tests
