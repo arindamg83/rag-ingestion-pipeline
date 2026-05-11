@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Documentation
 
-- **[Architecture](docs/ARCHITECTURE.md)** — System design, component details, phase evolution, diagrams
+- **[Architecture](docs/architecture.md)** — System design, component details, phase evolution, diagrams
 
 ## Project Status
 
@@ -21,9 +21,11 @@ day-by-day execution calendar; this section tracks state, not schedule.
 | Phase | Description | Notable artifacts |
 |------:|-------------|-------------------|
 | 0 | Core pipeline (FastAPI, LocalQueue, OpenSearch) | `app.py`, `pipeline.py`, `vector_store.py` |
-| 1 | Content expansion (8 loaders, 5 chunkers, 3 embedding providers) | `loaders/`, `chunkers/`, `embedding_providers/` |
+| 1 | Content expansion (7 loaders / 21 file extensions, 5 chunkers, 3 embedding providers) | `loaders/`, `chunkers/`, `embedding_providers/` |
 | 2 | RAG query layer (3 LLM providers, `/query`, `/query/stream`, source attribution) | `rag.py`, `llm_providers/`, `app.py:/query` |
 | 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; 335 unit tests + 5 integration tests |
+| 3 (Day 7 AM) | Multi-stage Dockerfile + extended docker-compose stack | `Dockerfile`, `docker-compose.yml` |
+| Eval framework | Calibrated LLM judges + Apollo 11 multimodal corpus + Tier 1/2 metrics + Phoenix tracing; 371 unit tests total (was 335) | `tests/evals/`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md` |
 
 ### Open Phases
 
@@ -93,9 +95,9 @@ For Phase 1 loaders specifically:
 
 The pipeline follows a strict linear flow: **load → chunk → embed → store**
 
-**Core modules:** `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (8 formats), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings)
+**Core modules:** `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings)
 
-For detailed architecture, component diagrams, and design decisions, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+For detailed architecture, component diagrams, and design decisions, see [docs/architecture.md](docs/architecture.md).
 
 ### Extension Points
 

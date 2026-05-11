@@ -60,8 +60,10 @@ Two complementary paths, depending on whether you want to **read** or **explore*
 | [`TESTING.md`](TESTING.md) | How to run unit / integration / end-to-end tests |
 | [`docs/SPRINT.md`](docs/SPRINT.md) | Day-by-day execution log of the build sprints |
 | [`docs/PHASE-4-DESIGN.md`](docs/PHASE-4-DESIGN.md) | Future-state production architecture (theory only) |
+| [`docs/EVAL.md`](docs/EVAL.md) | RAG evaluation methodology: 6-metric taxonomy, judge calibration, two-tier CI |
+| [`docs/EVAL_BASELINE.md`](docs/EVAL_BASELINE.md) | First end-to-end eval numbers + diagnostic interpretation |
 
-Recommended order for a new contributor: README → ONBOARDING.md → CLAUDE.md → architecture.md → pick a fragile area to explore.
+Recommended order for a new contributor: README → ONBOARDING.md → CLAUDE.md → architecture.md → pick a fragile area to explore. For the eval framework specifically, read EVAL.md then EVAL_BASELINE.md.
 
 ### Explore the knowledge graph (interactive)
 
@@ -118,7 +120,10 @@ rag-ingestion-pipeline/
 │   ├── anthropic.py          # Claude 3.5 Sonnet / Opus / Haiku (streaming)
 │   ├── openai.py             # GPT-4 / GPT-3.5 (streaming)
 │   └── bedrock.py            # Claude via AWS Bedrock (streaming)
-└── tests/                    # 335 unit tests + 5 integration tests (pytest + pytest-asyncio)
+├── tests/                    # 371 unit tests + 5 integration tests (pytest + pytest-asyncio)
+│   └── evals/                # Eval framework — corpus, golden set, judges, Tier 1/2 metrics
+└── tools/
+    └── compare_eval_runs.py  # Diff two eval reports as a markdown delta table
 ```
 
 ## Quickstart
@@ -139,8 +144,10 @@ cd rag-ingestion-pipeline
 python3 -m venv .venv
 source .venv/bin/activate
 
-# Install dependencies
-pip install -e ".[dev]"
+# Install dependencies — add ',evals' to also install the eval framework deps
+# (DeepEval, Ragas, Phoenix, openinference instrumentation)
+pip install -e ".[dev]"          # core dev: pytest, ruff, pip-tools
+# pip install -e ".[dev,evals]"  # adds the eval framework — see docs/EVAL.md
 
 # Install spaCy language model (required for SentenceChunker)
 python -m spacy download en_core_web_sm
@@ -186,9 +193,14 @@ pytest tests/ -v
 # Include integration tests — requires OpenSearch on localhost:9200
 docker-compose up -d
 pytest tests/ -m integration -v
+
+# Eval suite — requires docker compose + API keys; see docs/EVAL.md
+pytest tests/evals/ -v -m eval_smoke    # ~30s; 3 Q&A sanity check
+pytest tests/evals/ -v -m eval_tier1    # ~2min; deterministic retrieval metrics
+pytest tests/evals/ -v -m eval_tier2    # ~5min; LLM-judge metrics, ~$1.50
 ```
 
-Integration tests are skipped by default (`addopts` in `pyproject.toml`).
+Integration and eval tests are skipped by default (`addopts` in `pyproject.toml`).
 They auto-skip individually if OpenSearch is unreachable, so a missing
 service never turns a unit-test run red.
 

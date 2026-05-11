@@ -2,6 +2,15 @@
 
 Generated from the [Understand-Anything](https://github.com/Lum1104/Understand-Anything) knowledge graph at `.understand-anything/knowledge-graph.json`. Re-generate with `/understand-anything:understand-onboard` after material changes.
 
+> **Note (2026-05-11):** Test counts and the eval framework section below
+> have been hand-updated, but the underlying graph snapshot (188 nodes /
+> 369 edges, commit `375e20a`) predates the eval framework + Apollo 11
+> corpus + chunked Whisper transcription work. The architecture layers and
+> concepts described here are still accurate; node/edge counts and the
+> file inventory are stale until someone runs
+> `/understand-anything:understand --full`. See `docs/EVAL.md` and
+> `docs/EVAL_BASELINE.md` for what's new since the graph snapshot.
+
 ---
 
 ## Project Overview
@@ -56,7 +65,7 @@ Two parallel provider trees with factory dispatch.
 - Project manifests: `pyproject.toml`, `.env.example`, `requirements.in/.txt`
 
 ### 8. Test Suite
-26 pytest files: 335 unit tests + 5 integration tests (real OpenSearch + real local embeddings, mocked LLM). Marked `@pytest.mark.integration`, **skipped by default** via `addopts = "-m 'not integration'"`.
+As of 2026-05-11: ~30 pytest files: 371 unit tests + 5 integration tests + 6 eval-marker tests (Tier 1/Tier 2/smoke). Integration tests use real OpenSearch + real local embeddings (LLM mocked). Markers `@pytest.mark.integration`, `eval_smoke`, `eval_tier1`, `eval_tier2` are all **skipped by default** via `addopts` in `pyproject.toml`.
 
 ### 9. Documentation
 - `README.md` (you started here)
@@ -173,6 +182,6 @@ docker-compose.yml             # Local OpenSearch
 ## What to Do Next
 
 1. **Skim `CLAUDE.md`** — it lists fragile areas and extension points the graph alone doesn't reveal.
-2. **Run the test suite** — `pytest tests/ -v` (335 tests, ~30s). It passes cleanly on `develop`.
+2. **Run the test suite** — `pytest tests/ -v` (371 tests, ~30s). It passes cleanly on `develop`.
 3. **Launch the dashboard** — `/understand-anything:understand-dashboard` — to explore relationships visually.
 4. **Pick one extension point** — adding a loader / chunker / provider is well-documented in CLAUDE.md and is the fastest way to internalize the architecture.

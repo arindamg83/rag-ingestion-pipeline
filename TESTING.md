@@ -4,7 +4,9 @@
 
 1. **Install dependencies**
    ```bash
-   pip install -e ".[dev]"
+   pip install -e ".[dev]"           # core dev: pytest, ruff, pip-tools
+   # For the eval framework (DeepEval, Ragas, Phoenix):
+   # pip install -e ".[dev,evals]"
    ```
 
 2. **Set up environment** - Copy and configure `.env`:
@@ -40,7 +42,7 @@
 ```bash
 pytest tests/ -v
 ```
-**Expected:** 335 passed, 5 deselected (the integration tests). No failures.
+**Expected:** 371 passed, 11 deselected (5 integration + 6 eval-marker tests, see Option 4 for evals). No failures.
 
 ### Option 1b: Integration Tests (Real OpenSearch + real embedding model)
 ```bash
@@ -78,7 +80,31 @@ end-to-end RAG flow with the LLM mocked but everything else live.
    - ✓ Source attribution
    - ✓ LLM synthesis with retrieved context
 
-### Option 3: Manual Testing
+### Option 4: Eval Suite (RAG quality metrics)
+
+Requires `pip install -e ".[dev,evals]"` and API keys. See [`docs/EVAL.md`](docs/EVAL.md) for full methodology.
+
+```bash
+# Bring up local services
+docker-compose up -d opensearch phoenix
+
+# One-time setup (idempotent)
+python -m tests.evals.scripts.fetch_corpus       # download + SHA-256 verify the Apollo 11 corpus
+python -m tests.evals.scripts.ingest_corpus      # ingest into evals-apollo11-{git_sha}
+python -m tests.evals.scripts.calibrate_judges   # confirm judge↔human agreement ≥0.90 (hard gate)
+
+# Run evals (skipped by default; opt in via markers)
+pytest tests/evals/ -v -m eval_smoke             # ~30s; 3 Q&A sanity check
+pytest tests/evals/ -v -m eval_tier1             # ~2min; deterministic retrieval metrics (hit_rate, MRR, recall@k, context_precision)
+pytest tests/evals/ -v -m eval_tier2             # ~5min; LLM-judge metrics (faithfulness, answer_relevance, task_success); ~$1.50
+
+# Compare two eval runs
+python tools/compare_eval_runs.py tests/evals/reports/before.json tests/evals/reports/after.json
+```
+
+Eval suite is reporting-only in v1 (no hard thresholds yet); see [`docs/EVAL_BASELINE.md`](docs/EVAL_BASELINE.md) for current numbers and how to interpret them.
+
+### Option 5: Manual Testing
 
 1. **Start the server:**
    ```bash
