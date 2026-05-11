@@ -41,8 +41,9 @@ class TestAudioLoader:
         mock_client.audio.transcriptions.create.return_value = mock_transcript
         mock_openai_class.return_value = mock_client
 
-        # Mock path cleanup
+        # Mock path cleanup and small file size (< 24 MB)
         mock_path_obj = MagicMock()
+        mock_path_obj.stat.return_value.st_size = 1024
         mock_path.return_value = mock_path_obj
 
         result = loader.load(b"fake audio bytes", "audio.mp3")
@@ -100,6 +101,7 @@ class TestAudioLoader:
         mock_openai_class.return_value = mock_client
 
         mock_path_obj = MagicMock()
+        mock_path_obj.stat.return_value.st_size = 1024
         mock_path.return_value = mock_path_obj
 
         with caplog.at_level("WARNING"):
@@ -217,6 +219,7 @@ class TestAudioLoader:
         mock_openai_class.return_value = mock_client
 
         mock_path_obj = MagicMock()
+        mock_path_obj.stat.return_value.st_size = 1024
         mock_path.return_value = mock_path_obj
 
         result = loader.load(b"audio", "audio.mp3")
@@ -250,5 +253,62 @@ class TestAudioLoader:
         mock_model.transcribe.return_value = {"text": "Second transcription"}
         loader.load(b"audio2", "audio2.mp3")
         assert mock_whisper.load_model.call_count == 1  # Still 1, not 2
+
+    def test_transcribe_with_api_uses_single_call_for_small_files(self, tmp_path):
+        """Files <24 MB should NOT be chunked."""
+        small_audio = tmp_path / "small.mp3"
+        small_audio.write_bytes(b"\x00" * 1024)  # 1 KB
+        loader = AudioLoader(provider="api", api_key="sk-test")
+        with patch("loaders.audio.OpenAI") as mock_openai:
+            mock_client = MagicMock()
+            mock_client.audio.transcriptions.create.return_value = MagicMock(
+                text="hello world"
+            )
+            mock_openai.return_value = mock_client
+            result = loader._transcribe_with_api(str(small_audio))
+        assert result == "hello world"
+        # exactly one API call
+        assert mock_client.audio.transcriptions.create.call_count == 1
+
+    def test_transcribe_with_api_chunks_large_files(self, tmp_path, monkeypatch):
+        """Files >24 MB should be split into ~5-min chunks; each chunk gets one API call."""
+        large_audio = tmp_path / "large.mp3"
+        large_audio.write_bytes(b"\x00" * (25 * 1024 * 1024 + 1))  # just over 24 MB
+        loader = AudioLoader(provider="api", api_key="sk-test")
+
+        # Mock pydub AudioSegment to return a 17-minute (3-chunk @ 5 min + tail) audio
+        fake_segment = MagicMock()
+        fake_segment.__len__.return_value = 17 * 60 * 1000  # 17 minutes in ms
+        fake_segment.__getitem__.return_value = fake_segment  # slicing returns same mock
+        fake_segment.export = MagicMock()
+
+        with patch("loaders.audio.AudioSegment") as mock_audio_segment:
+            mock_audio_segment.from_file.return_value = fake_segment
+            with patch("loaders.audio.OpenAI") as mock_openai:
+                mock_client = MagicMock()
+                # Return chunk-specific texts so we can verify concatenation
+                mock_client.audio.transcriptions.create.side_effect = [
+                    MagicMock(text="chunk one"),
+                    MagicMock(text="chunk two"),
+                    MagicMock(text="chunk three"),
+                    MagicMock(text="chunk four"),  # safety net if math splits differently
+                ]
+                mock_openai.return_value = mock_client
+                result = loader._transcribe_with_api(str(large_audio))
+
+        # 17 min / 5 min = 4 chunks (3 full + 1 partial)
+        assert mock_client.audio.transcriptions.create.call_count == 4
+        assert "chunk one" in result and "chunk two" in result and "chunk three" in result
+
+    def test_transcribe_with_api_chunked_raises_without_pydub(self, tmp_path):
+        """If pydub is unavailable, chunking should fail loudly, not silently."""
+        large_audio = tmp_path / "large.mp3"
+        large_audio.write_bytes(b"\x00" * (25 * 1024 * 1024 + 1))
+        loader = AudioLoader(provider="api", api_key="sk-test")
+        with patch("loaders.audio.AudioSegment", None):
+            with patch("loaders.audio.OpenAI") as mock_openai:
+                mock_openai.return_value = MagicMock()
+                with pytest.raises(RuntimeError, match="pydub"):
+                    loader._transcribe_with_api(str(large_audio))
 
 
