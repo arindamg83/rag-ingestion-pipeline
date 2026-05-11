@@ -28,6 +28,9 @@ services:
       AWS_REGION: ${AWS_REGION:-us-east-1}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      # Tracing: OTLP gRPC endpoint inside the compose network. Override with
+      # PHOENIX_COLLECTOR_ENDPOINT=http://host.docker.internal:4317 for local hybrid.
+      PHOENIX_COLLECTOR_ENDPOINT: ${PHOENIX_COLLECTOR_ENDPOINT:-http://phoenix:4317}
     depends_on:
       opensearch:
         condition: service_healthy
@@ -57,6 +60,18 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # Phoenix: OpenTelemetry-native tracing for the eval suite.
+  # UI on :6006, OTLP gRPC ingest on :4317. See docs/EVAL.md.
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: rag-phoenix
+    ports:
+      - "6006:6006"
+      - "4317:4317"
+    networks:
+      - rag-network
+    restart: unless-stopped
 
 volumes:
   opensearch-data:
