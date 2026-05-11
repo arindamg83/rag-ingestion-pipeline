@@ -169,6 +169,26 @@ async def test_ingest_retries_embed_on_transient_failure(mock_store, mock_provid
     assert call_count == 3
     assert result.chunk_count == 2
 
+
+async def test_ingest_returns_zero_chunks_when_loader_yields_empty_text(
+    mock_store, mock_provider, mock_chunker, mock_settings
+):
+    """Loaders sometimes return empty strings (photo with no OCR text, silent
+    audio, image-only scanned PDF). The pipeline must record the document with
+    chunk_count=0 instead of letting embed([]) raise downstream."""
+    mock_chunker.achunk.return_value = []  # chunker of "" yields nothing
+
+    # Use a .txt filename so load_document doesn't try to decode bytes as image/audio;
+    # what matters for this test is the empty-chunks path, not the loader's output.
+    with patch("pipeline.load_document", return_value=""):
+        result = await ingest(b"raw bytes", "photo.txt", mock_store, mock_provider, mock_chunker, mock_settings)
+
+    assert result.chunk_count == 0
+    assert result.already_existed is False
+    assert result.document_id == compute_document_id(b"raw bytes")
+    mock_provider.embed.assert_not_called()
+    mock_store.bulk_upsert.assert_not_called()
+
 # ---------------------------------------------------------------------------
 # New loader integration tests
 # ---------------------------------------------------------------------------
