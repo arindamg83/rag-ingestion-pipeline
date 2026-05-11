@@ -1,0 +1,73 @@
+name: Evals (Tier 2 — nightly)
+
+on:
+  schedule:
+    - cron: '0 6 * * *'    # 06:00 UTC daily
+  workflow_dispatch:        # manual trigger
+  pull_request:
+    types: [labeled]
+
+jobs:
+  tier2:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'needs-eval'
+    runs-on: ubuntu-latest
+
+    services:
+      opensearch:
+        image: opensearchproject/opensearch:2.11.0
+        env:
+          discovery.type: single-node
+          DISABLE_SECURITY_PLUGIN: "true"
+          OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "curl -f http://localhost:9200/_cluster/health"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+
+      - name: Install Python deps
+        run: pip install -e ".[dev,evals]"
+
+      - name: Download spacy model
+        run: python -m spacy download en_core_web_sm
+
+      - name: Ingest corpus (skip audio in CI)
+        run: python -m tests.evals.scripts.ingest_corpus --sha ci --skip-audio
+        env:
+          OPENSEARCH_URL: http://localhost:9200
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EMBEDDING_PROVIDER: openai
+          EMBEDDING_MODEL: text-embedding-3-small
+          PYTHONPATH: ${{ github.workspace }}
+
+      - name: Run Tier 2 evals
+        run: EVAL_INDEX_SHA=ci pytest tests/evals/ -v -m eval_tier2 --tb=short
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          OPENSEARCH_URL: http://localhost:9200
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EMBEDDING_PROVIDER: openai
+          EMBEDDING_MODEL: text-embedding-3-small
+          LLM_PROVIDER: anthropic
+          LLM_MODEL: claude-sonnet-4-5
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-reports-${{ github.run_id }}
+          path: tests/evals/reports/
+          retention-days: 30

@@ -4,9 +4,10 @@ The eval index is independent from the production ``embeddings-*`` index — it'
 namespaced by git SHA so eval runs are reproducible per commit.
 
 Usage:
-  python -m tests.evals.scripts.ingest_corpus            # uses current git SHA
-  python -m tests.evals.scripts.ingest_corpus --sha foo  # override
+  python -m tests.evals.scripts.ingest_corpus              # uses current git SHA
+  python -m tests.evals.scripts.ingest_corpus --sha foo    # override
   python -m tests.evals.scripts.ingest_corpus --skip-if-populated
+  python -m tests.evals.scripts.ingest_corpus --skip-audio # skip audio/ subtree
 """
 from __future__ import annotations
 
@@ -41,7 +42,9 @@ def eval_index_name(sha: str) -> str:
 
 
 async def ingest_all(
-    settings: Settings, skip_if_populated: bool = False
+    settings: Settings,
+    skip_if_populated: bool = False,
+    skip_audio: bool = False,
 ) -> tuple[int, int]:
     """Ingest every file in corpus/ (recursive).
 
@@ -49,6 +52,8 @@ async def ingest_all(
         settings: Settings with ``opensearch_index`` set to the per-SHA eval index.
         skip_if_populated: If True, bail out early when the index already has
             documents (idempotency shortcut for repeated runs on the same SHA).
+        skip_audio: If True, skip any files under ``corpus/audio/``. Used by CI
+            to avoid Whisper API costs (~$0.37/run) and ~5-10 min of wall time.
 
     Returns:
         Tuple of ``(ingested, skipped)`` counts. ``skipped`` reflects documents
@@ -82,6 +87,12 @@ async def ingest_all(
             if not path.is_file():
                 continue
             if path.name in SKIP_FILENAMES:
+                continue
+            if skip_audio and path.parent.name == "audio":
+                print(
+                    f"  skipping (audio): {path.relative_to(CORPUS_ROOT)}",
+                    file=sys.stderr,
+                )
                 continue
             print(
                 f"  ingesting: {path.relative_to(CORPUS_ROOT)}",
@@ -118,6 +129,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="exit early if the eval index already has documents",
     )
+    parser.add_argument(
+        "--skip-audio",
+        action="store_true",
+        help="skip audio files; useful for CI to avoid Whisper API costs",
+    )
     args = parser.parse_args(argv)
 
     sha = args.sha or current_git_sha()
@@ -125,7 +141,11 @@ def main(argv: list[str] | None = None) -> int:
     settings = Settings(opensearch_index=index)
 
     ingested, skipped = asyncio.run(
-        ingest_all(settings, skip_if_populated=args.skip_if_populated)
+        ingest_all(
+            settings,
+            skip_if_populated=args.skip_if_populated,
+            skip_audio=args.skip_audio,
+        )
     )
     print(
         f"OK: ingested {ingested}, skipped {skipped} into index {index}",
