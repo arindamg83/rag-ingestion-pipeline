@@ -111,6 +111,22 @@ async def ingest(
     text = await asyncio.to_thread(load_document, content, filename, settings)
     chunks = await chunker.achunk(text)
 
+    if not chunks:
+        # No extractable text (e.g., photo with no OCR content, silent audio,
+        # image-only scanned PDF). Embedding [] would raise ValueError and bulk
+        # upserting [] is meaningless — short-circuit with a 0-chunk result.
+        logger.warning(
+            "No extractable text from %s — recording 0 chunks. Common causes: "
+            "photograph with no text, silent audio, scanned image-only PDF.",
+            filename,
+        )
+        return IngestionResult(
+            document_id=document_id,
+            chunk_count=0,
+            provider=provider.provider_name,
+            already_existed=False,
+        )
+
     # Log cost estimate before embedding
     log_cost_estimate(chunks, provider.provider_name, operation="chunk embedding")
 
