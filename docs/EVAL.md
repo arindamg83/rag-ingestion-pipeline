@@ -1,0 +1,147 @@
+# RAG Evaluation
+
+This document describes how we measure RAG quality. It is the human-facing
+counterpart to the eval harness in `tests/evals/`. (For build/spec internals,
+the in-flight design lives in `docs/superpowers/` which is gitignored.)
+
+## Thesis
+
+> Evals are not a framework choice — they are an error-analysis discipline.
+> The framework is just the harness.
+
+RAG failures decompose into six conditional probabilities. The eval suite's
+job is **diagnosis**, not grading: it tells us *which* of the six is failing
+when something goes wrong.
+
+## What we measure
+
+We use the six-metric taxonomy popularised by Jason Liu:
+
+| Tier | Metric | What it asks | Computed by |
+|---|---|---|---|
+| 1 | hit_rate@5 | Did any gold chunk appear in top-5? | deterministic |
+| 1 | recall@5 | What fraction of gold chunks made top-5? | deterministic |
+| 1 | MRR | How highly ranked was the first gold chunk? | deterministic |
+| 1 | context_precision | Average precision over positions of gold chunks | deterministic |
+| 2 | faithfulness | Is the answer grounded in retrieved context? | LLM judge (binary) |
+| 2 | answer_relevance | Does the answer address the question? | LLM judge (binary) |
+| 2 | task_success | Does the answer convey the same facts as ground truth? | LLM judge (binary) |
+
+## Corpus
+
+Apollo 11 mission archive — NASA public-domain assets across four modalities:
+
+- **PDF**: NASA Apollo 11 Mission Report (NTRS 19710015566, ~12 MB)
+- **Audio**: Apollo 11 Highlights audio reel from Internet Archive (~87 MB, 61.5 min)
+- **Images**: AS11-40-5903 (Aldrin visor) + AS11-44-6642 (LM ascent) from images-assets.nasa.gov
+- **Transcripts**: Apollo Lunar Surface Journal overview + summary (history.nasa.gov)
+
+Provenance + SHA-256 per asset is recorded in
+[`tests/evals/corpus/MANIFEST.md`](../tests/evals/corpus/MANIFEST.md). The
+`fetch_corpus.py` script downloads, hashes, and fails on any mismatch
+(byte-stability gate).
+
+## Golden set
+
+[`tests/evals/golden/qa_pairs.jsonl`](../tests/evals/golden/qa_pairs.jsonl)
+— 200 Q&A pairs (30 hand-curated + 170 synthetic). Each entry tagged with
+`source: "human"` or `"synthetic"`. Schema and authoring rules:
+[`tests/evals/golden/README.md`](../tests/evals/golden/README.md).
+
+The 30 human pairs carry verified `gold_chunk_ids` pointing at indexed chunks
+that contain the answer — Tier 1 retrieval metrics use these. Synthetic
+pairs are scored on Tier 2 metrics only.
+
+## Judge calibration (non-negotiable)
+
+LLM judges (GPT-4o-mini, binary pass/fail prompts) are calibrated against
+~50 hand-labeled examples in
+[`tests/evals/golden/calibration.jsonl`](../tests/evals/golden/calibration.jsonl).
+**The suite refuses to run unless judges hit ≥0.90 agreement** with humans
+(per Hamel Husain's calibrated-LLM-as-judge methodology).
+
+Current calibration (see `tests/evals/golden/calibration_report.json`):
+- faithfulness: 1.000
+- answer_relevance: 0.920
+
+Re-run after any prompt change:
+```bash
+python -m tests.evals.scripts.calibrate_judges
+```
+
+## How to run
+
+```bash
+# 1. Bring up local services
+docker compose up -d opensearch phoenix
+
+# 2. One-time setup (idempotent — SHA-256 dedup makes reruns cheap)
+python -m tests.evals.scripts.fetch_corpus       # downloads + verifies corpus
+python -m tests.evals.scripts.ingest_corpus      # ingests into evals-apollo11-{git_sha}
+python -m tests.evals.scripts.calibrate_judges   # validates judges, hard-fails <0.90
+
+# 3. Run evals
+pytest tests/evals/ -v -m eval_smoke             # ~30s; CI gate
+pytest tests/evals/ -v -m eval_tier1             # ~2min; deterministic metrics, free
+pytest tests/evals/ -v -m eval_tier2             # ~5min; LLM-judge metrics, ~$1.50
+```
+
+Each test writes a JSON report into `tests/evals/reports/` (gitignored).
+
+## Comparing two runs
+
+```bash
+python tools/compare_eval_runs.py reports/baseline.json reports/after-swap.json
+```
+
+Renders a markdown delta table with signed deltas per metric. Use this to
+diagnose what moved when you change a chunker, embedding model, or LLM.
+
+## CI
+
+Two-tier:
+
+- **`.github/workflows/tests.yml`** — every PR, includes `eval_smoke` +
+  `eval_tier1`. ~$0.01/run. Currently report-only (no thresholds gating
+  merge); thresholds will be added in a follow-up PR at `baseline × 0.95`
+  once we have a stable baseline distribution.
+- **`.github/workflows/evals-nightly.yml`** — cron 06:00 UTC + manual
+  dispatch + `needs-eval` PR label. Runs Tier 2 metrics, uploads JSON
+  artifacts (30-day retention). ~$1.50/run.
+
+### CI tradeoff: audio skipped
+
+CI ingest passes `--skip-audio` to `ingest_corpus.py` to avoid the recurring
+Whisper API cost (~$0.37/run × 30 nightly runs/month = ~$11/month). The
+multimodal claim is still supported in CI by PDF, image, and transcript
+modalities; the audio path is covered by local dev runs and the chunked
+Whisper transcription code in `loaders/audio.py` is exercised by unit tests.
+
+## How to interpret a run
+
+The Tier 1 numbers tell you where retrieval is failing.
+The Tier 2 numbers tell you where generation is failing.
+The gap between `faithfulness` and `task_success` is the most useful diagnostic:
+
+- **Faithful but unsuccessful** = the retrieved context lacks the answer
+  (retrieval problem; tune the retriever or expand top-k).
+- **Unfaithful and unsuccessful** = the LLM is hallucinating despite available
+  context (generation problem; tune the prompt or use a stronger model).
+- **Faithful and successful but low retrieval** = lucky generation; the model
+  is leaning on training data (long-term risk; tighten prompts to abstain
+  when context is weak).
+
+## Baseline
+
+See [`docs/EVAL_BASELINE.md`](EVAL_BASELINE.md) for the numbers from the
+first end-to-end run.
+
+## Adding new Q&A pairs
+
+See [`tests/evals/golden/README.md`](../tests/evals/golden/README.md).
+
+## References
+
+- Jason Liu — *There Are Only 6 RAG Evals*
+- Hamel Husain — *LLM Evals: Everything You Need to Know*, *Using LLM-as-a-Judge*
+- Anthropic — *Contextual Retrieval*
