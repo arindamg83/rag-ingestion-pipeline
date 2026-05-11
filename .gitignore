@@ -31,6 +31,14 @@ demo/
 docs/DAILY-LOG.md
 docs/DEMO-GUIDE.md
 
+# Skill-generated specs (instructional to the LLM; not part of repo history).
+# Human-facing methodology lives in docs/EVAL.md and similar, not here.
+docs/superpowers/
+
+# Eval framework: report artifacts are run-specific, never committed.
+tests/evals/reports/*
+!tests/evals/reports/.gitkeep
+
 # Understand-Anything plugin (commit knowledge-graph.json + meta.json + fingerprints.json;
 # ignore per-run scratch and per-developer diff overlays)
 .understand-anything/intermediate/
