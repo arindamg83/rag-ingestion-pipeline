@@ -34,7 +34,6 @@ dependencies = [
     "opentelemetry-api>=1.24.0",
     "opentelemetry-sdk>=1.24.0",
     "opentelemetry-instrumentation-fastapi>=0.45b0",
-    "langsmith>=0.1.77",
 ]
 
 [project.optional-dependencies]
@@ -43,6 +42,19 @@ dev = [
     "pytest-asyncio>=0.23.0",
     "ruff>=0.4.0",
     "pip-tools>=7.4.0",
+]
+evals = [
+    "deepeval>=2.0.0",
+    "ragas>=0.2.0",
+    "arize-phoenix>=5.0.0",
+    "arize-phoenix-otel>=0.6.0",
+    "openinference-instrumentation-openai>=0.1.0",
+    "openinference-instrumentation-anthropic>=0.1.0",
+    "openinference-instrumentation-bedrock>=0.1.0",
+    "datasets>=2.20.0",
+    # Pin mistralai<2: instructor (pulled in by ragas) imports `Mistral` from
+    # mistralai, which the 2.x SDK no longer re-exports at the package root.
+    "mistralai<2",
 ]
 notebook = [
     "jupyterlab>=4.2.0",
@@ -53,9 +65,12 @@ notebook = [
 asyncio_mode = "auto"
 markers = [
     "integration: tests that require external services (OpenSearch, network). Run with `pytest -m integration`. Skipped by default unless invoked explicitly.",
+    "eval_smoke: 3-Q&A smoke test; runs in CI on every PR.",
+    "eval_tier1: deterministic retrieval metrics (hit_rate, MRR, recall@k, context_precision). Free, runs on every PR.",
+    "eval_tier2: LLM-judge metrics (faithfulness, answer_relevance, task_success). Costs ~$1.50/run; runs nightly.",
 ]
-# Skip integration tests by default — they need docker-compose services running.
-addopts = "-m 'not integration'"
+# Skip integration and eval tests by default — they need external services or cost money.
+addopts = "-m 'not integration and not eval_smoke and not eval_tier1 and not eval_tier2'"
 
 [tool.ruff]
 line-length = 100
