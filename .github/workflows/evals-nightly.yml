@@ -1,11 +1,15 @@
-name: Evals (Tier 2 — nightly)
+name: Evals (Tier 2 — manual / on-label)
 
+# Cron is intentionally disabled: this is a showcase repo, not a production
+# system. Each run costs ~$1.50 in OpenAI + Anthropic API calls. Re-enable by
+# uncommenting the `schedule:` block below when there's a real reason to run
+# Tier 2 metrics daily.
 on:
-  schedule:
-    - cron: '0 6 * * *'    # 06:00 UTC daily
-  workflow_dispatch:        # manual trigger
+  # schedule:
+  #   - cron: '0 6 * * *'    # 06:00 UTC daily
+  workflow_dispatch:        # manual trigger from the Actions tab
   pull_request:
-    types: [labeled]
+    types: [labeled]        # fires when the `needs-eval` label is added to a PR
 
 jobs:
   tier2:
