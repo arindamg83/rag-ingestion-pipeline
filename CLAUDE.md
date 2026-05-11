@@ -61,6 +61,16 @@ uvicorn app:app --reload
 # Pin/upgrade dependencies (source of truth is pyproject.toml, not requirements.in)
 pip-compile requirements.in --output-file requirements.txt
 pip-compile --upgrade requirements.in --output-file requirements.txt
+
+# Eval suite — requires docker compose up first; see docs/EVAL.md
+pip install -e ".[dev,evals]"                       # pulls deepeval, ragas, phoenix
+python -m tests.evals.scripts.fetch_corpus          # download + verify Apollo 11 corpus
+python -m tests.evals.scripts.ingest_corpus         # ingest into evals-apollo11-{git_sha}
+python -m tests.evals.scripts.calibrate_judges      # validates judge agreement ≥0.90 (hard gate)
+pytest tests/evals/ -v -m eval_smoke                # ~30s; CI gate
+pytest tests/evals/ -v -m eval_tier1                # ~2min; deterministic retrieval metrics
+pytest tests/evals/ -v -m eval_tier2                # ~5min; LLM-judge metrics, ~$1.50
+python tools/compare_eval_runs.py a.json b.json     # markdown delta between two reports
 ```
 
 ## Build & Validation
@@ -110,7 +120,9 @@ For detailed architecture, component diagrams, and design decisions, see [docs/A
 - `ImageLoader` shells out to Tesseract — if Tesseract is not installed, OCR silently returns empty text via pytesseract's fallback
 - `AudioLoader` in API mode requires `OPENAI_API_KEY` — missing key raises at runtime, not at startup
 - `AudioLoader` in local mode downloads the Whisper model on first call — cold start can take minutes
+- `AudioLoader` files >24 MB are chunked via pydub before transcription (Whisper API has a 25 MB cap) — requires `pydub` + system `ffmpeg`; if either is missing, files >24 MB hard-fail with a clear message
 - Unknown file extensions fall back to `TextLoader` — binary files will produce garbage text with no error
+- HTML loader requires `trafilatura` — not pinned as a runtime dep yet; missing package raises at first HTML ingest
 
 ### Chunker
 - `SentenceChunker` breaks on scanned PDFs — text extraction produces garbled sentences with no whitespace boundaries
@@ -130,6 +142,15 @@ For detailed architecture, component diagrams, and design decisions, see [docs/A
 ### Config
 - `opensearch_index` is derived from model name + dimensions when not set — a startup warning fires if you override it explicitly, bypassing the safety naming
 - `MODEL_DIMENSIONS` in config.py is the single source of truth — new models must be registered here or dimension derivation silently uses wrong values
+
+### Eval suite (`tests/evals/`)
+- **Judge calibration is non-negotiable**: `calibrate_judges.py` hard-fails if any judge < 0.90 agreement with humans. Don't lower the threshold — re-prompt the judge or relabel ambiguous calibration examples instead.
+- **Eval index is namespaced by git SHA**: `evals-apollo11-{sha}`. Stale indexes from old commits accumulate in OpenSearch; clean periodically with `curl -X DELETE "localhost:9200/evals-apollo11-*"` or use `--sha <pinned>` to reuse one.
+- **`EVAL_INDEX_SHA` env var** lets `conftest.py` decouple from `git rev-parse HEAD` — used in CI to point at the freshly-ingested CI index.
+- **Pipeline short-circuits on empty extracted text**: photos with no OCR text, silent audio, image-only PDFs return `chunk_count=0` instead of raising. Document is NOT recorded in OpenSearch (`document_exists` returns False on rerun) — re-OCR/re-transcribe happens on next ingest. Costly for Whisper but cheap for Tesseract.
+- **v1 reports without thresholds**: Tier 1 tests pass even with bad numbers. After baseline is captured in `docs/EVAL_BASELINE.md`, thresholds will be added in a follow-up PR at `baseline × 0.95`.
+- **Phoenix is OBSERVABILITY ONLY**: if Phoenix is unreachable, evals still run (soft fail). Don't depend on traces for correctness checks.
+- **CI skips the 87 MB audio** via `--skip-audio` flag on `ingest_corpus.py` — saves ~$0.37 Whisper per run × 30 nightly runs/month. Local dev still ingests audio; chunked Whisper transcription is exercised by unit tests in `tests/test_loaders/test_audio_loader.py`.
 
 ## Slash Commands
 
