@@ -19,7 +19,12 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python deps
-        run: pip install -e ".[dev,evals]"
+        # Only the [dev] extras are needed for unit tests. The [evals] extras
+        # (deepeval, ragas, phoenix, ...) blow up pip's resolver and aren't
+        # required to run the unit suite — `--ignore=tests/evals` in
+        # pyproject.toml keeps pytest from trying to import the eval framework
+        # test files. Eval workflows install [dev,evals] explicitly.
+        run: pip install -e ".[dev]"
 
       - name: Download spacy model
         run: python -m spacy download en_core_web_sm

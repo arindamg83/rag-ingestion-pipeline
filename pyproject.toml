@@ -70,7 +70,12 @@ markers = [
     "eval_tier2: LLM-judge metrics (faithfulness, answer_relevance, task_success). Costs ~$1.50/run; runs nightly.",
 ]
 # Skip integration and eval tests by default — they need external services or cost money.
-addopts = "-m 'not integration and not eval_smoke and not eval_tier1 and not eval_tier2'"
+# Skip integration + eval-marker tests by default. --ignore=tests/evals also
+# prevents pytest from importing the eval framework's test files at collection
+# time, so the default `pytest tests/` run doesn't require the [evals] extras
+# to be installed (deepeval, ragas, phoenix). Eval-runner scripts re-include
+# tests/evals/ explicitly via `pytest tests/evals/`.
+addopts = "-m 'not integration and not eval_smoke and not eval_tier1 and not eval_tier2' --ignore=tests/evals"
 
 [tool.ruff]
 line-length = 100
