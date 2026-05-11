@@ -10,6 +10,21 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    services:
+      opensearch:
+        image: opensearchproject/opensearch:2.11.0
+        env:
+          discovery.type: single-node
+          DISABLE_SECURITY_PLUGIN: "true"
+          OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "curl -f http://localhost:9200/_cluster/health"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v4
 
@@ -18,15 +33,38 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install pytest pytest-asyncio ruff
+      - name: Install system deps (tesseract for image OCR)
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+
+      - name: Install Python deps
+        run: pip install -e ".[dev,evals]"
 
       - name: Download spacy model
         run: python -m spacy download en_core_web_sm
 
-      - name: Run tests
+      - name: Run unit tests
         run: pytest tests/ -v --tb=short
         env:
           PYTHONPATH: ${{ github.workspace }}
+
+      - name: Ingest corpus (skip audio in CI — Whisper cost / time)
+        run: python -m tests.evals.scripts.ingest_corpus --sha ci --skip-audio
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          OPENSEARCH_URL: http://localhost:9200
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EMBEDDING_PROVIDER: openai
+          EMBEDDING_MODEL: text-embedding-3-small
+
+      - name: Run smoke + Tier 1 evals
+        run: |
+          EVAL_INDEX_SHA=ci pytest tests/evals/ -v -m "eval_smoke or eval_tier1" --tb=short
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          OPENSEARCH_URL: http://localhost:9200
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EMBEDDING_PROVIDER: openai
+          EMBEDDING_MODEL: text-embedding-3-small
+          LLM_PROVIDER: anthropic
+          LLM_MODEL: claude-sonnet-4-5
