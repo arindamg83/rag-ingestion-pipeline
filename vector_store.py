@@ -225,3 +225,12 @@ class VectorStore:
             return await self._client.ping()
         except Exception:
             return False
+
+    async def count_documents(self) -> int:
+        """Return the total number of indexed chunks in this index.
+
+        Uses the OpenSearch ``_count`` API. Returns 0 if the index is empty or
+        the count field is missing from the response.
+        """
+        response = await self._client.count(index=self._index_name)
+        return int(response.get("count", 0))

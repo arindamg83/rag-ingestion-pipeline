@@ -19,6 +19,7 @@ def mock_client():
     client.search = AsyncMock(return_value={"hits": {"total": {"value": 0}}})
     client.bulk = AsyncMock(return_value={"errors": False, "items": []})
     client.ping = AsyncMock(return_value=True)
+    client.count = AsyncMock(return_value={"count": 0})
     return client
 
 
@@ -171,6 +172,21 @@ async def test_health_returns_true_when_reachable(store, mock_client):
 async def test_health_returns_false_when_unreachable(store, mock_client):
     mock_client.ping.side_effect = Exception("connection refused")
     assert await store.health() is False
+
+
+# ---------------------------------------------------------------------------
+# count_documents
+# ---------------------------------------------------------------------------
+
+async def test_count_documents_returns_count_from_response(store, mock_client):
+    mock_client.count.return_value = {"count": 42}
+    assert await store.count_documents() == 42
+    mock_client.count.assert_called_once_with(index="embeddings-384")
+
+
+async def test_count_documents_returns_zero_when_field_missing(store, mock_client):
+    mock_client.count.return_value = {}
+    assert await store.count_documents() == 0
 
 
 # ---------------------------------------------------------------------------
