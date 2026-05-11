@@ -41,8 +41,10 @@ jobs:
       - name: Install system deps
         run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
 
-      - name: Install Python deps
-        run: pip install -e ".[dev,evals]"
+      - name: Install Python deps (via uv — pip's resolver chokes on the [evals] graph)
+        run: |
+          pip install uv
+          uv pip install --system -e ".[dev,evals]"
 
       - name: Download spacy model
         run: python -m spacy download en_core_web_sm
