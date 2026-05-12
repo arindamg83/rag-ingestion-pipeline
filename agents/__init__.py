@@ -1,5 +1,1 @@
-"""LangGraph-based agent architectures for RAG."""
-
-from agents.baseline import BaselineAgent
-
-__all__ = ["BaselineAgent"]
+"""LangGraph-based agent architectures for RAG comparison study."""
