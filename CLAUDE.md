@@ -26,11 +26,12 @@ day-by-day execution calendar; this section tracks state, not schedule.
 | 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; 335 unit tests + 5 integration tests |
 | 3 (Day 7 AM) | Multi-stage Dockerfile + extended docker-compose stack | `Dockerfile`, `docker-compose.yml` |
 | Eval framework | Calibrated LLM judges + Apollo 11 multimodal corpus + Tier 1/2 metrics + Phoenix tracing; 371 unit tests total (was 335) | `tests/evals/`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md` |
+| Agents (ReAct) | First production agent in the multi-architecture comparison study. LangChain `create_agent` + `ChatAnthropic`; tool-calls `/query` over HTTP; end-to-end cost accounting (agent + tool); `/agent/query` endpoint. 410 unit tests total. | `agents/`, `app.py:/agent/query`, `llm_providers/*:generate_with_usage()` |
 
 ### Open Phases
 
 - **Phase 3** — Docker + cloud deploy (App Runner / Fly.io + OpenSearch Serverless)
-- **LangGraph layer** — 2-3 agent graph using `/query` as a tool
+- **Agent comparison study** — ReAct shipped; remaining: Plan-and-Execute, Multi-Agent Collaboration, Hierarchical (Manager-Worker). Each runs the same `agents/<name>.py` → `run(question) -> Result` shape; surfaced via `/agent/query?architecture=...`.
 - **Phase 4 (deferred)** — Async workers, SQS, DynamoDB. Theory only — see `docs/PHASE-4-DESIGN.md`. Revisit when scaling beyond 100s of docs/day.
 
 ## Commands
@@ -59,6 +60,11 @@ docker-compose up -d
 
 # Run the API
 uvicorn app:app --reload
+
+# Call the ReAct agent (server must be running)
+curl -sX POST http://localhost:8000/agent/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What happened during the Apollo 11 lunar landing?"}' | jq
 
 # Pin/upgrade dependencies (source of truth is pyproject.toml, not requirements.in)
 pip-compile requirements.in --output-file requirements.txt
@@ -95,7 +101,7 @@ For Phase 1 loaders specifically:
 
 The pipeline follows a strict linear flow: **load → chunk → embed → store**
 
-**Core modules:** `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings)
+**Core modules:** `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings), `agents/` (LangGraph agent architectures — currently ReAct)
 
 For detailed architecture, component diagrams, and design decisions, see [docs/architecture.md](docs/architecture.md).
 
@@ -107,14 +113,17 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 
 **Adding an embedding provider**: subclass `EmbeddingProvider` in `embedding_providers/`, implement `embed()`, `provider_name`, and `dimensions`. Add the model name(s) and dimension counts to `MODEL_DIMENSIONS` in `config.py`. Add a dispatch branch to `EmbeddingProviderFactory.create()` in `embedding_providers/__init__.py`.
 
-**Adding an LLM provider**: subclass `BaseLLMProvider` in `llm_providers/`, implement sync `generate(prompt, max_tokens) -> str`, async `stream(prompt, max_tokens) -> AsyncIterator[str]`, and the `provider_name`/`model` properties. Add a dispatch branch to `LLMProviderFactory.create()` in `llm_providers/__init__.py`. Catch the SDK's typed connection/API exceptions — never string-match on exception messages. Add a `Literal` value to `Settings.llm_provider` in `config.py`.
+**Adding an LLM provider**: subclass `BaseLLMProvider` in `llm_providers/`, implement sync `generate(prompt, max_tokens) -> str`, async `stream(prompt, max_tokens) -> AsyncIterator[str]`, sync `generate_with_usage(prompt, max_tokens) -> tuple[str, LLMUsage]` (used by `/query` to surface token costs to agents), and the `provider_name`/`model` properties. Add a dispatch branch to `LLMProviderFactory.create()` in `llm_providers/__init__.py`. Catch the SDK's typed connection/API exceptions — never string-match on exception messages. Add a `Literal` value to `Settings.llm_provider` in `config.py`. Also add the model + per-1M-token pricing to `agents/cost.py:PRICING` so the comparison study can attribute costs accurately.
+
+**Adding an agent architecture**: create `agents/<name>.py` exposing a class with `async run(question: str) -> <name>Result`. The Result must expose `answer`, `iterations`, `rag_calls`, `agent_usage`, `cost_usd`, and `latency_seconds` (see `ReActResult` for the shape). Wire it into the `_run_agent` dispatch in `app.py` and add the name to the `AgentArchitecture` Literal. Reuse `build_rag_tool` from `agents/tools/rag_tool.py` for HTTP calls into `/query` — never bypass the service boundary by importing `RAGOrchestrator` directly. Use the tool-aware scripted fake LLM (see `tests/test_agents/test_react.py`) to write deterministic tests.
 
 ### Key design constraints
 
 - **One provider per deployment** — switching providers requires full re-ingestion (vector spaces are model-specific, and the index name encodes dimensions).
 - **`SemanticChunker` is async-only** — call via `await chunker.achunk(text)`, never `chunk()`. Calling `chunk()` raises `NotImplementedError`.
-- **`embed()` and LLM `generate()` are synchronous** — async callers must wrap them in `asyncio.to_thread` (see `pipeline.py` and `rag.py` for the pattern). Calling sync functions directly from async code blocks the event loop.
+- **`embed()` and LLM `generate()`/`generate_with_usage()` are synchronous** — async callers must wrap them in `asyncio.to_thread` (see `pipeline.py` and `rag.py` for the pattern). Calling sync functions directly from async code blocks the event loop.
 - **`AudioLoader`/`ImageLoader` require Settings injection** — `get_loader_for_file()` must receive `settings` or these loaders fall back to defaults (no API key, no tesseract path).
+- **Agents call `/query` over HTTP, never import `RAGOrchestrator` directly** — this is the production service boundary (matches LangGraph Cloud / Bedrock Agents / OpenAI Assistants). Configured via `Settings.agent_rag_url`. The `/query` response carries token usage so agents can attribute costs end-to-end without bypassing the boundary.
 
 ## Fragile Areas — Handle With Care
 
@@ -144,6 +153,13 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 ### Config
 - `opensearch_index` is derived from model name + dimensions when not set — a startup warning fires if you override it explicitly, bypassing the safety naming
 - `MODEL_DIMENSIONS` in config.py is the single source of truth — new models must be registered here or dimension derivation silently uses wrong values
+
+### Agents (`agents/`)
+- **Agents call `/query` via HTTP — never `RAGOrchestrator` directly.** This is the production service boundary; bypassing it would also bypass the token-usage tracking that flows through the `usage` field in the `/query` response. `Settings.agent_rag_url` configures the URL (defaults to `http://localhost:8000`).
+- **Cost is summed from two sources**: the agent's own LLM calls (extracted from `AIMessage.usage_metadata` in the message trace) AND each `/query` invocation's `usage` field (accumulated in `UsageTracker`). Missing either side silently undercounts in the comparison study.
+- **`agents/cost.py:PRICING` is the single source of truth for model prices.** `compute_cost()` raises `KeyError` on unknown models — that's intentional. Silent zero-cost rows would corrupt the leaderboard.
+- **Test pattern uses a tool-aware scripted fake LLM**: `FakeChatWithTools` in `tests/test_agents/test_react.py` subclasses LangChain's `FakeMessagesListChatModel` to make `bind_tools()` a no-op. The agent's full reasoning loop is exercised with preprogrammed `AIMessage(tool_calls=...)` + `AIMessage(content=...)` sequences. Reuse this pattern for the remaining 3 architectures (Plan-and-Execute, Multi-Agent, Hierarchical).
+- **`/agent/query` recursively calls `/query` on the same process** when running standalone (`uvicorn app:app`). This works but is suboptimal in real production — split into two services with `agent_rag_url` pointing at the RAG host.
 
 ### Eval suite (`tests/evals/`)
 - **Judge calibration is non-negotiable**: `calibrate_judges.py` hard-fails if any judge < 0.90 agreement with humans. Don't lower the threshold — re-prompt the judge or relabel ambiguous calibration examples instead.

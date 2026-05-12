@@ -84,6 +84,11 @@ class Settings(BaseSettings):
     llm_provider: Literal["anthropic", "openai", "bedrock"] = "anthropic"
     llm_model: str = "claude-sonnet-4-5"
 
+    # Agent settings — agents call /query via this URL (HTTP service boundary,
+    # same path an external runtime like LangGraph Cloud / Bedrock Agents would use).
+    # In the local docker-compose stack the API listens on :8000.
+    agent_rag_url: str = "http://localhost:8000"
+
     @model_validator(mode="after")
     def derive_opensearch_index(self) -> "Settings":
         """Derive opensearch_index from model dimensions when not explicitly set.
