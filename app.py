@@ -20,6 +20,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from agents.plan_and_execute import PlanExecuteAgent
 from agents.react import ReActAgent
 from config import ChunkerType, Settings, settings as default_settings
 from queue_ import LocalQueue
@@ -31,7 +32,7 @@ from vector_store import VectorStore
 #   1. Implement it in agents/<name>.py with a `run(question) -> Result` method
 #   2. Add the literal here
 #   3. Wire it into the dispatch table in _run_agent below
-AgentArchitecture = Literal["react"]
+AgentArchitecture = Literal["react", "plan_execute"]
 
 
 class QueryRequest(BaseModel):
@@ -112,6 +113,9 @@ async def _run_agent(
     """
     if architecture == "react":
         agent = ReActAgent(base_url=base_url, model=model)
+        return await agent.run(question)
+    if architecture == "plan_execute":
+        agent = PlanExecuteAgent(base_url=base_url, model=model)
         return await agent.run(question)
     raise ValueError(f"Unknown agent architecture: {architecture}")
 
