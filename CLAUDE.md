@@ -26,12 +26,12 @@ day-by-day execution calendar; this section tracks state, not schedule.
 | 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; 335 unit tests + 5 integration tests |
 | 3 (Day 7 AM) | Multi-stage Dockerfile + extended docker-compose stack | `Dockerfile`, `docker-compose.yml` |
 | Eval framework | Calibrated LLM judges + Apollo 11 multimodal corpus + Tier 1/2 metrics + Phoenix tracing; 371 unit tests total (was 335) | `tests/evals/`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md` |
-| Agents (ReAct + Plan-and-Execute) | First two production agents in the multi-architecture comparison study. ReAct: prebuilt `create_agent` + iterative thought→act→observe. Plan-and-Execute: raw `StateGraph` (planner→executor→replanner) with `with_structured_output(Plan)` for typed plans. Both call `/query` over HTTP, attribute end-to-end cost (agent + tool), and route through `/agent/query?architecture=...`. 418 unit tests total. | `agents/react.py`, `agents/plan_and_execute.py`, `app.py:/agent/query` |
+| Agents (4 architectures) | Multi-architecture comparison study, all production-grade. ReAct: prebuilt `create_agent` + thought→act→observe. Plan-and-Execute: planner→executor→replanner with `with_structured_output(Plan)`. Multi-Agent: Researcher→Critic→Synthesizer with critic-driven revision loop. Hierarchical: Manager classifies and dispatches to shallow/broad/deep workers. All call `/query` over HTTP, attribute end-to-end cost, and route via `/agent/query?architecture=...`. 434 unit tests total. | `agents/react.py`, `agents/plan_and_execute.py`, `agents/multi_agent.py`, `agents/hierarchical.py`, `app.py:/agent/query` |
 
 ### Open Phases
 
 - **Phase 3** — Docker + cloud deploy (App Runner / Fly.io + OpenSearch Serverless)
-- **Agent comparison study** — ReAct + Plan-and-Execute shipped; remaining: Multi-Agent Collaboration, Hierarchical (Manager-Worker). Each runs the same `agents/<name>.py` → `run(question) -> Result` shape; surfaced via `/agent/query?architecture=...`.
+- **Agent comparison study** — All 4 production architectures shipped (ReAct, Plan-and-Execute, Multi-Agent, Hierarchical). Remaining: write up `docs/AGENTS.md` with the comparison narrative + recommendation, run an eval-set comparison across architectures to populate the cost/quality/latency table.
 - **Phase 4 (deferred)** — Async workers, SQS, DynamoDB. Theory only — see `docs/PHASE-4-DESIGN.md`. Revisit when scaling beyond 100s of docs/day.
 
 ## Commands
