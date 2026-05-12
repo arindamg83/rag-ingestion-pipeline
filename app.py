@@ -1,9 +1,11 @@
-"""FastAPI application — ingestion and query endpoints.
+"""FastAPI application — ingestion, query, and agent endpoints.
 
 Routes:
     POST /ingest                 Accept a file, enqueue for processing, return 202 + job_id.
     GET  /ingest/{job_id}        Poll ingestion job status.
     POST /query                  RAG query with retrieved context.
+    POST /agent/query            Agentic query — picks an architecture (ReAct, etc.)
+                                 and iterates over /query under the hood.
     GET  /health                 Check OpenSearch connectivity.
 
 The app is constructed via create_app() so dependencies (queue, store) can be
@@ -12,16 +14,24 @@ injected in tests without touching global state.
 
 import json
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from agents.react import ReActAgent
 from config import ChunkerType, Settings, settings as default_settings
 from queue_ import LocalQueue
 from rag import RAGOrchestrator, RAGStreamPrelude
 from vector_store import VectorStore
+
+
+# Architectures available via /agent/query. Adding a new one is:
+#   1. Implement it in agents/<name>.py with a `run(question) -> Result` method
+#   2. Add the literal here
+#   3. Wire it into the dispatch table in _run_agent below
+AgentArchitecture = Literal["react"]
 
 
 class QueryRequest(BaseModel):
@@ -50,6 +60,60 @@ class QueryResponse(BaseModel):
     sources: list[dict[str, Any]]
     model: str
     usage: UsageResponse
+
+
+class AgentQueryRequest(BaseModel):
+    """Request body for POST /agent/query."""
+
+    question: str = Field(..., min_length=1, description="The question for the agent to answer.")
+    architecture: AgentArchitecture = Field(
+        "react",
+        description="Which agent pattern to use. Default: ReAct (iterative reasoning).",
+    )
+
+
+class AgentRAGCall(BaseModel):
+    """One /query invocation made by the agent. Surfaced for traceability."""
+
+    query: str
+    sources_count: int
+    tokens_input: int
+    tokens_output: int
+
+
+class AgentQueryResponse(BaseModel):
+    """Response body for POST /agent/query.
+
+    Returns the answer plus per-run cost/latency metrics so callers can
+    compare architectures directly.
+    """
+
+    question: str
+    answer: str
+    architecture: AgentArchitecture
+    iterations: int
+    rag_calls: list[AgentRAGCall]
+    agent_tokens_input: int
+    agent_tokens_output: int
+    cost_usd: float
+    latency_seconds: float
+
+
+async def _run_agent(
+    question: str,
+    architecture: AgentArchitecture,
+    base_url: str,
+    model: str,
+):
+    """Dispatch to the requested agent architecture.
+
+    Defined at module scope so tests can monkeypatch architectures without
+    touching the FastAPI app construction.
+    """
+    if architecture == "react":
+        agent = ReActAgent(base_url=base_url, model=model)
+        return await agent.run(question)
+    raise ValueError(f"Unknown agent architecture: {architecture}")
 
 
 def _build_chunker(chunker_type: ChunkerType, provider: Any) -> Any:
@@ -275,6 +339,59 @@ def create_app(
                 "Cache-Control": "no-cache",
                 "Connection": "keep-alive",
             },
+        )
+
+    @app.post("/agent/query")
+    async def agent_query(request: AgentQueryRequest) -> AgentQueryResponse:
+        """Run an agent over the knowledge base.
+
+        Each architecture iterates over the standard /query endpoint via HTTP
+        (the production service boundary). Cost/latency metrics in the response
+        come from the agent's run; use them to compare architectures.
+
+        Args:
+            request: Agent question and architecture selection.
+
+        Returns:
+            Answer plus per-run cost/iteration/latency metrics.
+
+        Raises:
+            400: If the question is invalid.
+            500: If the agent run fails.
+        """
+        try:
+            result = await _run_agent(
+                question=request.question,
+                architecture=request.architecture,
+                base_url=cfg.agent_rag_url,
+                model=cfg.llm_model,
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Agent run failed: {str(e)}",
+            ) from e
+
+        return AgentQueryResponse(
+            question=request.question,
+            answer=result.answer,
+            architecture=request.architecture,
+            iterations=result.iterations,
+            rag_calls=[
+                AgentRAGCall(
+                    query=c.query,
+                    sources_count=c.sources_count,
+                    tokens_input=c.tokens_input,
+                    tokens_output=c.tokens_output,
+                )
+                for c in result.rag_calls
+            ],
+            agent_tokens_input=result.agent_usage.tokens_input,
+            agent_tokens_output=result.agent_usage.tokens_output,
+            cost_usd=result.cost_usd,
+            latency_seconds=result.latency_seconds,
         )
 
     @app.get("/health")
