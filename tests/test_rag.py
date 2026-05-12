@@ -8,6 +8,7 @@ not tested directly — their behaviour is covered through the public methods.
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 
+from llm_providers.base import LLMUsage
 from rag import NO_RESULTS_MESSAGE, RAGOrchestrator, RAGResponse, RAGStreamPrelude
 from vector_store import SearchResult
 
@@ -53,10 +54,17 @@ def mock_vector_store():
 
 @pytest.fixture
 def mock_llm_provider():
-    """Mock LLM provider for synchronous generation."""
+    """Mock LLM provider for synchronous generation.
+
+    generate_with_usage() is what RAGOrchestrator actually calls — it returns
+    a (text, LLMUsage) tuple so cost can be tracked end-to-end.
+    """
     provider = MagicMock()
     provider.model = "claude-sonnet-4-5"
-    provider.generate.return_value = "Paris is the capital of France [1][2]."
+    provider.generate_with_usage.return_value = (
+        "Paris is the capital of France [1][2].",
+        LLMUsage(tokens_input=120, tokens_output=15, model="claude-sonnet-4-5"),
+    )
     return provider
 
 
@@ -85,6 +93,27 @@ async def test_query_returns_rag_response_with_sources(orchestrator):
     assert result.model == "claude-sonnet-4-5"
 
 
+async def test_query_returns_usage_metadata(orchestrator):
+    """Token usage from the LLM call surfaces in the RAGResponse so agents
+    can track costs without bypassing the service boundary."""
+    result = await orchestrator.query("What is the capital of France?")
+
+    assert result.usage.tokens_input == 120
+    assert result.usage.tokens_output == 15
+    assert result.usage.model == "claude-sonnet-4-5"
+
+
+async def test_query_returns_zero_usage_when_no_results(orchestrator, mock_vector_store):
+    """When no documents match, no LLM call is made — usage is zero, not None."""
+    mock_vector_store.search.return_value = []
+
+    result = await orchestrator.query("nothing matches this")
+
+    assert result.usage.tokens_input == 0
+    assert result.usage.tokens_output == 0
+    assert result.usage.model == "claude-sonnet-4-5"
+
+
 async def test_query_passes_k_to_vector_store(orchestrator, mock_vector_store):
     """The `k` parameter is forwarded to the vector store unchanged."""
     await orchestrator.query("test", k=7)
@@ -97,8 +126,8 @@ async def test_query_passes_max_tokens_to_llm(orchestrator, mock_llm_provider):
     """The `max_tokens` parameter reaches the LLM provider."""
     await orchestrator.query("test", max_tokens=512)
 
-    # generate() is invoked via asyncio.to_thread(func, prompt, max_tokens) — positional.
-    args = mock_llm_provider.generate.call_args[0]
+    # generate_with_usage() is invoked via asyncio.to_thread(func, prompt, max_tokens) — positional.
+    args = mock_llm_provider.generate_with_usage.call_args[0]
     assert 512 in args  # max_tokens is the second positional argument
 
 
@@ -110,7 +139,7 @@ async def test_query_prompt_contains_query_and_context(orchestrator, mock_llm_pr
     """
     await orchestrator.query("Where is Paris?")
 
-    prompt = mock_llm_provider.generate.call_args[0][0]
+    prompt = mock_llm_provider.generate_with_usage.call_args[0][0]
     assert "Where is Paris?" in prompt
     assert "The capital of France is Paris." in prompt
     assert "Paris is known for the Eiffel Tower." in prompt
@@ -163,7 +192,7 @@ async def test_query_wraps_search_failure(orchestrator, mock_vector_store):
 
 
 async def test_query_wraps_llm_generation_failure(orchestrator, mock_llm_provider):
-    mock_llm_provider.generate.side_effect = RuntimeError("Rate limit exceeded")
+    mock_llm_provider.generate_with_usage.side_effect = RuntimeError("Rate limit exceeded")
 
     with pytest.raises(RuntimeError, match="Failed to generate LLM response"):
         await orchestrator.query("test")
@@ -191,7 +220,7 @@ async def test_query_skips_llm_when_no_results(
 
     await orchestrator.query("nothing matches this")
 
-    mock_llm_provider.generate.assert_not_called()
+    mock_llm_provider.generate_with_usage.assert_not_called()
 
 
 # ---------------------------------------------------------------------------

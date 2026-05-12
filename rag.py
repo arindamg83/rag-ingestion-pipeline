@@ -13,7 +13,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from embedding_providers.base import EmbeddingProvider
-from llm_providers.base import BaseLLMProvider
+from llm_providers.base import BaseLLMProvider, LLMUsage
 from vector_store import SearchResult, VectorStore
 
 logger = logging.getLogger(__name__)
@@ -30,12 +30,15 @@ class RAGResponse:
         answer: The LLM-generated response.
         sources: The chunks used as context, with scores.
         model: The LLM model used for generation.
+        usage: Token usage from the LLM call. Zero tokens when no LLM call
+            was made (e.g., when no search results matched).
     """
 
     query: str
     answer: str
     sources: list[SearchResult]
     model: str
+    usage: LLMUsage
 
 
 @dataclass
@@ -105,22 +108,29 @@ class RAGOrchestrator:
                 answer=NO_RESULTS_MESSAGE,
                 sources=[],
                 model=self._llm_provider.model,
+                usage=LLMUsage(
+                    tokens_input=0,
+                    tokens_output=0,
+                    model=self._llm_provider.model,
+                ),
             )
 
         prompt = self._build_prompt(query, self._format_context(search_results))
 
         try:
-            # Wrap sync generate() in to_thread so it does not block the event loop.
-            answer = await asyncio.to_thread(
-                self._llm_provider.generate, prompt, max_tokens
+            # Wrap sync call in to_thread so it does not block the event loop.
+            answer, usage = await asyncio.to_thread(
+                self._llm_provider.generate_with_usage, prompt, max_tokens
             )
         except Exception as e:
             raise RuntimeError(f"Failed to generate LLM response: {e}") from e
 
         logger.info(
-            "RAG query complete: chunks=%d, model=%s, query=%r",
+            "RAG query complete: chunks=%d, model=%s, tokens=%d/%d, query=%r",
             len(search_results),
             self._llm_provider.model,
+            usage.tokens_input,
+            usage.tokens_output,
             query[:80],
         )
 
@@ -129,6 +139,7 @@ class RAGOrchestrator:
             answer=answer,
             sources=search_results,
             model=self._llm_provider.model,
+            usage=usage,
         )
 
     async def stream(
