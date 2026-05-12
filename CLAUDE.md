@@ -26,12 +26,12 @@ day-by-day execution calendar; this section tracks state, not schedule.
 | 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; 335 unit tests + 5 integration tests |
 | 3 (Day 7 AM) | Multi-stage Dockerfile + extended docker-compose stack | `Dockerfile`, `docker-compose.yml` |
 | Eval framework | Calibrated LLM judges + Apollo 11 multimodal corpus + Tier 1/2 metrics + Phoenix tracing; 371 unit tests total (was 335) | `tests/evals/`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md` |
-| Agents (ReAct) | First production agent in the multi-architecture comparison study. LangChain `create_agent` + `ChatAnthropic`; tool-calls `/query` over HTTP; end-to-end cost accounting (agent + tool); `/agent/query` endpoint. 410 unit tests total. | `agents/`, `app.py:/agent/query`, `llm_providers/*:generate_with_usage()` |
+| Agents (ReAct + Plan-and-Execute) | First two production agents in the multi-architecture comparison study. ReAct: prebuilt `create_agent` + iterative thought→act→observe. Plan-and-Execute: raw `StateGraph` (planner→executor→replanner) with `with_structured_output(Plan)` for typed plans. Both call `/query` over HTTP, attribute end-to-end cost (agent + tool), and route through `/agent/query?architecture=...`. 418 unit tests total. | `agents/react.py`, `agents/plan_and_execute.py`, `app.py:/agent/query` |
 
 ### Open Phases
 
 - **Phase 3** — Docker + cloud deploy (App Runner / Fly.io + OpenSearch Serverless)
-- **Agent comparison study** — ReAct shipped; remaining: Plan-and-Execute, Multi-Agent Collaboration, Hierarchical (Manager-Worker). Each runs the same `agents/<name>.py` → `run(question) -> Result` shape; surfaced via `/agent/query?architecture=...`.
+- **Agent comparison study** — ReAct + Plan-and-Execute shipped; remaining: Multi-Agent Collaboration, Hierarchical (Manager-Worker). Each runs the same `agents/<name>.py` → `run(question) -> Result` shape; surfaced via `/agent/query?architecture=...`.
 - **Phase 4 (deferred)** — Async workers, SQS, DynamoDB. Theory only — see `docs/PHASE-4-DESIGN.md`. Revisit when scaling beyond 100s of docs/day.
 
 ## Commands
@@ -158,7 +158,9 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 - **Agents call `/query` via HTTP — never `RAGOrchestrator` directly.** This is the production service boundary; bypassing it would also bypass the token-usage tracking that flows through the `usage` field in the `/query` response. `Settings.agent_rag_url` configures the URL (defaults to `http://localhost:8000`).
 - **Cost is summed from two sources**: the agent's own LLM calls (extracted from `AIMessage.usage_metadata` in the message trace) AND each `/query` invocation's `usage` field (accumulated in `UsageTracker`). Missing either side silently undercounts in the comparison study.
 - **`agents/cost.py:PRICING` is the single source of truth for model prices.** `compute_cost()` raises `KeyError` on unknown models — that's intentional. Silent zero-cost rows would corrupt the leaderboard.
-- **Test pattern uses a tool-aware scripted fake LLM**: `FakeChatWithTools` in `tests/test_agents/test_react.py` subclasses LangChain's `FakeMessagesListChatModel` to make `bind_tools()` a no-op. The agent's full reasoning loop is exercised with preprogrammed `AIMessage(tool_calls=...)` + `AIMessage(content=...)` sequences. Reuse this pattern for the remaining 3 architectures (Plan-and-Execute, Multi-Agent, Hierarchical).
+- **Test pattern for tool-calling agents (ReAct)**: `FakeChatWithTools` in `tests/test_agents/test_react.py` subclasses LangChain's `FakeMessagesListChatModel` to make `bind_tools()` a no-op. Preprogram `AIMessage(tool_calls=...)` + `AIMessage(content=...)` sequences.
+- **Test pattern for structured-output agents (Plan-and-Execute)**: `ScriptedStructuredLLM` in `tests/test_agents/test_plan_and_execute.py` mimics the shape returned by `llm.with_structured_output(Schema, include_raw=True)`. Tests override `agent._planner_llm` / `agent._replanner_llm` directly with this fake. Reuse this pattern for any agent using `with_structured_output`.
+- **State accumulation in raw StateGraphs**: when nodes contribute to a list field across multiple invocations (e.g., `agent_messages` in Plan-and-Execute), the field MUST be `Annotated[list[T], operator.add]` — the default reducer is "replace" and you'll silently lose data. Conditional-edge functions also cannot mutate state; safety fallbacks like cap-enforcement must live in nodes.
 - **`/agent/query` recursively calls `/query` on the same process** when running standalone (`uvicorn app:app`). This works but is suboptimal in real production — split into two services with `agent_rag_url` pointing at the RAG host.
 
 ### Eval suite (`tests/evals/`)

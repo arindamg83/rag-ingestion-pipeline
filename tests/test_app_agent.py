@@ -11,6 +11,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 import app as app_module
+from agents.plan_and_execute import PlanExecuteResult
 from agents.react import AgentLLMUsage, ReActResult
 from agents.tools.rag_tool import RAGCallRecord
 from app import create_app
@@ -170,6 +171,59 @@ async def test_agent_query_returns_500_when_agent_crashes(client, monkeypatch):
     assert response.status_code == 500
     assert "Agent run failed" in response.json()["detail"]
     assert "LLM rate limit" in response.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_agent_query_routes_plan_execute_architecture(client, monkeypatch):
+    """Selecting `plan_execute` must reach the PlanExecuteAgent dispatch.
+
+    Verifies the endpoint generalises across architectures and serialises a
+    PlanExecuteResult correctly (same surface as ReActResult).
+    """
+    pe_result = PlanExecuteResult(
+        question="How does Apollo 11 navigate?",
+        answer="Apollo 11 used inertial guidance + ground tracking [1][2].",
+        plan_executed=[
+            {"step": "Inertial guidance", "observation": "..."},
+            {"step": "Ground tracking", "observation": "..."},
+        ],
+        rag_calls=[
+            RAGCallRecord(
+                query="Inertial guidance",
+                k=5,
+                answer="ans",
+                sources_count=2,
+                tokens_input=100,
+                tokens_output=20,
+                model="claude-sonnet-4-5",
+            ),
+            RAGCallRecord(
+                query="Ground tracking",
+                k=5,
+                answer="ans",
+                sources_count=3,
+                tokens_input=120,
+                tokens_output=25,
+                model="claude-sonnet-4-5",
+            ),
+        ],
+        agent_usage=AgentLLMUsage(tokens_input=400, tokens_output=80, calls=2),
+        cost_usd=0.005,
+        latency_seconds=3.1,
+        replans=0,
+    )
+    monkeypatch.setattr(app_module, "_run_agent", AsyncMock(return_value=pe_result))
+
+    response = await client.post(
+        "/agent/query",
+        json={"question": "How does Apollo 11 navigate?", "architecture": "plan_execute"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["architecture"] == "plan_execute"
+    assert data["iterations"] == 2
+    assert len(data["rag_calls"]) == 2
 
 
 @pytest.mark.asyncio
