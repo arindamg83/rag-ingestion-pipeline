@@ -12,6 +12,10 @@ dependencies = [
     # LLM providers
     "anthropic>=0.25.0",
     "openai>=1.30.0",
+    # Agent frameworks
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
+    "httpx>=0.27.0",
     # Embedding providers
     "boto3>=1.34.0",
     "sentence-transformers>=3.0.0",

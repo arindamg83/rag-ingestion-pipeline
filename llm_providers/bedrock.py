@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator
 import boto3
 from botocore.exceptions import ClientError
 
-from llm_providers.base import BaseLLMProvider
+from llm_providers.base import BaseLLMProvider, LLMUsage
 
 
 class BedrockProvider(BaseLLMProvider):
@@ -136,6 +136,67 @@ class BedrockProvider(BaseLLMProvider):
                             delta = chunk_data.get("delta", {})
                             if delta.get("type") == "text_delta":
                                 yield delta.get("text", "")
+
+        except ClientError as e:
+            error_code = e.response.get("Error", {}).get("Code", "")
+            if error_code in ["NetworkingError", "EndpointConnectionError"]:
+                raise ConnectionError(f"Failed to reach Bedrock API: {e}") from e
+            raise RuntimeError(f"Bedrock API error: {e}") from e
+
+    def generate_with_usage(self, prompt: str, max_tokens: int = 1024) -> tuple[str, LLMUsage]:
+        """Generate text and return usage metadata for cost tracking.
+
+        Args:
+            prompt: Input text to generate a completion for.
+            max_tokens: Maximum tokens to generate.
+
+        Returns:
+            Tuple of (generated_text, usage_metadata)
+
+        Raises:
+            ValueError: If prompt is empty or max_tokens is invalid.
+            ConnectionError: If the Bedrock API is unreachable.
+            RuntimeError: If the API returns an error response.
+        """
+        if not prompt or not prompt.strip():
+            raise ValueError("Prompt cannot be empty")
+
+        if max_tokens <= 0:
+            raise ValueError(f"max_tokens must be positive, got {max_tokens}")
+
+        try:
+            # Bedrock request format for Anthropic Claude models
+            request_body = {
+                "anthropic_version": "bedrock-2023-05-31",
+                "max_tokens": max_tokens,
+                "messages": [{"role": "user", "content": prompt}],
+            }
+
+            response = self._client.invoke_model(
+                modelId=self._model,
+                body=json.dumps(request_body),
+                contentType="application/json",
+                accept="application/json",
+            )
+
+            # Parse response
+            response_body = json.loads(response["body"].read())
+
+            # Extract text from content blocks
+            if "content" not in response_body or not response_body["content"]:
+                raise RuntimeError("Bedrock API returned empty content")
+
+            text = response_body["content"][0]["text"]
+
+            # Extract usage metadata
+            usage_data = response_body.get("usage", {})
+            usage = LLMUsage(
+                tokens_input=usage_data.get("input_tokens", 0),
+                tokens_output=usage_data.get("output_tokens", 0),
+                model=self._model
+            )
+
+            return text, usage
 
         except ClientError as e:
             error_code = e.response.get("Error", {}).get("Code", "")
