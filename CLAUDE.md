@@ -172,6 +172,28 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 - **Keep this file in sync with the code** — stale CLAUDE.md is a defect
 - **Clean up agent worktrees after applying their changes** — `git worktree remove .claude/worktrees/<id>` then `git branch -d <branch>`; worktrees are temporary workspaces, not long-lived branches
 
+### Coding discipline — invoke the Karpathy guidelines
+
+Before any non-trivial coding work (writing new features, reviewing diffs,
+refactoring), invoke the `andrej-karpathy-skills:karpathy-guidelines` skill.
+It enforces four rules that have repeatedly caught LLM coding pitfalls in
+this repo:
+
+1. **Think before coding** — state assumptions, surface tradeoffs, ask
+   when uncertain. Don't pick interpretations silently.
+2. **Simplicity first** — minimum code that solves the stated problem. No
+   speculative abstractions. If 200 lines could be 50, rewrite.
+3. **Surgical changes** — touch only what's required. Don't "improve"
+   adjacent code, comments, or formatting. Match existing style.
+4. **Goal-driven execution** — define verifiable success criteria up
+   front. Run them. Loop until they pass.
+
+The retrospective on the eval-framework session: scope ballooned (24 tasks
+where ~12 would have served) and a few decisions were drafted without
+verification (broken NASA URLs caught by a subagent). Both are failures
+the Karpathy rules catch when applied prospectively. Invoke first, draft
+second.
+
 ### Push policy
 
 **Commit frequently. Push sparingly.** Frequent pushes burn CI minutes,
