@@ -1,0 +1,132 @@
+================================================================================
+CONTENT TO PASTE INTO GOOGLE DRIVE "RAG Ingestion Pipeline Build" DOCUMENT
+Last Updated: May 12, 2026
+================================================================================
+
+REPLACE THE "PHASE STATUS OVERVIEW" SECTION WITH:
+
+## PHASE STATUS OVERVIEW — UPDATED MAY 12, 2026
+
+| Phase | Name | Status | Completed |
+|-------|------|--------|-----------|
+| 0 | Core pipeline (chunking, embedding, OpenSearch, FastAPI) | ✅ COMPLETE | ~Apr 2026 |
+| 1 | Content expansion (7 loaders / 21 file extensions, 5 chunkers, 3 embedding providers) | ✅ COMPLETE | ~Apr 2026 |
+| 2 | RAG query layer (3 LLM providers, `/query`, `/query/stream`, source attribution) | ✅ COMPLETE | May 5-7, 2026 |
+| 2.1 | Hardening: factories, typed exceptions, async unblocking, integration tests | ✅ COMPLETE | May 8, 2026 |
+| 3 (Docker) | Multi-stage Dockerfile + extended docker-compose stack | ✅ COMPLETE | May 11 AM, 2026 |
+| **Eval Framework** | **Calibrated LLM judges + Apollo 11 corpus + Tier 1/2 metrics + Phoenix tracing** | **✅ COMPLETE** | **May 11, 2026** |
+| 3 (Cloud) | Cloud deploy (App Runner / Fly.io + OpenSearch Serverless) | ⬜ PENDING | Target: May 14 |
+| LangGraph | 2-3 agent graph using `/query` as a tool | ⬜ PENDING | Target: May 13-15 |
+| 4 | Production hardening (SQS, DynamoDB, S3, workers) | ⬜ DEFERRED | Design doc only |
+
+---
+
+ADD THIS NEW SECTION AFTER PHASE STATUS:
+
+## EVAL FRAMEWORK v1 — COMPLETED MAY 11, 2026 (MAJOR UNPLANNED WORK)
+
+**This was a one-day interrupt that became the strongest portfolio artifact.**
+
+### What Shipped (23 commits, ~$2.30 spend):
+- **Apollo 11 multimodal corpus** (~99 MB across 4 modalities):
+  - NASA mission report PDF
+  - 87 MB Apollo 11 highlights audio (chunked Whisper transcription)
+  - 2 high-res photos: AS11-40-5903, AS11-44-6642
+  - ALSJ HTML transcripts
+- **200 Q&A pairs**: 30 hand-curated with verified `gold_chunk_ids` + 170 synthetic via Ragas
+- **50 calibration labels** (25 faithfulness + 25 answer_relevance)
+- **Calibrated LLM judges**: `gpt-4o-mini` with **1.000 / 0.920** agreement vs humans (clears Hamel Husain's 0.90 industry bar)
+- **Tier 1 metrics** (deterministic): hit_rate@5, recall@5, MRR, context_precision
+- **Tier 2 metrics** (LLM-judge): faithfulness, answer_relevance, task_success
+- **Phoenix tracing**: docker-compose sidecar, auto-instruments all LLM providers
+- **Two-tier CI**: Tier 1 on every PR (~$0.01); Tier 2 nightly + on-demand
+- **Production bugs found & fixed**:
+  - Chunked Whisper transcription for files >24 MB (Whisper API 25 MB cap)
+  - Empty-text pipeline short-circuit (photos with no OCR text crashed embedder)
+  - `VectorStore.count_documents()` method added
+- **Test count**: 371 total (was 335 before evals)
+
+### Baseline Numbers (n=30 gold Q&A pairs):
+
+| Metric | Score | Interpretation |
+|--------|-------|----------------|
+| hit_rate@5 | 0.567 | At least 1 relevant chunk in top-5: 56.7% of queries |
+| recall@5 | 0.533 | Coverage of all relevant chunks in top-5 |
+| MRR | 0.436 | Mean reciprocal rank of first relevant chunk |
+| context_precision | 0.434 | Proportion of retrieved chunks that are relevant |
+| faithfulness | 0.867 | LLM answer grounded in retrieved context: 86.7% ✓ |
+| answer_relevance | 0.793 | LLM answer directly addresses query: 79.3% |
+| task_success | 0.690 | End-to-end human judge: answer is useful: 69.0% |
+
+**Diagnostic**: Retrieval is the weakest link (hit_rate 0.567). Generation stays grounded when context is good (faithfulness 0.867). Task success bottlenecked by retrieval quality.
+
+**Docs created**: `docs/EVAL.md` (methodology), `docs/EVAL_BASELINE.md` (baseline numbers)
+
+---
+
+UPDATE COMMANDS SECTION TO ADD EVAL COMMANDS:
+
+# Eval suite — requires docker compose up first; see docs/EVAL.md
+pip install -e ".[dev,evals]"                       # pulls deepeval, ragas, phoenix
+python -m tests.evals.scripts.fetch_corpus          # download + verify Apollo 11 corpus
+python -m tests.evals.scripts.ingest_corpus         # ingest into evals-apollo11-{git_sha}
+python -m tests.evals.scripts.calibrate_judges      # validates judge agreement ≥0.90 (hard gate)
+pytest tests/evals/ -v -m eval_smoke                # ~30s; CI gate
+pytest tests/evals/ -v -m eval_tier1                # ~2min; deterministic retrieval metrics
+pytest tests/evals/ -v -m eval_tier2                # ~5min; LLM-judge metrics, ~$1.50
+python tools/compare_eval_runs.py a.json b.json     # markdown delta between two reports
+
+================================================================================
+FOR "RAG Build — Week of May 11 Revised Plan" DOCUMENT
+================================================================================
+
+UPDATE "Mon May 11 — LIGHT (Evals + Git hygiene)" SECTION TO:
+
+### Mon May 11 — EVAL FRAMEWORK v1 (NOT LIGHT — FULL BUILD) ✅ COMPLETE
+
+**Original plan**: Light evals + git hygiene (30 min session)
+**What actually happened**: Full eval framework build (23 commits, ~$2.30 spend, all day session)
+
+**Shipped:**
+- Apollo 11 multimodal corpus (~99 MB: PDF, audio, images, HTML)
+- 200 Q&A pairs (30 gold + 170 synthetic)
+- Calibrated LLM judges (faithfulness=1.000, answer_relevance=0.920 vs humans)
+- Tier 1 & 2 metrics with baseline numbers
+- Phoenix tracing integration
+- Two-tier CI (PR + nightly)
+- 3 production bugs found & fixed
+- Test count: 335 → 371
+
+**Portfolio impact**: Became the strongest artifact. LinkedIn thesis: "Evals are an error-analysis discipline, not a framework choice."
+
+**Time impact**: This pushed cloud deploy (originally Mon) to Thu May 14.
+
+---
+
+UPDATE "Tue May 12 — BUILD (LangGraph Day 1)" TO:
+
+### Tue May 12 — TODAY (Status Review + Planning)
+
+**Current status as of EOD May 11:**
+- Phases 0-2.1: ✅ Complete
+- Phase 3 (Docker): ✅ Complete
+- Eval Framework: ✅ Complete
+- Phase 3 (Cloud): ⬜ Pending (target Thu May 14)
+- LangGraph: ⬜ Pending (target Wed May 13 - Fri May 15)
+
+**Decision needed**: App Runner vs Fly.io for cloud deploy
+**Blocker**: SigV4 auth implementation for managed OpenSearch cluster
+
+================================================================================
+SUMMARY OF CHANGES
+================================================================================
+
+✅ Updated phase status table with real completion dates
+✅ Added entire Eval Framework section (was missing)
+✅ Added baseline eval numbers with interpretation
+✅ Updated test count progression: 146 → 335 → 371
+✅ Added eval commands to quickstart
+✅ Corrected May 11 description (was "LIGHT", actually full build day)
+✅ Updated May 12 to reflect current planning status
+
+**Next action for user**: Paste these sections into the Google Drive docs, or create fresh "May 12 Update" versions.
