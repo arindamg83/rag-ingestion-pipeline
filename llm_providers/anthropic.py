@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 
 from anthropic import Anthropic, APIConnectionError, APIError
 
-from llm_providers.base import BaseLLMProvider
+from llm_providers.base import BaseLLMProvider, LLMUsage
 
 
 class AnthropicProvider(BaseLLMProvider):
@@ -113,6 +113,54 @@ class AnthropicProvider(BaseLLMProvider):
             ) as stream:
                 for text in stream.text_stream:
                     yield text
+
+        except APIConnectionError as e:
+            raise ConnectionError(f"Failed to reach Anthropic API: {e}") from e
+        except APIError as e:
+            raise RuntimeError(f"Anthropic API error: {e}") from e
+
+    def generate_with_usage(self, prompt: str, max_tokens: int = 1024) -> tuple[str, LLMUsage]:
+        """Generate text and return usage metadata for cost tracking.
+
+        Args:
+            prompt: Input text to generate a completion for.
+            max_tokens: Maximum tokens to generate.
+
+        Returns:
+            Tuple of (generated_text, usage_metadata)
+
+        Raises:
+            ValueError: If prompt is empty or max_tokens is invalid.
+            ConnectionError: If the Anthropic API is unreachable.
+            RuntimeError: If the API returns an error response.
+        """
+        if not prompt or not prompt.strip():
+            raise ValueError("Prompt cannot be empty")
+
+        if max_tokens <= 0:
+            raise ValueError(f"max_tokens must be positive, got {max_tokens}")
+
+        try:
+            message = self._client.messages.create(
+                model=self._model,
+                max_tokens=max_tokens,
+                messages=[{"role": "user", "content": prompt}],
+            )
+
+            # Extract text from first content block
+            if not message.content:
+                raise RuntimeError("Anthropic API returned empty content")
+
+            text = message.content[0].text
+
+            # Extract usage metadata
+            usage = LLMUsage(
+                tokens_input=message.usage.input_tokens,
+                tokens_output=message.usage.output_tokens,
+                model=self._model
+            )
+
+            return text, usage
 
         except APIConnectionError as e:
             raise ConnectionError(f"Failed to reach Anthropic API: {e}") from e

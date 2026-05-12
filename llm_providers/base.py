@@ -2,6 +2,18 @@
 
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
+from dataclasses import dataclass
+
+
+@dataclass
+class LLMUsage:
+    """Token usage metadata from LLM API calls.
+
+    Used for cost tracking in agent comparison study.
+    """
+    tokens_input: int
+    tokens_output: int
+    model: str
 
 
 class BaseLLMProvider(ABC):
@@ -53,6 +65,27 @@ class BaseLLMProvider(ABC):
 
         Yields:
             Text chunks as they are generated.
+
+        Raises:
+            ValueError: If prompt is empty or max_tokens is invalid.
+            ConnectionError: If the provider API is unreachable.
+            RuntimeError: If the provider returns an error response.
+        """
+        ...
+
+    @abstractmethod
+    def generate_with_usage(self, prompt: str, max_tokens: int = 1024) -> tuple[str, LLMUsage]:
+        """Generate text and return usage metadata for cost tracking.
+
+        This method is used by agents to track token usage and compute costs.
+        Existing code using generate() is unchanged.
+
+        Args:
+            prompt: Input text to generate a completion for.
+            max_tokens: Maximum tokens to generate. Defaults to 1024.
+
+        Returns:
+            Tuple of (generated_text, usage_metadata)
 
         Raises:
             ValueError: If prompt is empty or max_tokens is invalid.

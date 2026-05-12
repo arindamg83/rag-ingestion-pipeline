@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 
 from openai import APIConnectionError, APIError, OpenAI
 
-from llm_providers.base import BaseLLMProvider
+from llm_providers.base import BaseLLMProvider, LLMUsage
 
 
 class OpenAIProvider(BaseLLMProvider):
@@ -120,6 +120,56 @@ class OpenAIProvider(BaseLLMProvider):
             for chunk in stream:
                 if chunk.choices and chunk.choices[0].delta.content:
                     yield chunk.choices[0].delta.content
+
+        except APIConnectionError as e:
+            raise ConnectionError(f"Failed to reach OpenAI API: {e}") from e
+        except APIError as e:
+            raise RuntimeError(f"OpenAI API error: {e}") from e
+
+    def generate_with_usage(self, prompt: str, max_tokens: int = 1024) -> tuple[str, LLMUsage]:
+        """Generate text and return usage metadata for cost tracking.
+
+        Args:
+            prompt: Input text to generate a completion for.
+            max_tokens: Maximum tokens to generate.
+
+        Returns:
+            Tuple of (generated_text, usage_metadata)
+
+        Raises:
+            ValueError: If prompt is empty or max_tokens is invalid.
+            ConnectionError: If the OpenAI API is unreachable.
+            RuntimeError: If the API returns an error response.
+        """
+        if not prompt or not prompt.strip():
+            raise ValueError("Prompt cannot be empty")
+
+        if max_tokens <= 0:
+            raise ValueError(f"max_tokens must be positive, got {max_tokens}")
+
+        try:
+            response = self._client.chat.completions.create(
+                model=self._model,
+                max_tokens=max_tokens,
+                messages=[{"role": "user", "content": prompt}],
+            )
+
+            # Extract text from first choice
+            if not response.choices:
+                raise RuntimeError("OpenAI API returned empty choices")
+
+            content = response.choices[0].message.content
+            if not content:
+                raise RuntimeError("OpenAI API returned empty content")
+
+            # Extract usage metadata
+            usage = LLMUsage(
+                tokens_input=response.usage.prompt_tokens if response.usage else 0,
+                tokens_output=response.usage.completion_tokens if response.usage else 0,
+                model=self._model
+            )
+
+            return content, usage
 
         except APIConnectionError as e:
             raise ConnectionError(f"Failed to reach OpenAI API: {e}") from e
