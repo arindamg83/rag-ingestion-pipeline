@@ -15,13 +15,22 @@ day-by-day sprint schedule, see [`SPRINT.md`](SPRINT.md).
 ### Evolution Path
 
 ```
-Phase 0 (✓ Done)           Phase 1 (✓ Done)    Phase 2 (✓ Done)       Phase 3 (Planned)    Phase 4 (Planned)
-────────────────           ────────────        ────────────           ─────────────       ─────────────
-FastAPI + LocalQueue   →   + Multi-format   →  + LLM query        →  + Docker/AWS     →  + SQS/Workers
-OpenSearch                 loaders              /query endpoints      Terraform            DynamoDB
-PDF/text only              DOCX/audio/OCR       3 LLM providers       ECS Fargate          S3 storage
-Development-grade          Content expansion    Complete RAG          Infrastructure       Production-ready
+Phase 0 (✓ Done)           Phase 1 (✓ Done)    Phase 2 (✓ Done)       Phase 2.1 (✓ Done)      Phase 3 (Partial)
+────────────────           ────────────        ────────────           ──────────────         ─────────────
+FastAPI + LocalQueue   →   + Multi-format   →  + LLM query        →  + Hardening        →  + Docker      →
+OpenSearch                 loaders              /query endpoints       Factories              Compose stack    
+PDF/text only              DOCX/audio/OCR       3 LLM providers        Typed exceptions       Phoenix sidecar  
+Development-grade          Content expansion    Complete RAG           Async unblocking       Local infra ✓    
+
+                           Eval Framework (✓)   Phase 3 (Pending)      Phase 4 (Deferred)
+                           ──────────────       ─────────────          ─────────────
+                        →  + Apollo 11      →  + Cloud deploy     →  + SQS/Workers
+                           + Judge calib        + App Runner/Fly       DynamoDB
+                           + Tier 1/2 metrics   + OpenSearch Svls      S3 storage
+                           Error analysis       Production infra       Async workers
 ```
+
+**Note on Eval Framework (completed May 11, 2026):** Unplanned interrupt that became the strongest portfolio artifact. Apollo 11 multimodal corpus (~99 MB: PDF, audio, images, HTML), 200 Q&A pairs (30 gold + 170 synthetic), calibrated LLM judges (faithfulness=1.000, answer_relevance=0.920 vs humans), Tier 1/2 metrics with baseline numbers, Phoenix tracing. 371 total tests. See `docs/EVAL.md` for methodology and `docs/EVAL_BASELINE.md` for baseline numbers.
 
 ---
 
@@ -175,7 +184,7 @@ It does **not** mean documents can be mixed across providers in a single searcha
 
 ---
 
-## Phase 0 (Current Implementation)
+## Phase 0–2.1 + Eval Framework (Current Implementation as of May 12, 2026)
 
 ### Architecture
 
