@@ -32,6 +32,16 @@ class QueryRequest(BaseModel):
     max_tokens: int = Field(1024, ge=1, le=4096, description="Max tokens for LLM response")
 
 
+class UsageResponse(BaseModel):
+    """Token usage from the LLM call. Zero when no LLM call was made
+    (e.g., when no documents matched the query).
+    """
+
+    tokens_input: int
+    tokens_output: int
+    model: str
+
+
 class QueryResponse(BaseModel):
     """Response body for POST /query."""
 
@@ -39,6 +49,7 @@ class QueryResponse(BaseModel):
     answer: str
     sources: list[dict[str, Any]]
     model: str
+    usage: UsageResponse
 
 
 def _build_chunker(chunker_type: ChunkerType, provider: Any) -> Any:
@@ -205,6 +216,11 @@ def create_app(
             answer=result.answer,
             sources=sources,
             model=result.model,
+            usage=UsageResponse(
+                tokens_input=result.usage.tokens_input,
+                tokens_output=result.usage.tokens_output,
+                model=result.usage.model,
+            ),
         )
 
     @app.get("/query/stream")
