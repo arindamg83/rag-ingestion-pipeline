@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "db1101a289d8163e30e7763f37280c6bc13fc69e",
-  "generatedAt": "2026-05-13T08:59:00.314Z",
+  "gitCommitHash": "6df3849be6f3d82334b2fd552c1d7f63e3393a91",
+  "generatedAt": "2026-05-13T17:15:03.214Z",
   "files": {
     ".claude/hooks/check-git-push.sh": {
       "filePath": ".claude/hooks/check-git-push.sh",
@@ -63,39 +63,49 @@
       "totalLines": 36,
       "hasStructuralAnalysis": true
     },
-    ".understand-anything/domain-graph.json": {
-      "filePath": ".understand-anything/domain-graph.json",
-      "contentHash": "47b83676e045c97105ec2f4adff800437e288bb3dfa03f88642e15d077a9f2b8",
+    ".understand-anything/.understandignore": {
+      "filePath": ".understand-anything/.understandignore",
+      "contentHash": "e653ba6aa13d739b1c780045857fe1588a56e647caf66bd8742fb1c1efcd2e39",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 967,
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    ".understand-anything/domain-graph.json": {
+      "filePath": ".understand-anything/domain-graph.json",
+      "contentHash": "bbc1bf2819ced3585c81a415d41d36291e6a420b926ff5db0acbcaf48f34625d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1697,
       "hasStructuralAnalysis": true
     },
     ".understand-anything/fingerprints.json": {
       "filePath": ".understand-anything/fingerprints.json",
-      "contentHash": "6735b0293ecbf7d0713d349b3a031bcd004aaa2fc223a7ded1c0941dc7722d6b",
+      "contentHash": "0d36c1d248079a32566f55089b56811da55c2a6c8eef5708f9c9582e396b2321",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 5274,
+      "totalLines": 9639,
       "hasStructuralAnalysis": true
     },
     ".understand-anything/knowledge-graph.json": {
       "filePath": ".understand-anything/knowledge-graph.json",
-      "contentHash": "85bbdb52e188569601febcf18a47c27341c227b318e37fadd405744ea58c69ca",
+      "contentHash": "f0d95f9b6e1a7c8d7ac821f2095106abdc1563aa014351563291940941dd5069",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 8398,
+      "totalLines": 7865,
       "hasStructuralAnalysis": true
     },
     ".understand-anything/meta.json": {
       "filePath": ".understand-anything/meta.json",
-      "contentHash": "aba78f4bf33b24beca9904c33362ef205bd9e44a773a783a9d81889a3d639a95",
+      "contentHash": "abb691081543412b2ac7a26b6e759b7f303e6524a9eba693ca1b4e2e9dd3d917",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -103,24 +113,34 @@
       "totalLines": 6,
       "hasStructuralAnalysis": true
     },
-    ".understand-anything/REGEN_NEEDED.md": {
-      "filePath": ".understand-anything/REGEN_NEEDED.md",
-      "contentHash": "bb6c3ef29acae05339ec2dce4b4d5bab3e9017f78a1297bdb6f3754e6d47735d",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 20,
-      "hasStructuralAnalysis": true
-    },
     "CLAUDE.md": {
       "filePath": "CLAUDE.md",
-      "contentHash": "9679514e07a6b6036a213ee1b22a82b4347b5704b087ce776bf90262b4768b24",
+      "contentHash": "1f4594e3f6beff03fc77477b517add3435eb29c3bed98247d47d97365ca2501a",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 245,
+      "totalLines": 278,
+      "hasStructuralAnalysis": true
+    },
+    "Dockerfile": {
+      "filePath": "Dockerfile",
+      "contentHash": "a8f96f4df9565b481f0bbbdb6eb97ad8384bae5a55d8944f8a6e53f876ebd1c0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 84,
+      "hasStructuralAnalysis": true
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "0c9bdc7526c43ddf4cc644f237f345130e81a94a9212d554b84ea3997bfcbac2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 378,
       "hasStructuralAnalysis": true
     },
     "docker-compose.yml": {
@@ -133,64 +153,44 @@
       "totalLines": 83,
       "hasStructuralAnalysis": false
     },
-    "Dockerfile": {
-      "filePath": "Dockerfile",
-      "contentHash": "a8f96f4df9565b481f0bbbdb6eb97ad8384bae5a55d8944f8a6e53f876ebd1c0",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 84,
-      "hasStructuralAnalysis": true
-    },
     "docs/AGENTS.md": {
       "filePath": "docs/AGENTS.md",
-      "contentHash": "5f82af084ffc42cca0e00bd7b34442564c9209cfc6174ab46c3b3781ad090f57",
+      "contentHash": "10e73bc780977b1a81d01d5f8350b66083e7384060c850f9f3734b456875c949",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 490,
-      "hasStructuralAnalysis": true
-    },
-    "docs/architecture.md": {
-      "filePath": "docs/architecture.md",
-      "contentHash": "98a7477dab0ba4f998d22cf5a632b35cad6ab01f7dc6ad2f15aca9d7e02a4d49",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 681,
-      "hasStructuralAnalysis": true
-    },
-    "docs/EVAL_BASELINE.md": {
-      "filePath": "docs/EVAL_BASELINE.md",
-      "contentHash": "482889dde410731cbef2c4c7d24ccba031f4e3297c4660e620ae49bafe01aea3",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 96,
+      "totalLines": 575,
       "hasStructuralAnalysis": true
     },
     "docs/EVAL.md": {
       "filePath": "docs/EVAL.md",
-      "contentHash": "082c2e8b71968b7764b8c7e865a60820be0708561dc06e593bf4857221ec088b",
+      "contentHash": "71e53e8e85c5c32ec18f4e6261c6e3b578531c8bba442a2718c4b5b47142b169",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 148,
+      "totalLines": 158,
+      "hasStructuralAnalysis": true
+    },
+    "docs/EVAL_BASELINE.md": {
+      "filePath": "docs/EVAL_BASELINE.md",
+      "contentHash": "08cf2e16ecdf21653f289d43b84932db241cf6c21becfbe85cf0e4be102ebaa2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 124,
       "hasStructuralAnalysis": true
     },
     "docs/ONBOARDING.md": {
       "filePath": "docs/ONBOARDING.md",
-      "contentHash": "31677631e26b6f4eb8fae4a6b1b453e2e030beeb121b499857aa3e50eb89cb72",
+      "contentHash": "ccd4515716d7872eff6afadfd76983b3bc8547bcf7d5796c9c5ae1342f72571e",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 188,
+      "totalLines": 228,
       "hasStructuralAnalysis": true
     },
     "docs/PHASE-4-DESIGN.md": {
@@ -205,43 +205,73 @@
     },
     "docs/SPRINT.md": {
       "filePath": "docs/SPRINT.md",
-      "contentHash": "63704fe8e09394788469893d99d07cbf3d50fb4b276f7f3dcfe4529a360853a5",
+      "contentHash": "2a26bae568efcc49187aaaf9c9c6a43b57b2c70714161d687f61999df07a57cc",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 111,
+      "totalLines": 126,
       "hasStructuralAnalysis": true
     },
     "docs/TESTING.md": {
       "filePath": "docs/TESTING.md",
-      "contentHash": "807c1041702fb77a6a22e22f251e2b3ca08a0ec0a0ea4643110c6acf0810f774",
+      "contentHash": "1cc0358ff264429f4045abd195d802e2d8ccfadbf2f7968d7d468bad01728a1f",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 161,
+      "totalLines": 175,
       "hasStructuralAnalysis": true
+    },
+    "docs/architecture.md": {
+      "filePath": "docs/architecture.md",
+      "contentHash": "7aa9efee1b4295d4fe9b87cde1caa97736df4cb073413c9b88f3ee059a441385",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 682,
+      "hasStructuralAnalysis": true
+    },
+    "notebooks/pipeline_walkthrough.ipynb": {
+      "filePath": "notebooks/pipeline_walkthrough.ipynb",
+      "contentHash": "b5289a9ba2a04fee69bf08423451b6f9a2c3cbf8acf9804e8e0e528bdd3cc5b4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 566,
+      "hasStructuralAnalysis": false
     },
     "pyproject.toml": {
       "filePath": "pyproject.toml",
-      "contentHash": "75c913d0fe9cdfe047aede9e182c41b5b3d377d275f74b1cc1d6acc20a57a742",
+      "contentHash": "3b81356fa17c6e468531dd587ed4f79d728f7a7f5965ef48a76f483605a76587",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 98,
+      "totalLines": 109,
       "hasStructuralAnalysis": true
     },
-    "README.md": {
-      "filePath": "README.md",
-      "contentHash": "125c5098a17bb561540e16c29e0e1c8d8ed42fcdae6bdf11e9d853a17b323968",
+    "requirements.in": {
+      "filePath": "requirements.in",
+      "contentHash": "6075c253a9d8c2a874b8d00ba3be2f904229c3e25e9827c130056a4c72c986c4",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 370,
-      "hasStructuralAnalysis": true
+      "totalLines": 31,
+      "hasStructuralAnalysis": false
+    },
+    "requirements.txt": {
+      "filePath": "requirements.txt",
+      "contentHash": "ca2948853880bdcb1d89b9da7085918b14504430fe5f1466bc60244b84092817",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 520,
+      "hasStructuralAnalysis": false
     },
     "scripts/embedding_comparison.py": {
       "filePath": "scripts/embedding_comparison.py",
@@ -1372,7 +1402,7 @@
     },
     "src/rag_pipeline/app.py": {
       "filePath": "src/rag_pipeline/app.py",
-      "contentHash": "1e36e1e6c8f0ffe9b844014c14f970b143b482858f017a353d59f6511fd69297",
+      "contentHash": "ccdb50b9eb2dc20c6499bd569453d906796f511d32842296ce903eb6a858a4ab",
       "functions": [
         {
           "name": "_build_chat_model",
@@ -1389,11 +1419,10 @@
             "question",
             "architecture",
             "base_url",
-            "llm",
-            "model"
+            "cfg"
           ],
           "exported": true,
-          "lineCount": 27
+          "lineCount": 29
         },
         {
           "name": "_build_chunker",
@@ -1415,7 +1444,7 @@
           ],
           "returnType": "FastAPI",
           "exported": true,
-          "lineCount": 257
+          "lineCount": 256
         }
       ],
       "classes": [
@@ -1619,7 +1648,7 @@
         "_build_chunker",
         "create_app"
       ],
-      "totalLines": 463,
+      "totalLines": 464,
       "hasStructuralAnalysis": true
     },
     "src/rag_pipeline/chunkers/__init__.py": {
@@ -3506,7 +3535,7 @@
     },
     "tests/evals/conftest.py": {
       "filePath": "tests/evals/conftest.py",
-      "contentHash": "c548e8565cad7d2a27d8637dc9b11ff9c8a9d69cfa573797d18d2778903bf49a",
+      "contentHash": "ae9b999983b84a8f46b215db243967cac08b33b9057a056546702b6dc2eed0fc",
       "functions": [
         {
           "name": "phoenix_tracer",
@@ -3550,6 +3579,24 @@
           "returnType": "OpenAI",
           "exported": true,
           "lineCount": 3
+        },
+        {
+          "name": "_wait_for_health",
+          "params": [
+            "url",
+            "timeout_seconds"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "agent_uvicorn",
+          "params": [
+            "ingested_corpus"
+          ],
+          "exported": true,
+          "lineCount": 65
         }
       ],
       "classes": [],
@@ -3567,6 +3614,30 @@
           ]
         },
         {
+          "source": "socket",
+          "specifiers": [
+            "socket"
+          ]
+        },
+        {
+          "source": "subprocess",
+          "specifiers": [
+            "subprocess"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
           "source": "warnings",
           "specifiers": [
             "warnings"
@@ -3576,6 +3647,12 @@
           "source": "pathlib",
           "specifiers": [
             "Path"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
           ]
         },
         {
@@ -3621,10 +3698,22 @@
         "eval_app",
         "ingested_corpus",
         "golden_set",
-        "judge_client"
+        "judge_client",
+        "_wait_for_health",
+        "agent_uvicorn"
       ],
-      "totalLines": 102,
+      "totalLines": 191,
       "hasStructuralAnalysis": true
+    },
+    "tests/evals/corpus/.gitkeep": {
+      "filePath": "tests/evals/corpus/.gitkeep",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": false
     },
     "tests/evals/corpus/MANIFEST.md": {
       "filePath": "tests/evals/corpus/MANIFEST.md",
@@ -3655,6 +3744,26 @@
       "exports": [],
       "totalLines": 149,
       "hasStructuralAnalysis": false
+    },
+    "tests/evals/golden/.gitkeep": {
+      "filePath": "tests/evals/golden/.gitkeep",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": false
+    },
+    "tests/evals/golden/README.md": {
+      "filePath": "tests/evals/golden/README.md",
+      "contentHash": "8e83b083a368c869e58d5f577b460703af5156c242a503e31529523a3553bcdc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 93,
+      "hasStructuralAnalysis": true
     },
     "tests/evals/golden/_schema.py": {
       "filePath": "tests/evals/golden/_schema.py",
@@ -3748,6 +3857,16 @@
       "totalLines": 82,
       "hasStructuralAnalysis": true
     },
+    "tests/evals/golden/calibration.jsonl": {
+      "filePath": "tests/evals/golden/calibration.jsonl",
+      "contentHash": "1401b198ae2c94b3f92dde1b432c876eb9cda9067c927bc8baf6b9a1f8f14e17",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 51,
+      "hasStructuralAnalysis": false
+    },
     "tests/evals/golden/calibration_report.json": {
       "filePath": "tests/evals/golden/calibration_report.json",
       "contentHash": "10d05dcd3c538ca39e189b0db5685b0e861e707ee9b00a01c845e49fc13f6c6a",
@@ -3758,15 +3877,15 @@
       "totalLines": 27,
       "hasStructuralAnalysis": true
     },
-    "tests/evals/golden/README.md": {
-      "filePath": "tests/evals/golden/README.md",
-      "contentHash": "8e83b083a368c869e58d5f577b460703af5156c242a503e31529523a3553bcdc",
+    "tests/evals/golden/qa_pairs.jsonl": {
+      "filePath": "tests/evals/golden/qa_pairs.jsonl",
+      "contentHash": "b3669f60d41a883e345723d414c8d1d0a8f8b0047d971c4241e7e92fbab667ef",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 93,
-      "hasStructuralAnalysis": true
+      "totalLines": 201,
+      "hasStructuralAnalysis": false
     },
     "tests/evals/judges/__init__.py": {
       "filePath": "tests/evals/judges/__init__.py",
@@ -3979,6 +4098,26 @@
         "FaithfulnessJudge"
       ],
       "totalLines": 51,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/reports/.gitkeep": {
+      "filePath": "tests/evals/reports/.gitkeep",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": false
+    },
+    "tests/evals/reports/SAMPLE_agent-hierarchical.json": {
+      "filePath": "tests/evals/reports/SAMPLE_agent-hierarchical.json",
+      "contentHash": "d46a7c4e566ac4f0fa3e1180c306a46afd6d3a319d056474b4f38f4a95a577fb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 76,
       "hasStructuralAnalysis": true
     },
     "tests/evals/scripts/__init__.py": {
@@ -4427,6 +4566,98 @@
         "main"
       ],
       "totalLines": 159,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/test_agent_comparison.py": {
+      "filePath": "tests/evals/test_agent_comparison.py",
+      "contentHash": "66f6ba01f564d2a9e0683cb73de8070e68fd58086146f42070208aa57a769a39",
+      "functions": [
+        {
+          "name": "_percentile",
+          "params": [
+            "values",
+            "p"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_agent_comparison",
+          "params": [
+            "architecture",
+            "agent_uvicorn",
+            "ingested_corpus",
+            "golden_set",
+            "judge_client"
+          ],
+          "exported": true,
+          "lineCount": 128
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "statistics",
+          "specifiers": [
+            "statistics"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.answer_relevance",
+          "specifiers": [
+            "AnswerRelevanceJudge"
+          ]
+        },
+        {
+          "source": "tests.evals.test_end_to_end",
+          "specifiers": [
+            "TaskSuccessJudge"
+          ]
+        }
+      ],
+      "exports": [
+        "_percentile",
+        "test_agent_comparison"
+      ],
+      "totalLines": 189,
       "hasStructuralAnalysis": true
     },
     "tests/evals/test_end_to_end.py": {
@@ -5696,6 +5927,196 @@
       "totalLines": 259,
       "hasStructuralAnalysis": true
     },
+    "tests/test_app.py": {
+      "filePath": "tests/test_app.py",
+      "contentHash": "682fb44a269e2752b1334cb4e56e0423501c6cd7363f0143ee996214bbaebb5d",
+      "functions": [
+        {
+          "name": "mock_queue",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "mock_store",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "app",
+          "params": [
+            "mock_queue",
+            "mock_store"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "client",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_ingest_returns_202",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ingest_returns_job_id",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ingest_calls_enqueue_with_file_content",
+          "params": [
+            "client",
+            "mock_queue"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_ingest_without_file_returns_422",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_get_job_status_returns_200",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_get_job_status_returns_status_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_get_job_status_returns_chunk_count",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_get_job_status_returns_404_for_unknown_job",
+          "params": [
+            "client",
+            "mock_queue"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_health_returns_200",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_health_reports_opensearch_ok",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_health_reports_opensearch_error_when_unreachable",
+          "params": [
+            "client",
+            "mock_store"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_health_returns_200_even_when_degraded",
+          "params": [
+            "client",
+            "mock_store"
+          ],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "ASGITransport",
+            "AsyncClient"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock"
+          ]
+        },
+        {
+          "source": "rag_pipeline.app",
+          "specifiers": [
+            "create_app"
+          ]
+        },
+        {
+          "source": "rag_pipeline.queue",
+          "specifiers": [
+            "JobResult",
+            "JobStatus"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_queue",
+        "mock_store",
+        "app",
+        "client",
+        "test_ingest_returns_202",
+        "test_ingest_returns_job_id",
+        "test_ingest_calls_enqueue_with_file_content",
+        "test_ingest_without_file_returns_422",
+        "test_get_job_status_returns_200",
+        "test_get_job_status_returns_status_field",
+        "test_get_job_status_returns_chunk_count",
+        "test_get_job_status_returns_404_for_unknown_job",
+        "test_health_returns_200",
+        "test_health_reports_opensearch_ok",
+        "test_health_reports_opensearch_error_when_unreachable",
+        "test_health_returns_200_even_when_degraded"
+      ],
+      "totalLines": 129,
+      "hasStructuralAnalysis": true
+    },
     "tests/test_app_agent.py": {
       "filePath": "tests/test_app_agent.py",
       "contentHash": "8be9b06574ea2d4119243f4f69d813c2ada83658588ee1057219922a671d4244",
@@ -6175,194 +6596,143 @@
       "totalLines": 391,
       "hasStructuralAnalysis": true
     },
-    "tests/test_app.py": {
-      "filePath": "tests/test_app.py",
-      "contentHash": "682fb44a269e2752b1334cb4e56e0423501c6cd7363f0143ee996214bbaebb5d",
+    "tests/test_compare_agent_runs.py": {
+      "filePath": "tests/test_compare_agent_runs.py",
+      "contentHash": "656756c9f20d31fb82b1b1d47a88ce04c8b37f32fff0a2b00238134769efda16",
       "functions": [
         {
-          "name": "mock_queue",
-          "params": [],
+          "name": "_summary",
+          "params": [
+            "arch",
+            "run_id",
+            "**overrides"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "_write_report",
+          "params": [
+            "tmp_path",
+            "summary"
+          ],
+          "returnType": "Path",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_render_contains_one_row_per_architecture",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_render_picks_lowest_cost_winner",
+          "params": [
+            "tmp_path"
+          ],
           "exported": true,
           "lineCount": 10
         },
         {
-          "name": "mock_store",
-          "params": [],
-          "exported": true,
-          "lineCount": 4
-        },
-        {
-          "name": "app",
+          "name": "test_render_picks_highest_task_success_winner",
           "params": [
-            "mock_queue",
-            "mock_store"
+            "tmp_path"
           ],
           "exported": true,
-          "lineCount": 2
+          "lineCount": 7
         },
         {
-          "name": "client",
+          "name": "test_render_total_cost_sums_across_architectures",
           "params": [
-            "app"
+            "tmp_path"
           ],
           "exported": true,
-          "lineCount": 3
+          "lineCount": 8
         },
         {
-          "name": "test_ingest_returns_202",
+          "name": "test_render_handles_none_cost_per_correct",
           "params": [
-            "client"
+            "tmp_path"
           ],
           "exported": true,
-          "lineCount": 6
+          "lineCount": 16
         },
         {
-          "name": "test_ingest_returns_job_id",
+          "name": "test_load_keeps_most_recent_report_per_architecture",
           "params": [
-            "client"
+            "tmp_path"
           ],
           "exported": true,
-          "lineCount": 6
+          "lineCount": 7
         },
         {
-          "name": "test_ingest_calls_enqueue_with_file_content",
+          "name": "test_load_warns_on_missing_architecture_field",
           "params": [
-            "client",
-            "mock_queue"
+            "tmp_path",
+            "capsys"
           ],
           "exported": true,
-          "lineCount": 6
+          "lineCount": 8
         },
         {
-          "name": "test_ingest_without_file_returns_422",
+          "name": "test_render_returns_placeholder_when_no_reports",
           "params": [
-            "client"
+            "tmp_path"
           ],
           "exported": true,
           "lineCount": 3
-        },
-        {
-          "name": "test_get_job_status_returns_200",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 3
-        },
-        {
-          "name": "test_get_job_status_returns_status_field",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 3
-        },
-        {
-          "name": "test_get_job_status_returns_chunk_count",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 3
-        },
-        {
-          "name": "test_get_job_status_returns_404_for_unknown_job",
-          "params": [
-            "client",
-            "mock_queue"
-          ],
-          "exported": true,
-          "lineCount": 4
-        },
-        {
-          "name": "test_health_returns_200",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 3
-        },
-        {
-          "name": "test_health_reports_opensearch_ok",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 3
-        },
-        {
-          "name": "test_health_reports_opensearch_error_when_unreachable",
-          "params": [
-            "client",
-            "mock_store"
-          ],
-          "exported": true,
-          "lineCount": 4
-        },
-        {
-          "name": "test_health_returns_200_even_when_degraded",
-          "params": [
-            "client",
-            "mock_store"
-          ],
-          "exported": true,
-          "lineCount": 5
         }
       ],
       "classes": [],
       "imports": [
         {
+          "source": "importlib.util",
+          "specifiers": [
+            "importlib.util"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
           "source": "pytest",
           "specifiers": [
             "pytest"
           ]
-        },
-        {
-          "source": "httpx",
-          "specifiers": [
-            "ASGITransport",
-            "AsyncClient"
-          ]
-        },
-        {
-          "source": "unittest.mock",
-          "specifiers": [
-            "AsyncMock"
-          ]
-        },
-        {
-          "source": "rag_pipeline.app",
-          "specifiers": [
-            "create_app"
-          ]
-        },
-        {
-          "source": "rag_pipeline.queue",
-          "specifiers": [
-            "JobResult",
-            "JobStatus"
-          ]
         }
       ],
       "exports": [
-        "mock_queue",
-        "mock_store",
-        "app",
-        "client",
-        "test_ingest_returns_202",
-        "test_ingest_returns_job_id",
-        "test_ingest_calls_enqueue_with_file_content",
-        "test_ingest_without_file_returns_422",
-        "test_get_job_status_returns_200",
-        "test_get_job_status_returns_status_field",
-        "test_get_job_status_returns_chunk_count",
-        "test_get_job_status_returns_404_for_unknown_job",
-        "test_health_returns_200",
-        "test_health_reports_opensearch_ok",
-        "test_health_reports_opensearch_error_when_unreachable",
-        "test_health_returns_200_even_when_degraded"
+        "_summary",
+        "_write_report",
+        "test_render_contains_one_row_per_architecture",
+        "test_render_picks_lowest_cost_winner",
+        "test_render_picks_highest_task_success_winner",
+        "test_render_total_cost_sums_across_architectures",
+        "test_render_handles_none_cost_per_correct",
+        "test_load_keeps_most_recent_report_per_architecture",
+        "test_load_warns_on_missing_architecture_field",
+        "test_render_returns_placeholder_when_no_reports"
       ],
-      "totalLines": 129,
+      "totalLines": 157,
       "hasStructuralAnalysis": true
     },
     "tests/test_compare_eval_runs.py": {
@@ -6637,9 +7007,9 @@
       "totalLines": 152,
       "hasStructuralAnalysis": true
     },
-    "tests/test_cost_estimation.py": {
-      "filePath": "tests/test_cost_estimation.py",
-      "contentHash": "2f36cd007f25b9c03f7e65ab425dda0ae8dd821b5c2997c0718b0aa613fb2979",
+    "tests/test_embedding_costs.py": {
+      "filePath": "tests/test_embedding_costs.py",
+      "contentHash": "7a6c0fc95562220bc58611914c92e7f5cec9de07aefe1a750d5ba1f6bb196a7f",
       "functions": [
         {
           "name": "test_estimate_tokens_empty_list",
@@ -7119,6 +7489,89 @@
         "test_context_precision_empty_retrieval_is_zero"
       ],
       "totalLines": 50,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_evals_conftest_helpers.py": {
+      "filePath": "tests/test_evals_conftest_helpers.py",
+      "contentHash": "2165a03b333100ab4df5b7aa05e8adc4c2b4e80ed190c45a1d0135d042ae20a8",
+      "functions": [
+        {
+          "name": "test_wait_for_health_returns_when_endpoint_returns_200",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_wait_for_health_polls_until_endpoint_recovers",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_wait_for_health_raises_on_timeout",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_wait_for_health_includes_last_error_in_timeout_message",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "respx",
+          "specifiers": [
+            "respx"
+          ]
+        },
+        {
+          "source": "importlib.util",
+          "specifiers": [
+            "importlib.util"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "test_wait_for_health_returns_when_endpoint_returns_200",
+        "test_wait_for_health_polls_until_endpoint_recovers",
+        "test_wait_for_health_raises_on_timeout",
+        "test_wait_for_health_includes_last_error_in_timeout_message"
+      ],
+      "totalLines": 75,
       "hasStructuralAnalysis": true
     },
     "tests/test_fixed_chunker.py": {
@@ -9575,6 +10028,101 @@
       "imports": [],
       "exports": [],
       "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "tools/agent_comparison_report.py": {
+      "filePath": "tools/agent_comparison_report.py",
+      "contentHash": "c2b28152b2622a003e3812e5793134cd6631ff3dc9b2f798ea67447b006758f5",
+      "functions": [
+        {
+          "name": "_load",
+          "params": [
+            "paths"
+          ],
+          "returnType": "dict[str, dict]",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "_fmt_cost",
+          "params": [
+            "v"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "_fmt_secs",
+          "params": [
+            "v"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "_fmt_rate",
+          "params": [
+            "v"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "render",
+          "params": [
+            "by_arch"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 75
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "_load",
+        "_fmt_cost",
+        "_fmt_secs",
+        "_fmt_rate",
+        "render",
+        "main"
+      ],
+      "totalLines": 157,
       "hasStructuralAnalysis": true
     },
     "tools/compare_eval_runs.py": {
