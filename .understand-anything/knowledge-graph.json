@@ -27,10 +27,10 @@
   },
   "nodes": [
     {
-      "id": "file:app.py",
+      "id": "file:src/rag_pipeline/app.py",
       "type": "file",
       "name": "app.py",
-      "filePath": "app.py",
+      "filePath": "src/rag_pipeline/app.py",
       "summary": "FastAPI application factory exposing /ingest, /jobs, /query, /query/stream, and /health endpoints; wires up embedding/LLM providers, vector store, queue, and RAG orchestrator via lifespan startup.",
       "tags": [
         "entry-point",
@@ -46,7 +46,7 @@
       "id": "function:app.py:_build_chunker",
       "type": "function",
       "name": "_build_chunker",
-      "filePath": "app.py",
+      "filePath": "src/rag_pipeline/app.py",
       "lineRange": [
         44,
         73
@@ -63,7 +63,7 @@
       "id": "function:app.py:create_app",
       "type": "function",
       "name": "create_app",
-      "filePath": "app.py",
+      "filePath": "src/rag_pipeline/app.py",
       "lineRange": [
         76,
         273
@@ -81,7 +81,7 @@
       "id": "class:app.py:QueryRequest",
       "type": "class",
       "name": "QueryRequest",
-      "filePath": "app.py",
+      "filePath": "src/rag_pipeline/app.py",
       "lineRange": [
         27,
         32
@@ -98,7 +98,7 @@
       "id": "class:app.py:QueryResponse",
       "type": "class",
       "name": "QueryResponse",
-      "filePath": "app.py",
+      "filePath": "src/rag_pipeline/app.py",
       "lineRange": [
         35,
         41
@@ -112,10 +112,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:pipeline.py",
+      "id": "file:src/rag_pipeline/pipeline.py",
       "type": "file",
       "name": "pipeline.py",
-      "filePath": "pipeline.py",
+      "filePath": "src/rag_pipeline/pipeline.py",
       "summary": "Core ingestion orchestration: load -> chunk -> embed -> upsert with dedup via SHA-256 document IDs and tenacity-based embedding retries.",
       "tags": [
         "pipeline",
@@ -130,7 +130,7 @@
       "id": "function:pipeline.py:ingest",
       "type": "function",
       "name": "ingest",
-      "filePath": "pipeline.py",
+      "filePath": "src/rag_pipeline/pipeline.py",
       "lineRange": [
         71,
         137
@@ -147,7 +147,7 @@
       "id": "function:pipeline.py:load_document",
       "type": "function",
       "name": "load_document",
-      "filePath": "pipeline.py",
+      "filePath": "src/rag_pipeline/pipeline.py",
       "lineRange": [
         53,
         68
@@ -163,7 +163,7 @@
       "id": "function:pipeline.py:_embed_with_retry",
       "type": "function",
       "name": "_embed_with_retry",
-      "filePath": "pipeline.py",
+      "filePath": "src/rag_pipeline/pipeline.py",
       "lineRange": [
         141,
         154
@@ -180,7 +180,7 @@
       "id": "class:pipeline.py:IngestionResult",
       "type": "class",
       "name": "IngestionResult",
-      "filePath": "pipeline.py",
+      "filePath": "src/rag_pipeline/pipeline.py",
       "lineRange": [
         25,
         38
@@ -193,10 +193,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:queue_.py",
+      "id": "file:src/rag_pipeline/queue.py",
       "type": "file",
       "name": "queue_.py",
-      "filePath": "queue_.py",
+      "filePath": "src/rag_pipeline/queue.py",
       "summary": "In-process async job queue using asyncio.create_task to drive ingest jobs and an in-memory dict for status tracking; placeholder for future SQS replacement.",
       "tags": [
         "queue",
@@ -210,7 +210,7 @@
       "id": "class:queue_.py:LocalQueue",
       "type": "class",
       "name": "LocalQueue",
-      "filePath": "queue_.py",
+      "filePath": "src/rag_pipeline/queue.py",
       "lineRange": [
         49,
         114
@@ -227,7 +227,7 @@
       "id": "class:queue_.py:JobResult",
       "type": "class",
       "name": "JobResult",
-      "filePath": "queue_.py",
+      "filePath": "src/rag_pipeline/queue.py",
       "lineRange": [
         31,
         46
@@ -240,10 +240,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:rag.py",
+      "id": "file:src/rag_pipeline/rag.py",
       "type": "file",
       "name": "rag.py",
-      "filePath": "rag.py",
+      "filePath": "src/rag_pipeline/rag.py",
       "summary": "RAG orchestrator that embeds the query, retrieves top-k chunks via vector search, formats the context, and calls the LLM provider for both blocking and streaming responses.",
       "tags": [
         "rag",
@@ -258,7 +258,7 @@
       "id": "class:rag.py:RAGOrchestrator",
       "type": "class",
       "name": "RAGOrchestrator",
-      "filePath": "rag.py",
+      "filePath": "src/rag_pipeline/rag.py",
       "lineRange": [
         53,
         218
@@ -275,7 +275,7 @@
       "id": "class:rag.py:RAGResponse",
       "type": "class",
       "name": "RAGResponse",
-      "filePath": "rag.py",
+      "filePath": "src/rag_pipeline/rag.py",
       "lineRange": [
         25,
         38
@@ -291,7 +291,7 @@
       "id": "class:rag.py:RAGStreamPrelude",
       "type": "class",
       "name": "RAGStreamPrelude",
-      "filePath": "rag.py",
+      "filePath": "src/rag_pipeline/rag.py",
       "lineRange": [
         42,
         50
@@ -305,10 +305,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:vector_store.py",
+      "id": "file:src/rag_pipeline/vector_store.py",
       "type": "file",
       "name": "vector_store.py",
-      "filePath": "vector_store.py",
+      "filePath": "src/rag_pipeline/vector_store.py",
       "summary": "Async OpenSearch wrapper providing index creation, dedup checks, bulk upsert of chunk vectors, and k-NN search with metadata filtering.",
       "tags": [
         "vector-store",
@@ -322,7 +322,7 @@
       "id": "class:vector_store.py:VectorStore",
       "type": "class",
       "name": "VectorStore",
-      "filePath": "vector_store.py",
+      "filePath": "src/rag_pipeline/vector_store.py",
       "lineRange": [
         52,
         227
@@ -339,7 +339,7 @@
       "id": "class:vector_store.py:ChunkVector",
       "type": "class",
       "name": "ChunkVector",
-      "filePath": "vector_store.py",
+      "filePath": "src/rag_pipeline/vector_store.py",
       "lineRange": [
         15,
         30
@@ -355,7 +355,7 @@
       "id": "class:vector_store.py:SearchResult",
       "type": "class",
       "name": "SearchResult",
-      "filePath": "vector_store.py",
+      "filePath": "src/rag_pipeline/vector_store.py",
       "lineRange": [
         34,
         49
@@ -368,10 +368,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:config.py",
+      "id": "file:src/rag_pipeline/config.py",
       "type": "file",
       "name": "config.py",
-      "filePath": "config.py",
+      "filePath": "src/rag_pipeline/config.py",
       "summary": "Centralized pydantic-settings configuration with provider/model/index defaults and a derive_opensearch_index validator that encodes model+dimensions into the index name.",
       "tags": [
         "config",
@@ -384,7 +384,7 @@
       "id": "class:config.py:Settings",
       "type": "class",
       "name": "Settings",
-      "filePath": "config.py",
+      "filePath": "src/rag_pipeline/config.py",
       "lineRange": [
         39,
         113
@@ -398,10 +398,10 @@
       "complexity": "moderate"
     },
     {
-      "id": "file:cost_estimation.py",
+      "id": "file:src/rag_pipeline/embedding_costs.py",
       "type": "file",
       "name": "cost_estimation.py",
-      "filePath": "cost_estimation.py",
+      "filePath": "src/rag_pipeline/embedding_costs.py",
       "summary": "Lightweight token/cost estimator with provider-specific pricing tables; logs per-job estimates before embedding calls.",
       "tags": [
         "utility",
@@ -415,7 +415,7 @@
       "id": "function:cost_estimation.py:estimate_cost",
       "type": "function",
       "name": "estimate_cost",
-      "filePath": "cost_estimation.py",
+      "filePath": "src/rag_pipeline/embedding_costs.py",
       "lineRange": [
         72,
         94
@@ -432,7 +432,7 @@
       "id": "function:cost_estimation.py:log_cost_estimate",
       "type": "function",
       "name": "log_cost_estimate",
-      "filePath": "cost_estimation.py",
+      "filePath": "src/rag_pipeline/embedding_costs.py",
       "lineRange": [
         97,
         123
@@ -449,7 +449,7 @@
       "id": "function:cost_estimation.py:estimate_tokens",
       "type": "function",
       "name": "estimate_tokens",
-      "filePath": "cost_estimation.py",
+      "filePath": "src/rag_pipeline/embedding_costs.py",
       "lineRange": [
         37,
         47
@@ -689,10 +689,10 @@
       "complexity": "moderate"
     },
     {
-      "id": "file:loaders/__init__.py",
+      "id": "file:src/rag_pipeline/loaders/__init__.py",
       "type": "file",
       "name": "__init__.py",
-      "filePath": "loaders/__init__.py",
+      "filePath": "src/rag_pipeline/loaders/__init__.py",
       "summary": "Loader package barrel that registers file-extension to loader-class mappings via LOADER_REGISTRY and exposes the get_loader_for_file factory which injects Settings into AudioLoader and ImageLoader.",
       "tags": [
         "entry-point",
@@ -704,10 +704,10 @@
       "languageNotes": "Python package barrel using a registry dict pattern; injects Settings only into loaders that need configuration (Audio, Image)."
     },
     {
-      "id": "file:loaders/base.py",
+      "id": "file:src/rag_pipeline/loaders/base.py",
       "type": "file",
       "name": "base.py",
-      "filePath": "loaders/base.py",
+      "filePath": "src/rag_pipeline/loaders/base.py",
       "summary": "Defines the BaseLoader ABC that all concrete loaders must subclass with supported_extensions, loader_name, and load(content, filename) -> str contracts.",
       "tags": [
         "type-definition",
@@ -717,10 +717,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:loaders/audio.py",
+      "id": "file:src/rag_pipeline/loaders/audio.py",
       "type": "file",
       "name": "audio.py",
-      "filePath": "loaders/audio.py",
+      "filePath": "src/rag_pipeline/loaders/audio.py",
       "summary": "AudioLoader transcribes audio files via OpenAI Whisper API or local whisper model, with duration estimation via pydub and automatic API->local fallback on connection errors.",
       "tags": [
         "loader",
@@ -732,10 +732,10 @@
       "languageNotes": "Uses tempfile for binary->path bridging since whisper SDKs require a file path; lazily loads local model on first use."
     },
     {
-      "id": "file:loaders/image.py",
+      "id": "file:src/rag_pipeline/loaders/image.py",
       "type": "file",
       "name": "image.py",
-      "filePath": "loaders/image.py",
+      "filePath": "src/rag_pipeline/loaders/image.py",
       "summary": "ImageLoader performs OCR on images via pytesseract with optional preprocessing (grayscale, contrast enhancement, sharpen filter) for improved text extraction accuracy.",
       "tags": [
         "loader",
@@ -747,10 +747,10 @@
       "languageNotes": "Tesseract pytesseract wrapper silently returns empty text if Tesseract is not installed \u2014 fragile dependency."
     },
     {
-      "id": "file:loaders/json_loader.py",
+      "id": "file:src/rag_pipeline/loaders/json_loader.py",
       "type": "file",
       "name": "json_loader.py",
-      "filePath": "loaders/json_loader.py",
+      "filePath": "src/rag_pipeline/loaders/json_loader.py",
       "summary": "JsonLoader extracts text values recursively from JSON objects/arrays and supports JSONL (line-delimited JSON) via filename extension detection.",
       "tags": [
         "loader",
@@ -761,10 +761,10 @@
       "complexity": "moderate"
     },
     {
-      "id": "file:loaders/markdown.py",
+      "id": "file:src/rag_pipeline/loaders/markdown.py",
       "type": "file",
       "name": "markdown.py",
-      "filePath": "loaders/markdown.py",
+      "filePath": "src/rag_pipeline/loaders/markdown.py",
       "summary": "MarkdownLoader strips Markdown syntax (headers, links, images, code blocks, emphasis) via regex substitutions to produce plain-text suitable for chunking.",
       "tags": [
         "loader",
@@ -774,10 +774,10 @@
       "complexity": "moderate"
     },
     {
-      "id": "file:loaders/pdf.py",
+      "id": "file:src/rag_pipeline/loaders/pdf.py",
       "type": "file",
       "name": "pdf.py",
-      "filePath": "loaders/pdf.py",
+      "filePath": "src/rag_pipeline/loaders/pdf.py",
       "summary": "PdfLoader extracts text from PDF files page-by-page via pypdf; produces garbled output on scanned PDFs (no OCR fallback).",
       "tags": [
         "loader",
@@ -787,10 +787,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:loaders/text.py",
+      "id": "file:src/rag_pipeline/loaders/text.py",
       "type": "file",
       "name": "text.py",
-      "filePath": "loaders/text.py",
+      "filePath": "src/rag_pipeline/loaders/text.py",
       "summary": "TextLoader is the default fallback loader that decodes raw bytes as UTF-8 with replacement; used for unknown extensions.",
       "tags": [
         "loader",
@@ -800,10 +800,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:loaders/web.py",
+      "id": "file:src/rag_pipeline/loaders/web.py",
       "type": "file",
       "name": "web.py",
-      "filePath": "loaders/web.py",
+      "filePath": "src/rag_pipeline/loaders/web.py",
       "summary": "WebLoader extracts main content from HTML pages using trafilatura with a BeautifulSoup fallback for non-article-shaped pages.",
       "tags": [
         "loader",
@@ -814,10 +814,10 @@
       "complexity": "moderate"
     },
     {
-      "id": "file:chunkers/__init__.py",
+      "id": "file:src/rag_pipeline/chunkers/__init__.py",
       "type": "file",
       "name": "__init__.py",
-      "filePath": "chunkers/__init__.py",
+      "filePath": "src/rag_pipeline/chunkers/__init__.py",
       "summary": "Chunker package barrel that re-exports BaseChunker and the five concrete chunker implementations (Fixed, Recursive, Semantic, Sentence, Structured).",
       "tags": [
         "entry-point",
@@ -827,10 +827,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:chunkers/base.py",
+      "id": "file:src/rag_pipeline/chunkers/base.py",
       "type": "file",
       "name": "base.py",
-      "filePath": "chunkers/base.py",
+      "filePath": "src/rag_pipeline/chunkers/base.py",
       "summary": "Defines the BaseChunker ABC with sync chunk(text) and async achunk(text) methods; achunk defaults to delegating to chunk for sync implementations.",
       "tags": [
         "type-definition",
@@ -840,10 +840,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:chunkers/fixed.py",
+      "id": "file:src/rag_pipeline/chunkers/fixed.py",
       "type": "file",
       "name": "fixed.py",
-      "filePath": "chunkers/fixed.py",
+      "filePath": "src/rag_pipeline/chunkers/fixed.py",
       "summary": "FixedSizeChunker splits text into fixed character-sized chunks with configurable overlap; validates size and overlap constraints in the constructor.",
       "tags": [
         "chunker",
@@ -853,10 +853,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:chunkers/recursive.py",
+      "id": "file:src/rag_pipeline/chunkers/recursive.py",
       "type": "file",
       "name": "recursive.py",
-      "filePath": "chunkers/recursive.py",
+      "filePath": "src/rag_pipeline/chunkers/recursive.py",
       "summary": "RecursiveChunker wraps LangChain's RecursiveCharacterTextSplitter to split text on a hierarchy of separators (paragraphs, lines, sentences, words).",
       "tags": [
         "chunker",
@@ -866,10 +866,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:chunkers/semantic.py",
+      "id": "file:src/rag_pipeline/chunkers/semantic.py",
       "type": "file",
       "name": "semantic.py",
-      "filePath": "chunkers/semantic.py",
+      "filePath": "src/rag_pipeline/chunkers/semantic.py",
       "summary": "SemanticChunker groups sentences by embedding-cosine similarity with merging by similarity threshold; async-only \u2014 calling sync chunk() raises NotImplementedError.",
       "tags": [
         "chunker",
@@ -881,10 +881,10 @@
       "languageNotes": "Uses asyncio.to_thread to bridge sync embedding provider into async context; numpy for vector math; falls back to RecursiveChunker for over-sized merged groups."
     },
     {
-      "id": "file:chunkers/sentence.py",
+      "id": "file:src/rag_pipeline/chunkers/sentence.py",
       "type": "file",
       "name": "sentence.py",
-      "filePath": "chunkers/sentence.py",
+      "filePath": "src/rag_pipeline/chunkers/sentence.py",
       "summary": "SentenceChunker uses spaCy en_core_web_sm to detect sentence boundaries and packs sentences into target-sized chunks; lazy-loads the spaCy model.",
       "tags": [
         "chunker",
@@ -896,10 +896,10 @@
       "languageNotes": "Breaks on scanned PDFs where text has no whitespace boundaries \u2014 known fragility documented in CLAUDE.md."
     },
     {
-      "id": "file:chunkers/structured.py",
+      "id": "file:src/rag_pipeline/chunkers/structured.py",
       "type": "file",
       "name": "structured.py",
-      "filePath": "chunkers/structured.py",
+      "filePath": "src/rag_pipeline/chunkers/structured.py",
       "summary": "StructuredChunker auto-detects Markdown vs HTML vs plain text and dispatches to format-aware chunking that respects section/heading boundaries; falls back to RecursiveChunker for plain text.",
       "tags": [
         "chunker",
@@ -913,7 +913,7 @@
       "id": "class:loaders/base.py:BaseLoader",
       "type": "class",
       "name": "BaseLoader",
-      "filePath": "loaders/base.py",
+      "filePath": "src/rag_pipeline/loaders/base.py",
       "lineRange": [
         11,
         48
@@ -930,7 +930,7 @@
       "id": "class:loaders/audio.py:AudioLoader",
       "type": "class",
       "name": "AudioLoader",
-      "filePath": "loaders/audio.py",
+      "filePath": "src/rag_pipeline/loaders/audio.py",
       "lineRange": [
         30,
         199
@@ -947,7 +947,7 @@
       "id": "class:loaders/image.py:ImageLoader",
       "type": "class",
       "name": "ImageLoader",
-      "filePath": "loaders/image.py",
+      "filePath": "src/rag_pipeline/loaders/image.py",
       "lineRange": [
         22,
         119
@@ -964,7 +964,7 @@
       "id": "class:loaders/json_loader.py:JsonLoader",
       "type": "class",
       "name": "JsonLoader",
-      "filePath": "loaders/json_loader.py",
+      "filePath": "src/rag_pipeline/loaders/json_loader.py",
       "lineRange": [
         8,
         80
@@ -981,7 +981,7 @@
       "id": "class:loaders/markdown.py:MarkdownLoader",
       "type": "class",
       "name": "MarkdownLoader",
-      "filePath": "loaders/markdown.py",
+      "filePath": "src/rag_pipeline/loaders/markdown.py",
       "lineRange": [
         8,
         66
@@ -997,7 +997,7 @@
       "id": "class:loaders/pdf.py:PdfLoader",
       "type": "class",
       "name": "PdfLoader",
-      "filePath": "loaders/pdf.py",
+      "filePath": "src/rag_pipeline/loaders/pdf.py",
       "lineRange": [
         10,
         37
@@ -1013,7 +1013,7 @@
       "id": "class:loaders/text.py:TextLoader",
       "type": "class",
       "name": "TextLoader",
-      "filePath": "loaders/text.py",
+      "filePath": "src/rag_pipeline/loaders/text.py",
       "lineRange": [
         6,
         31
@@ -1030,7 +1030,7 @@
       "id": "class:loaders/web.py:WebLoader",
       "type": "class",
       "name": "WebLoader",
-      "filePath": "loaders/web.py",
+      "filePath": "src/rag_pipeline/loaders/web.py",
       "lineRange": [
         16,
         71
@@ -1047,7 +1047,7 @@
       "id": "class:chunkers/base.py:BaseChunker",
       "type": "class",
       "name": "BaseChunker",
-      "filePath": "chunkers/base.py",
+      "filePath": "src/rag_pipeline/chunkers/base.py",
       "lineRange": [
         6,
         31
@@ -1064,7 +1064,7 @@
       "id": "class:chunkers/fixed.py:FixedSizeChunker",
       "type": "class",
       "name": "FixedSizeChunker",
-      "filePath": "chunkers/fixed.py",
+      "filePath": "src/rag_pipeline/chunkers/fixed.py",
       "lineRange": [
         32,
         75
@@ -1080,7 +1080,7 @@
       "id": "class:chunkers/recursive.py:RecursiveChunker",
       "type": "class",
       "name": "RecursiveChunker",
-      "filePath": "chunkers/recursive.py",
+      "filePath": "src/rag_pipeline/chunkers/recursive.py",
       "lineRange": [
         26,
         59
@@ -1097,7 +1097,7 @@
       "id": "class:chunkers/semantic.py:SemanticChunker",
       "type": "class",
       "name": "SemanticChunker",
-      "filePath": "chunkers/semantic.py",
+      "filePath": "src/rag_pipeline/chunkers/semantic.py",
       "lineRange": [
         38,
         142
@@ -1115,7 +1115,7 @@
       "id": "class:chunkers/sentence.py:SentenceChunker",
       "type": "class",
       "name": "SentenceChunker",
-      "filePath": "chunkers/sentence.py",
+      "filePath": "src/rag_pipeline/chunkers/sentence.py",
       "lineRange": [
         24,
         116
@@ -1133,7 +1133,7 @@
       "id": "class:chunkers/structured.py:StructuredChunker",
       "type": "class",
       "name": "StructuredChunker",
-      "filePath": "chunkers/structured.py",
+      "filePath": "src/rag_pipeline/chunkers/structured.py",
       "lineRange": [
         38,
         139
@@ -1151,7 +1151,7 @@
       "id": "function:loaders/__init__.py:get_loader_for_file",
       "type": "function",
       "name": "get_loader_for_file",
-      "filePath": "loaders/__init__.py",
+      "filePath": "src/rag_pipeline/loaders/__init__.py",
       "lineRange": [
         67,
         107
@@ -1165,10 +1165,10 @@
       "complexity": "moderate"
     },
     {
-      "id": "file:embedding_providers/__init__.py",
+      "id": "file:src/rag_pipeline/embedding_providers/__init__.py",
       "type": "file",
       "name": "__init__.py",
-      "filePath": "embedding_providers/__init__.py",
+      "filePath": "src/rag_pipeline/embedding_providers/__init__.py",
       "summary": "Embedding providers package entry point that defines EmbeddingProviderFactory dispatching to Local, OpenAI, or Bedrock implementations based on Settings.",
       "tags": [
         "entry-point",
@@ -1182,7 +1182,7 @@
       "id": "class:embedding_providers/__init__.py:EmbeddingProviderFactory",
       "type": "class",
       "name": "EmbeddingProviderFactory",
-      "filePath": "embedding_providers/__init__.py",
+      "filePath": "src/rag_pipeline/embedding_providers/__init__.py",
       "lineRange": [
         14,
         57
@@ -1196,10 +1196,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:embedding_providers/base.py",
+      "id": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "file",
       "name": "base.py",
-      "filePath": "embedding_providers/base.py",
+      "filePath": "src/rag_pipeline/embedding_providers/base.py",
       "summary": "Defines the EmbeddingProvider abstract base class with provider_name, dimensions, and embed contracts that all embedding implementations must satisfy.",
       "tags": [
         "abstract-class",
@@ -1212,7 +1212,7 @@
       "id": "class:embedding_providers/base.py:EmbeddingProvider",
       "type": "class",
       "name": "EmbeddingProvider",
-      "filePath": "embedding_providers/base.py",
+      "filePath": "src/rag_pipeline/embedding_providers/base.py",
       "lineRange": [
         6,
         42
@@ -1226,10 +1226,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:embedding_providers/bedrock_provider.py",
+      "id": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "type": "file",
       "name": "bedrock_provider.py",
-      "filePath": "embedding_providers/bedrock_provider.py",
+      "filePath": "src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "summary": "AWS Bedrock embedding provider using boto3 to invoke Titan/Cohere embedding models one document at a time.",
       "tags": [
         "embeddings",
@@ -1243,7 +1243,7 @@
       "id": "class:embedding_providers/bedrock_provider.py:BedrockProvider",
       "type": "class",
       "name": "BedrockProvider",
-      "filePath": "embedding_providers/bedrock_provider.py",
+      "filePath": "src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "lineRange": [
         13,
         65
@@ -1257,10 +1257,10 @@
       "complexity": "moderate"
     },
     {
-      "id": "file:embedding_providers/local_provider.py",
+      "id": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "type": "file",
       "name": "local_provider.py",
-      "filePath": "embedding_providers/local_provider.py",
+      "filePath": "src/rag_pipeline/embedding_providers/local_provider.py",
       "summary": "Local embedding provider that wraps sentence-transformers SentenceTransformer for offline/dev use without external API calls.",
       "tags": [
         "embeddings",
@@ -1273,7 +1273,7 @@
       "id": "class:embedding_providers/local_provider.py:LocalProvider",
       "type": "class",
       "name": "LocalProvider",
-      "filePath": "embedding_providers/local_provider.py",
+      "filePath": "src/rag_pipeline/embedding_providers/local_provider.py",
       "lineRange": [
         8,
         40
@@ -1287,10 +1287,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:embedding_providers/openai_provider.py",
+      "id": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
       "type": "file",
       "name": "openai_provider.py",
-      "filePath": "embedding_providers/openai_provider.py",
+      "filePath": "src/rag_pipeline/embedding_providers/openai_provider.py",
       "summary": "OpenAI embeddings provider that calls the embeddings API with the configured model and api_key from Settings.",
       "tags": [
         "embeddings",
@@ -1303,7 +1303,7 @@
       "id": "class:embedding_providers/openai_provider.py:OpenAIProvider",
       "type": "class",
       "name": "OpenAIProvider",
-      "filePath": "embedding_providers/openai_provider.py",
+      "filePath": "src/rag_pipeline/embedding_providers/openai_provider.py",
       "lineRange": [
         10,
         51
@@ -1316,10 +1316,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:llm_providers/__init__.py",
+      "id": "file:src/rag_pipeline/llm_providers/__init__.py",
       "type": "file",
       "name": "__init__.py",
-      "filePath": "llm_providers/__init__.py",
+      "filePath": "src/rag_pipeline/llm_providers/__init__.py",
       "summary": "LLM providers package entry point exposing LLMProviderFactory which dispatches to Anthropic, OpenAI, or Bedrock generation backends.",
       "tags": [
         "entry-point",
@@ -1333,7 +1333,7 @@
       "id": "class:llm_providers/__init__.py:LLMProviderFactory",
       "type": "class",
       "name": "LLMProviderFactory",
-      "filePath": "llm_providers/__init__.py",
+      "filePath": "src/rag_pipeline/llm_providers/__init__.py",
       "lineRange": [
         10,
         46
@@ -1347,10 +1347,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:llm_providers/base.py",
+      "id": "file:src/rag_pipeline/llm_providers/base.py",
       "type": "file",
       "name": "base.py",
-      "filePath": "llm_providers/base.py",
+      "filePath": "src/rag_pipeline/llm_providers/base.py",
       "summary": "Defines BaseLLMProvider ABC with sync generate() and async stream() contracts plus provider_name/model metadata properties.",
       "tags": [
         "abstract-class",
@@ -1364,7 +1364,7 @@
       "id": "class:llm_providers/base.py:BaseLLMProvider",
       "type": "class",
       "name": "BaseLLMProvider",
-      "filePath": "llm_providers/base.py",
+      "filePath": "src/rag_pipeline/llm_providers/base.py",
       "lineRange": [
         7,
         62
@@ -1378,10 +1378,10 @@
       "complexity": "simple"
     },
     {
-      "id": "file:llm_providers/anthropic.py",
+      "id": "file:src/rag_pipeline/llm_providers/anthropic.py",
       "type": "file",
       "name": "anthropic.py",
-      "filePath": "llm_providers/anthropic.py",
+      "filePath": "src/rag_pipeline/llm_providers/anthropic.py",
       "summary": "Anthropic Claude provider implementing generate() and stream() with typed exception handling for APIConnectionError mapped to ConnectionError/RuntimeError.",
       "tags": [
         "llm",
@@ -1395,7 +1395,7 @@
       "id": "class:llm_providers/anthropic.py:AnthropicProvider",
       "type": "class",
       "name": "AnthropicProvider",
-      "filePath": "llm_providers/anthropic.py",
+      "filePath": "src/rag_pipeline/llm_providers/anthropic.py",
       "lineRange": [
         11,
         120
@@ -1409,10 +1409,10 @@
       "complexity": "moderate"
     },
     {
-      "id": "file:llm_providers/bedrock.py",
+      "id": "file:src/rag_pipeline/llm_providers/bedrock.py",
       "type": "file",
       "name": "bedrock.py",
-      "filePath": "llm_providers/bedrock.py",
+      "filePath": "src/rag_pipeline/llm_providers/bedrock.py",
       "summary": "AWS Bedrock LLM provider invoking Claude/Titan models through invoke_model and invoke_model_with_response_stream with ClientError handling.",
       "tags": [
         "llm",
@@ -1426,7 +1426,7 @@
       "id": "class:llm_providers/bedrock.py:BedrockProvider",
       "type": "class",
       "name": "BedrockProvider",
-      "filePath": "llm_providers/bedrock.py",
+      "filePath": "src/rag_pipeline/llm_providers/bedrock.py",
       "lineRange": [
         12,
         144
@@ -1441,10 +1441,10 @@
       "complexity": "complex"
     },
     {
-      "id": "file:llm_providers/openai.py",
+      "id": "file:src/rag_pipeline/llm_providers/openai.py",
       "type": "file",
       "name": "openai.py",
-      "filePath": "llm_providers/openai.py",
+      "filePath": "src/rag_pipeline/llm_providers/openai.py",
       "summary": "OpenAI chat completions provider supporting both sync generate() and streaming via the chat.completions API with typed APIConnectionError handling.",
       "tags": [
         "llm",
@@ -1457,7 +1457,7 @@
       "id": "class:llm_providers/openai.py:OpenAIProvider",
       "type": "class",
       "name": "OpenAIProvider",
-      "filePath": "llm_providers/openai.py",
+      "filePath": "src/rag_pipeline/llm_providers/openai.py",
       "lineRange": [
         11,
         127
@@ -2967,217 +2967,217 @@
   ],
   "edges": [
     {
-      "source": "file:app.py",
-      "target": "file:config.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:queue_.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/queue.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:rag.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/rag.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:chunkers/fixed.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/chunkers/fixed.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:chunkers/recursive.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/chunkers/recursive.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:chunkers/semantic.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/chunkers/semantic.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:chunkers/sentence.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/chunkers/sentence.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:chunkers/structured.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/chunkers/structured.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:embedding_providers/__init__.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/embedding_providers/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
-      "target": "file:llm_providers/__init__.py",
+      "source": "file:src/rag_pipeline/app.py",
+      "target": "file:src/rag_pipeline/llm_providers/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "function:app.py:_build_chunker",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "function:app.py:create_app",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "class:app.py:QueryRequest",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "class:app.py:QueryResponse",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "function:app.py:create_app",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "class:app.py:QueryRequest",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "class:app.py:QueryResponse",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:pipeline.py",
-      "target": "file:config.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:pipeline.py",
-      "target": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
+      "target": "file:src/rag_pipeline/embedding_costs.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:pipeline.py",
-      "target": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:pipeline.py",
-      "target": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
+      "target": "file:src/rag_pipeline/chunkers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:pipeline.py",
-      "target": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:pipeline.py",
-      "target": "file:loaders/__init__.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
+      "target": "file:src/rag_pipeline/loaders/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "function:pipeline.py:ingest",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "function:pipeline.py:load_document",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "function:pipeline.py:_embed_with_retry",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "class:pipeline.py:IngestionResult",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "function:pipeline.py:ingest",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "function:pipeline.py:load_document",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "class:pipeline.py:IngestionResult",
       "type": "exports",
       "direction": "forward",
@@ -3191,63 +3191,63 @@
       "weight": 0.8
     },
     {
-      "source": "file:queue_.py",
-      "target": "file:config.py",
+      "source": "file:src/rag_pipeline/queue.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:queue_.py",
-      "target": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/queue.py",
+      "target": "file:src/rag_pipeline/pipeline.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:queue_.py",
-      "target": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/queue.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:queue_.py",
-      "target": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/queue.py",
+      "target": "file:src/rag_pipeline/chunkers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:queue_.py",
-      "target": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/queue.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:queue_.py",
+      "source": "file:src/rag_pipeline/queue.py",
       "target": "class:queue_.py:LocalQueue",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:queue_.py",
+      "source": "file:src/rag_pipeline/queue.py",
       "target": "class:queue_.py:JobResult",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:queue_.py",
+      "source": "file:src/rag_pipeline/queue.py",
       "target": "class:queue_.py:LocalQueue",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:queue_.py",
+      "source": "file:src/rag_pipeline/queue.py",
       "target": "class:queue_.py:JobResult",
       "type": "exports",
       "direction": "forward",
@@ -3261,161 +3261,161 @@
       "weight": 0.8
     },
     {
-      "source": "file:rag.py",
-      "target": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/rag.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:rag.py",
-      "target": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/rag.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:rag.py",
-      "target": "file:llm_providers/base.py",
+      "source": "file:src/rag_pipeline/rag.py",
+      "target": "file:src/rag_pipeline/llm_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "class:rag.py:RAGOrchestrator",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "class:rag.py:RAGResponse",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "class:rag.py:RAGStreamPrelude",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "class:rag.py:RAGOrchestrator",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "class:rag.py:RAGResponse",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "class:rag.py:RAGStreamPrelude",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "class:vector_store.py:VectorStore",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "class:vector_store.py:ChunkVector",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "class:vector_store.py:SearchResult",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "class:vector_store.py:VectorStore",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "class:vector_store.py:ChunkVector",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "class:vector_store.py:SearchResult",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:config.py",
+      "source": "file:src/rag_pipeline/config.py",
       "target": "class:config.py:Settings",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:config.py",
+      "source": "file:src/rag_pipeline/config.py",
       "target": "class:config.py:Settings",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/embedding_costs.py",
       "target": "function:cost_estimation.py:estimate_cost",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/embedding_costs.py",
       "target": "function:cost_estimation.py:log_cost_estimate",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/embedding_costs.py",
       "target": "function:cost_estimation.py:estimate_tokens",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/embedding_costs.py",
       "target": "function:cost_estimation.py:estimate_cost",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/embedding_costs.py",
       "target": "function:cost_estimation.py:log_cost_estimate",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/embedding_costs.py",
       "target": "function:cost_estimation.py:estimate_tokens",
       "type": "exports",
       "direction": "forward",
@@ -3423,28 +3423,28 @@
     },
     {
       "source": "file:embedding_comparison.py",
-      "target": "file:embedding_providers/base.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "file:embedding_comparison.py",
-      "target": "file:embedding_providers/bedrock_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "file:embedding_comparison.py",
-      "target": "file:embedding_providers/local_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "file:embedding_comparison.py",
-      "target": "file:embedding_providers/openai_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
@@ -3472,35 +3472,35 @@
     },
     {
       "source": "file:smoke_test_day1.py",
-      "target": "file:config.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "file:smoke_test_day1.py",
-      "target": "file:vector_store.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "file:smoke_test_day1.py",
-      "target": "file:chunkers/__init__.py",
+      "target": "file:src/rag_pipeline/chunkers/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "file:smoke_test_day1.py",
-      "target": "file:embedding_providers/__init__.py",
+      "target": "file:src/rag_pipeline/embedding_providers/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "file:smoke_test_day1.py",
-      "target": "file:llm_providers/__init__.py",
+      "target": "file:src/rag_pipeline/llm_providers/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
@@ -3514,21 +3514,21 @@
     },
     {
       "source": "config:pyproject.toml",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "configures",
       "direction": "forward",
       "weight": 0.6
     },
     {
       "source": "config:pyproject.toml",
-      "target": "file:pipeline.py",
+      "target": "file:src/rag_pipeline/pipeline.py",
       "type": "configures",
       "direction": "forward",
       "weight": 0.6
     },
     {
       "source": "config:.env.example",
-      "target": "file:config.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "configures",
       "direction": "forward",
       "weight": 0.6
@@ -3542,105 +3542,105 @@
     },
     {
       "source": "document:README.md",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:README.md",
-      "target": "file:pipeline.py",
+      "target": "file:src/rag_pipeline/pipeline.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:README.md",
-      "target": "file:rag.py",
+      "target": "file:src/rag_pipeline/rag.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:CLAUDE.md",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:CLAUDE.md",
-      "target": "file:pipeline.py",
+      "target": "file:src/rag_pipeline/pipeline.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:CLAUDE.md",
-      "target": "file:config.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:docs/architecture.md",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:docs/architecture.md",
-      "target": "file:pipeline.py",
+      "target": "file:src/rag_pipeline/pipeline.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:docs/architecture.md",
-      "target": "file:rag.py",
+      "target": "file:src/rag_pipeline/rag.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:docs/architecture.md",
-      "target": "file:vector_store.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:docs/architecture.md",
-      "target": "file:config.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:docs/PHASE-4-DESIGN.md",
-      "target": "file:queue_.py",
+      "target": "file:src/rag_pipeline/queue.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:docs/PHASE-4-DESIGN.md",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:TESTING.md",
-      "target": "file:rag.py",
+      "target": "file:src/rag_pipeline/rag.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:TESTING.md",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "documents",
       "direction": "forward",
       "weight": 0.5
@@ -3653,112 +3653,112 @@
       "weight": 0.5
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:config.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:loaders/audio.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/audio.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:loaders/image.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/image.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:loaders/json_loader.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/json_loader.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:loaders/markdown.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/markdown.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:loaders/pdf.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/pdf.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:loaders/text.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/text.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
-      "target": "file:loaders/web.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/web.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
       "target": "function:loaders/__init__.py:get_loader_for_file",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/__init__.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
       "target": "function:loaders/__init__.py:get_loader_for_file",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/base.py",
       "target": "class:loaders/base.py:BaseLoader",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/base.py",
       "target": "class:loaders/base.py:BaseLoader",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:loaders/audio.py",
-      "target": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/audio.py",
+      "target": "file:src/rag_pipeline/loaders/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/audio.py",
+      "source": "file:src/rag_pipeline/loaders/audio.py",
       "target": "class:loaders/audio.py:AudioLoader",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/audio.py",
+      "source": "file:src/rag_pipeline/loaders/audio.py",
       "target": "class:loaders/audio.py:AudioLoader",
       "type": "exports",
       "direction": "forward",
@@ -3772,21 +3772,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:loaders/image.py",
-      "target": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/image.py",
+      "target": "file:src/rag_pipeline/loaders/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/image.py",
+      "source": "file:src/rag_pipeline/loaders/image.py",
       "target": "class:loaders/image.py:ImageLoader",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/image.py",
+      "source": "file:src/rag_pipeline/loaders/image.py",
       "target": "class:loaders/image.py:ImageLoader",
       "type": "exports",
       "direction": "forward",
@@ -3800,21 +3800,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:loaders/json_loader.py",
-      "target": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/json_loader.py",
+      "target": "file:src/rag_pipeline/loaders/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/json_loader.py",
+      "source": "file:src/rag_pipeline/loaders/json_loader.py",
       "target": "class:loaders/json_loader.py:JsonLoader",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/json_loader.py",
+      "source": "file:src/rag_pipeline/loaders/json_loader.py",
       "target": "class:loaders/json_loader.py:JsonLoader",
       "type": "exports",
       "direction": "forward",
@@ -3828,21 +3828,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:loaders/markdown.py",
-      "target": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/markdown.py",
+      "target": "file:src/rag_pipeline/loaders/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/markdown.py",
+      "source": "file:src/rag_pipeline/loaders/markdown.py",
       "target": "class:loaders/markdown.py:MarkdownLoader",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/markdown.py",
+      "source": "file:src/rag_pipeline/loaders/markdown.py",
       "target": "class:loaders/markdown.py:MarkdownLoader",
       "type": "exports",
       "direction": "forward",
@@ -3856,21 +3856,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:loaders/pdf.py",
-      "target": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/pdf.py",
+      "target": "file:src/rag_pipeline/loaders/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/pdf.py",
+      "source": "file:src/rag_pipeline/loaders/pdf.py",
       "target": "class:loaders/pdf.py:PdfLoader",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/pdf.py",
+      "source": "file:src/rag_pipeline/loaders/pdf.py",
       "target": "class:loaders/pdf.py:PdfLoader",
       "type": "exports",
       "direction": "forward",
@@ -3884,21 +3884,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:loaders/text.py",
-      "target": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/text.py",
+      "target": "file:src/rag_pipeline/loaders/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/text.py",
+      "source": "file:src/rag_pipeline/loaders/text.py",
       "target": "class:loaders/text.py:TextLoader",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/text.py",
+      "source": "file:src/rag_pipeline/loaders/text.py",
       "target": "class:loaders/text.py:TextLoader",
       "type": "exports",
       "direction": "forward",
@@ -3912,21 +3912,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:loaders/web.py",
-      "target": "file:loaders/base.py",
+      "source": "file:src/rag_pipeline/loaders/web.py",
+      "target": "file:src/rag_pipeline/loaders/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/web.py",
+      "source": "file:src/rag_pipeline/loaders/web.py",
       "target": "class:loaders/web.py:WebLoader",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:loaders/web.py",
+      "source": "file:src/rag_pipeline/loaders/web.py",
       "target": "class:loaders/web.py:WebLoader",
       "type": "exports",
       "direction": "forward",
@@ -3940,77 +3940,77 @@
       "weight": 0.9
     },
     {
-      "source": "file:chunkers/__init__.py",
-      "target": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/__init__.py",
+      "target": "file:src/rag_pipeline/chunkers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/__init__.py",
-      "target": "file:chunkers/fixed.py",
+      "source": "file:src/rag_pipeline/chunkers/__init__.py",
+      "target": "file:src/rag_pipeline/chunkers/fixed.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/__init__.py",
-      "target": "file:chunkers/recursive.py",
+      "source": "file:src/rag_pipeline/chunkers/__init__.py",
+      "target": "file:src/rag_pipeline/chunkers/recursive.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/__init__.py",
-      "target": "file:chunkers/semantic.py",
+      "source": "file:src/rag_pipeline/chunkers/__init__.py",
+      "target": "file:src/rag_pipeline/chunkers/semantic.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/__init__.py",
-      "target": "file:chunkers/sentence.py",
+      "source": "file:src/rag_pipeline/chunkers/__init__.py",
+      "target": "file:src/rag_pipeline/chunkers/sentence.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/__init__.py",
-      "target": "file:chunkers/structured.py",
+      "source": "file:src/rag_pipeline/chunkers/__init__.py",
+      "target": "file:src/rag_pipeline/chunkers/structured.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/base.py",
       "target": "class:chunkers/base.py:BaseChunker",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/base.py",
       "target": "class:chunkers/base.py:BaseChunker",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:chunkers/fixed.py",
-      "target": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/fixed.py",
+      "target": "file:src/rag_pipeline/chunkers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/fixed.py",
+      "source": "file:src/rag_pipeline/chunkers/fixed.py",
       "target": "class:chunkers/fixed.py:FixedSizeChunker",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:chunkers/fixed.py",
+      "source": "file:src/rag_pipeline/chunkers/fixed.py",
       "target": "class:chunkers/fixed.py:FixedSizeChunker",
       "type": "exports",
       "direction": "forward",
@@ -4024,21 +4024,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:chunkers/recursive.py",
-      "target": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/recursive.py",
+      "target": "file:src/rag_pipeline/chunkers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/recursive.py",
+      "source": "file:src/rag_pipeline/chunkers/recursive.py",
       "target": "class:chunkers/recursive.py:RecursiveChunker",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:chunkers/recursive.py",
+      "source": "file:src/rag_pipeline/chunkers/recursive.py",
       "target": "class:chunkers/recursive.py:RecursiveChunker",
       "type": "exports",
       "direction": "forward",
@@ -4052,42 +4052,42 @@
       "weight": 0.9
     },
     {
-      "source": "file:chunkers/semantic.py",
-      "target": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/semantic.py",
+      "target": "file:src/rag_pipeline/chunkers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/semantic.py",
-      "target": "file:chunkers/recursive.py",
+      "source": "file:src/rag_pipeline/chunkers/semantic.py",
+      "target": "file:src/rag_pipeline/chunkers/recursive.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/semantic.py",
-      "target": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/chunkers/semantic.py",
+      "target": "file:src/rag_pipeline/embedding_costs.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/semantic.py",
-      "target": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/semantic.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/semantic.py",
+      "source": "file:src/rag_pipeline/chunkers/semantic.py",
       "target": "class:chunkers/semantic.py:SemanticChunker",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:chunkers/semantic.py",
+      "source": "file:src/rag_pipeline/chunkers/semantic.py",
       "target": "class:chunkers/semantic.py:SemanticChunker",
       "type": "exports",
       "direction": "forward",
@@ -4108,21 +4108,21 @@
       "weight": 0.6
     },
     {
-      "source": "file:chunkers/sentence.py",
-      "target": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/sentence.py",
+      "target": "file:src/rag_pipeline/chunkers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/sentence.py",
+      "source": "file:src/rag_pipeline/chunkers/sentence.py",
       "target": "class:chunkers/sentence.py:SentenceChunker",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:chunkers/sentence.py",
+      "source": "file:src/rag_pipeline/chunkers/sentence.py",
       "target": "class:chunkers/sentence.py:SentenceChunker",
       "type": "exports",
       "direction": "forward",
@@ -4136,28 +4136,28 @@
       "weight": 0.9
     },
     {
-      "source": "file:chunkers/structured.py",
-      "target": "file:chunkers/base.py",
+      "source": "file:src/rag_pipeline/chunkers/structured.py",
+      "target": "file:src/rag_pipeline/chunkers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/structured.py",
-      "target": "file:chunkers/recursive.py",
+      "source": "file:src/rag_pipeline/chunkers/structured.py",
+      "target": "file:src/rag_pipeline/chunkers/recursive.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/structured.py",
+      "source": "file:src/rag_pipeline/chunkers/structured.py",
       "target": "class:chunkers/structured.py:StructuredChunker",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:chunkers/structured.py",
+      "source": "file:src/rag_pipeline/chunkers/structured.py",
       "target": "class:chunkers/structured.py:StructuredChunker",
       "type": "exports",
       "direction": "forward",
@@ -4178,77 +4178,77 @@
       "weight": 0.6
     },
     {
-      "source": "file:embedding_providers/__init__.py",
-      "target": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/embedding_providers/__init__.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/__init__.py",
-      "target": "file:embedding_providers/bedrock_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/__init__.py",
+      "target": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/__init__.py",
-      "target": "file:embedding_providers/local_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/__init__.py",
+      "target": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/__init__.py",
-      "target": "file:embedding_providers/openai_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/__init__.py",
+      "target": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/__init__.py",
+      "source": "file:src/rag_pipeline/embedding_providers/__init__.py",
       "target": "class:embedding_providers/__init__.py:EmbeddingProviderFactory",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:embedding_providers/__init__.py",
+      "source": "file:src/rag_pipeline/embedding_providers/__init__.py",
       "target": "class:embedding_providers/__init__.py:EmbeddingProviderFactory",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/embedding_providers/base.py",
       "target": "class:embedding_providers/base.py:EmbeddingProvider",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/embedding_providers/base.py",
       "target": "class:embedding_providers/base.py:EmbeddingProvider",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:embedding_providers/bedrock_provider.py",
-      "target": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/bedrock_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "target": "class:embedding_providers/bedrock_provider.py:BedrockProvider",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:embedding_providers/bedrock_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "target": "class:embedding_providers/bedrock_provider.py:BedrockProvider",
       "type": "exports",
       "direction": "forward",
@@ -4262,21 +4262,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:embedding_providers/local_provider.py",
-      "target": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/embedding_providers/local_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/local_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "target": "class:embedding_providers/local_provider.py:LocalProvider",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:embedding_providers/local_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "target": "class:embedding_providers/local_provider.py:LocalProvider",
       "type": "exports",
       "direction": "forward",
@@ -4290,21 +4290,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:embedding_providers/openai_provider.py",
-      "target": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/openai_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
       "target": "class:embedding_providers/openai_provider.py:OpenAIProvider",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:embedding_providers/openai_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
       "target": "class:embedding_providers/openai_provider.py:OpenAIProvider",
       "type": "exports",
       "direction": "forward",
@@ -4318,77 +4318,77 @@
       "weight": 0.9
     },
     {
-      "source": "file:llm_providers/__init__.py",
-      "target": "file:llm_providers/anthropic.py",
+      "source": "file:src/rag_pipeline/llm_providers/__init__.py",
+      "target": "file:src/rag_pipeline/llm_providers/anthropic.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/__init__.py",
-      "target": "file:llm_providers/base.py",
+      "source": "file:src/rag_pipeline/llm_providers/__init__.py",
+      "target": "file:src/rag_pipeline/llm_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/__init__.py",
-      "target": "file:llm_providers/bedrock.py",
+      "source": "file:src/rag_pipeline/llm_providers/__init__.py",
+      "target": "file:src/rag_pipeline/llm_providers/bedrock.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/__init__.py",
-      "target": "file:llm_providers/openai.py",
+      "source": "file:src/rag_pipeline/llm_providers/__init__.py",
+      "target": "file:src/rag_pipeline/llm_providers/openai.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/__init__.py",
+      "source": "file:src/rag_pipeline/llm_providers/__init__.py",
       "target": "class:llm_providers/__init__.py:LLMProviderFactory",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:llm_providers/__init__.py",
+      "source": "file:src/rag_pipeline/llm_providers/__init__.py",
       "target": "class:llm_providers/__init__.py:LLMProviderFactory",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:llm_providers/base.py",
+      "source": "file:src/rag_pipeline/llm_providers/base.py",
       "target": "class:llm_providers/base.py:BaseLLMProvider",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:llm_providers/base.py",
+      "source": "file:src/rag_pipeline/llm_providers/base.py",
       "target": "class:llm_providers/base.py:BaseLLMProvider",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:llm_providers/anthropic.py",
-      "target": "file:llm_providers/base.py",
+      "source": "file:src/rag_pipeline/llm_providers/anthropic.py",
+      "target": "file:src/rag_pipeline/llm_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/anthropic.py",
+      "source": "file:src/rag_pipeline/llm_providers/anthropic.py",
       "target": "class:llm_providers/anthropic.py:AnthropicProvider",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:llm_providers/anthropic.py",
+      "source": "file:src/rag_pipeline/llm_providers/anthropic.py",
       "target": "class:llm_providers/anthropic.py:AnthropicProvider",
       "type": "exports",
       "direction": "forward",
@@ -4402,21 +4402,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:llm_providers/bedrock.py",
-      "target": "file:llm_providers/base.py",
+      "source": "file:src/rag_pipeline/llm_providers/bedrock.py",
+      "target": "file:src/rag_pipeline/llm_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/bedrock.py",
+      "source": "file:src/rag_pipeline/llm_providers/bedrock.py",
       "target": "class:llm_providers/bedrock.py:BedrockProvider",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:llm_providers/bedrock.py",
+      "source": "file:src/rag_pipeline/llm_providers/bedrock.py",
       "target": "class:llm_providers/bedrock.py:BedrockProvider",
       "type": "exports",
       "direction": "forward",
@@ -4430,21 +4430,21 @@
       "weight": 0.9
     },
     {
-      "source": "file:llm_providers/openai.py",
-      "target": "file:llm_providers/base.py",
+      "source": "file:src/rag_pipeline/llm_providers/openai.py",
+      "target": "file:src/rag_pipeline/llm_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/openai.py",
+      "source": "file:src/rag_pipeline/llm_providers/openai.py",
       "target": "class:llm_providers/openai.py:OpenAIProvider",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "file:llm_providers/openai.py",
+      "source": "file:src/rag_pipeline/llm_providers/openai.py",
       "target": "class:llm_providers/openai.py:OpenAIProvider",
       "type": "exports",
       "direction": "forward",
@@ -4459,34 +4459,34 @@
     },
     {
       "source": "service:docker-compose.yml",
-      "target": "file:vector_store.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "deploys",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "pipeline:.github/workflows/tests.yml",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "triggers",
       "direction": "forward",
       "weight": 0.6
     },
     {
       "source": "file:test_phase2.sh",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
       "source": "file:tests/test_app_query.py",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "file:tests/test_app_query.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4494,13 +4494,13 @@
     },
     {
       "source": "file:tests/test_app_query.py",
-      "target": "file:rag.py",
+      "target": "file:src/rag_pipeline/rag.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "file:tests/test_app_query.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4508,13 +4508,13 @@
     },
     {
       "source": "file:tests/test_app_query.py",
-      "target": "file:vector_store.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "file:tests/test_app_query.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4592,13 +4592,13 @@
     },
     {
       "source": "file:tests/test_app.py",
-      "target": "file:app.py",
+      "target": "file:src/rag_pipeline/app.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:app.py",
+      "source": "file:src/rag_pipeline/app.py",
       "target": "file:tests/test_app.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4606,13 +4606,13 @@
     },
     {
       "source": "file:tests/test_app.py",
-      "target": "file:queue_.py",
+      "target": "file:src/rag_pipeline/queue.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:queue_.py",
+      "source": "file:src/rag_pipeline/queue.py",
       "target": "file:tests/test_app.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4620,13 +4620,13 @@
     },
     {
       "source": "file:tests/test_config.py",
-      "target": "file:config.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:config.py",
+      "source": "file:src/rag_pipeline/config.py",
       "target": "file:tests/test_config.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4641,13 +4641,13 @@
     },
     {
       "source": "file:tests/test_cost_estimation.py",
-      "target": "file:cost_estimation.py",
+      "target": "file:src/rag_pipeline/embedding_costs.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:cost_estimation.py",
+      "source": "file:src/rag_pipeline/embedding_costs.py",
       "target": "file:tests/test_cost_estimation.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4655,13 +4655,13 @@
     },
     {
       "source": "file:tests/test_fixed_chunker.py",
-      "target": "file:chunkers/fixed.py",
+      "target": "file:src/rag_pipeline/chunkers/fixed.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/fixed.py",
+      "source": "file:src/rag_pipeline/chunkers/fixed.py",
       "target": "file:tests/test_fixed_chunker.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4683,13 +4683,13 @@
     },
     {
       "source": "file:tests/test_integration.py",
-      "target": "file:embedding_providers/local_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/local_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "target": "file:tests/test_integration.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4697,13 +4697,13 @@
     },
     {
       "source": "file:tests/test_integration.py",
-      "target": "file:rag.py",
+      "target": "file:src/rag_pipeline/rag.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "file:tests/test_integration.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4711,13 +4711,13 @@
     },
     {
       "source": "file:tests/test_integration.py",
-      "target": "file:vector_store.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "file:tests/test_integration.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4774,13 +4774,13 @@
     },
     {
       "source": "file:tests/test_llm_providers.py",
-      "target": "file:llm_providers/__init__.py",
+      "target": "file:src/rag_pipeline/llm_providers/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/__init__.py",
+      "source": "file:src/rag_pipeline/llm_providers/__init__.py",
       "target": "file:tests/test_llm_providers.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4879,13 +4879,13 @@
     },
     {
       "source": "file:tests/test_pipeline.py",
-      "target": "file:config.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:config.py",
+      "source": "file:src/rag_pipeline/config.py",
       "target": "file:tests/test_pipeline.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4893,13 +4893,13 @@
     },
     {
       "source": "file:tests/test_pipeline.py",
-      "target": "file:pipeline.py",
+      "target": "file:src/rag_pipeline/pipeline.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "file:tests/test_pipeline.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4942,13 +4942,13 @@
     },
     {
       "source": "file:tests/test_providers.py",
-      "target": "file:embedding_providers/bedrock_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/bedrock_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
       "target": "file:tests/test_providers.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4956,13 +4956,13 @@
     },
     {
       "source": "file:tests/test_providers.py",
-      "target": "file:embedding_providers/local_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/local_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/local_provider.py",
       "target": "file:tests/test_providers.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4970,13 +4970,13 @@
     },
     {
       "source": "file:tests/test_providers.py",
-      "target": "file:embedding_providers/openai_provider.py",
+      "target": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/openai_provider.py",
+      "source": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
       "target": "file:tests/test_providers.py",
       "type": "tested_by",
       "direction": "forward",
@@ -4991,13 +4991,13 @@
     },
     {
       "source": "file:tests/test_queue.py",
-      "target": "file:config.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:config.py",
+      "source": "file:src/rag_pipeline/config.py",
       "target": "file:tests/test_queue.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5005,13 +5005,13 @@
     },
     {
       "source": "file:tests/test_queue.py",
-      "target": "file:pipeline.py",
+      "target": "file:src/rag_pipeline/pipeline.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:pipeline.py",
+      "source": "file:src/rag_pipeline/pipeline.py",
       "target": "file:tests/test_queue.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5019,13 +5019,13 @@
     },
     {
       "source": "file:tests/test_queue.py",
-      "target": "file:queue_.py",
+      "target": "file:src/rag_pipeline/queue.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:queue_.py",
+      "source": "file:src/rag_pipeline/queue.py",
       "target": "file:tests/test_queue.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5047,13 +5047,13 @@
     },
     {
       "source": "file:tests/test_rag.py",
-      "target": "file:rag.py",
+      "target": "file:src/rag_pipeline/rag.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:rag.py",
+      "source": "file:src/rag_pipeline/rag.py",
       "target": "file:tests/test_rag.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5061,13 +5061,13 @@
     },
     {
       "source": "file:tests/test_rag.py",
-      "target": "file:vector_store.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "file:tests/test_rag.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5103,13 +5103,13 @@
     },
     {
       "source": "file:tests/test_recursive_chunker.py",
-      "target": "file:chunkers/recursive.py",
+      "target": "file:src/rag_pipeline/chunkers/recursive.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/recursive.py",
+      "source": "file:src/rag_pipeline/chunkers/recursive.py",
       "target": "file:tests/test_recursive_chunker.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5124,13 +5124,13 @@
     },
     {
       "source": "file:tests/test_semantic_chunker.py",
-      "target": "file:chunkers/semantic.py",
+      "target": "file:src/rag_pipeline/chunkers/semantic.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/semantic.py",
+      "source": "file:src/rag_pipeline/chunkers/semantic.py",
       "target": "file:tests/test_semantic_chunker.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5138,13 +5138,13 @@
     },
     {
       "source": "file:tests/test_semantic_chunker.py",
-      "target": "file:embedding_providers/base.py",
+      "target": "file:src/rag_pipeline/embedding_providers/base.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/base.py",
+      "source": "file:src/rag_pipeline/embedding_providers/base.py",
       "target": "file:tests/test_semantic_chunker.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5159,13 +5159,13 @@
     },
     {
       "source": "file:tests/test_sentence_chunker.py",
-      "target": "file:chunkers/sentence.py",
+      "target": "file:src/rag_pipeline/chunkers/sentence.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/sentence.py",
+      "source": "file:src/rag_pipeline/chunkers/sentence.py",
       "target": "file:tests/test_sentence_chunker.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5180,13 +5180,13 @@
     },
     {
       "source": "file:tests/test_structured_chunker.py",
-      "target": "file:chunkers/structured.py",
+      "target": "file:src/rag_pipeline/chunkers/structured.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:chunkers/structured.py",
+      "source": "file:src/rag_pipeline/chunkers/structured.py",
       "target": "file:tests/test_structured_chunker.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5208,13 +5208,13 @@
     },
     {
       "source": "file:tests/test_vector_store.py",
-      "target": "file:vector_store.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:vector_store.py",
+      "source": "file:src/rag_pipeline/vector_store.py",
       "target": "file:tests/test_vector_store.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5257,13 +5257,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_audio_loader.py",
-      "target": "file:loaders/audio.py",
+      "target": "file:src/rag_pipeline/loaders/audio.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/audio.py",
+      "source": "file:src/rag_pipeline/loaders/audio.py",
       "target": "file:tests/test_loaders/test_audio_loader.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5278,13 +5278,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_image_loader.py",
-      "target": "file:loaders/image.py",
+      "target": "file:src/rag_pipeline/loaders/image.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/image.py",
+      "source": "file:src/rag_pipeline/loaders/image.py",
       "target": "file:tests/test_loaders/test_image_loader.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5299,13 +5299,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_json_loader.py",
-      "target": "file:loaders/json_loader.py",
+      "target": "file:src/rag_pipeline/loaders/json_loader.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/json_loader.py",
+      "source": "file:src/rag_pipeline/loaders/json_loader.py",
       "target": "file:tests/test_loaders/test_json_loader.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5320,13 +5320,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_loader_factory.py",
-      "target": "file:loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/__init__.py",
+      "source": "file:src/rag_pipeline/loaders/__init__.py",
       "target": "file:tests/test_loaders/test_loader_factory.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5334,13 +5334,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_loader_factory.py",
-      "target": "file:loaders/audio.py",
+      "target": "file:src/rag_pipeline/loaders/audio.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/audio.py",
+      "source": "file:src/rag_pipeline/loaders/audio.py",
       "target": "file:tests/test_loaders/test_loader_factory.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5348,13 +5348,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_loader_factory.py",
-      "target": "file:loaders/image.py",
+      "target": "file:src/rag_pipeline/loaders/image.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/image.py",
+      "source": "file:src/rag_pipeline/loaders/image.py",
       "target": "file:tests/test_loaders/test_loader_factory.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5362,13 +5362,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_loader_factory.py",
-      "target": "file:loaders/json_loader.py",
+      "target": "file:src/rag_pipeline/loaders/json_loader.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/json_loader.py",
+      "source": "file:src/rag_pipeline/loaders/json_loader.py",
       "target": "file:tests/test_loaders/test_loader_factory.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5376,13 +5376,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_loader_factory.py",
-      "target": "file:loaders/markdown.py",
+      "target": "file:src/rag_pipeline/loaders/markdown.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/markdown.py",
+      "source": "file:src/rag_pipeline/loaders/markdown.py",
       "target": "file:tests/test_loaders/test_loader_factory.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5390,13 +5390,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_loader_factory.py",
-      "target": "file:loaders/pdf.py",
+      "target": "file:src/rag_pipeline/loaders/pdf.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/pdf.py",
+      "source": "file:src/rag_pipeline/loaders/pdf.py",
       "target": "file:tests/test_loaders/test_loader_factory.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5404,13 +5404,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_loader_factory.py",
-      "target": "file:loaders/text.py",
+      "target": "file:src/rag_pipeline/loaders/text.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/text.py",
+      "source": "file:src/rag_pipeline/loaders/text.py",
       "target": "file:tests/test_loaders/test_loader_factory.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5418,13 +5418,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_loader_factory.py",
-      "target": "file:loaders/web.py",
+      "target": "file:src/rag_pipeline/loaders/web.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/web.py",
+      "source": "file:src/rag_pipeline/loaders/web.py",
       "target": "file:tests/test_loaders/test_loader_factory.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5439,13 +5439,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_markdown_loader.py",
-      "target": "file:loaders/markdown.py",
+      "target": "file:src/rag_pipeline/loaders/markdown.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/markdown.py",
+      "source": "file:src/rag_pipeline/loaders/markdown.py",
       "target": "file:tests/test_loaders/test_markdown_loader.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5460,13 +5460,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_pdf_loader.py",
-      "target": "file:loaders/pdf.py",
+      "target": "file:src/rag_pipeline/loaders/pdf.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/pdf.py",
+      "source": "file:src/rag_pipeline/loaders/pdf.py",
       "target": "file:tests/test_loaders/test_pdf_loader.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5481,13 +5481,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_text_loader.py",
-      "target": "file:loaders/text.py",
+      "target": "file:src/rag_pipeline/loaders/text.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/text.py",
+      "source": "file:src/rag_pipeline/loaders/text.py",
       "target": "file:tests/test_loaders/test_text_loader.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5502,13 +5502,13 @@
     },
     {
       "source": "file:tests/test_loaders/test_web_loader.py",
-      "target": "file:loaders/web.py",
+      "target": "file:src/rag_pipeline/loaders/web.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:loaders/web.py",
+      "source": "file:src/rag_pipeline/loaders/web.py",
       "target": "file:tests/test_loaders/test_web_loader.py",
       "type": "tested_by",
       "direction": "forward",
@@ -5522,85 +5522,85 @@
       "weight": 1.0
     },
     {
-      "source": "file:embedding_providers/__init__.py",
-      "target": "file:config.py",
+      "source": "file:src/rag_pipeline/embedding_providers/__init__.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/bedrock_provider.py",
-      "target": "file:config.py",
+      "source": "file:src/rag_pipeline/embedding_providers/bedrock_provider.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:embedding_providers/openai_provider.py",
-      "target": "file:config.py",
+      "source": "file:src/rag_pipeline/embedding_providers/openai_provider.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:llm_providers/__init__.py",
-      "target": "file:config.py",
+      "source": "file:src/rag_pipeline/llm_providers/__init__.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
       "source": "file:notebooks/pipeline_walkthrough.ipynb",
-      "target": "file:config.py",
+      "target": "file:src/rag_pipeline/config.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "file:notebooks/pipeline_walkthrough.ipynb",
-      "target": "file:pipeline.py",
+      "target": "file:src/rag_pipeline/pipeline.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "file:notebooks/pipeline_walkthrough.ipynb",
-      "target": "file:rag.py",
+      "target": "file:src/rag_pipeline/rag.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "file:notebooks/pipeline_walkthrough.ipynb",
-      "target": "file:vector_store.py",
+      "target": "file:src/rag_pipeline/vector_store.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "file:notebooks/pipeline_walkthrough.ipynb",
-      "target": "file:loaders/__init__.py",
+      "target": "file:src/rag_pipeline/loaders/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "file:notebooks/pipeline_walkthrough.ipynb",
-      "target": "file:chunkers/recursive.py",
+      "target": "file:src/rag_pipeline/chunkers/recursive.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "file:notebooks/pipeline_walkthrough.ipynb",
-      "target": "file:embedding_providers/__init__.py",
+      "target": "file:src/rag_pipeline/embedding_providers/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "file:notebooks/pipeline_walkthrough.ipynb",
-      "target": "file:llm_providers/__init__.py",
+      "target": "file:src/rag_pipeline/llm_providers/__init__.py",
       "type": "imports",
       "direction": "forward",
       "weight": 0.5

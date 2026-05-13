@@ -37,7 +37,7 @@ FastAPI app exposing ingestion and RAG query endpoints (`/ingest`, `/query`, `/q
 Coordinates `load → chunk → embed → store` (ingestion) and `embed_query → k-NN search → LLM synthesize` (query).
 - **`pipeline.py`** [moderate] — ingestion orchestration with SHA-256 dedup and tenacity retry
 - **`rag.py`** [complex] — query orchestration: embed query, retrieve, format context, LLM synthesize, stream
-- **`queue_.py`** [moderate] — in-process async job queue (`asyncio.create_task` per job)
+- **`queue.py`** [moderate] — in-process async job queue (`asyncio.create_task` per job)
 
 ### 3. Document Loaders
 Pluggable `BaseLoader` implementations dispatched via `LOADER_REGISTRY` (file extension → loader class).
@@ -60,7 +60,7 @@ Two parallel provider trees with factory dispatch.
 
 ### 7. Configuration & Utilities
 - **`config.py`** — pydantic-settings, single source of truth. `MODEL_DIMENSIONS` registry.
-- `cost_estimation.py` — token cost logging per provider/model
+- `embedding_costs.py` — token cost logging per provider/model
 - `scripts/embedding_comparison.py`, `scripts/smoke_test_day1.py`, `scripts/test_phase2.sh` — demo / sanity scripts
 - Project manifests: `pyproject.toml`, `.env.example`, `requirements.in/.txt`
 
@@ -112,7 +112,7 @@ The interactive dashboard at `/understand-anything:understand-dashboard` walks t
 2. **Architecture Deep Dive** — `docs/architecture.md`: component-by-component design + Phase 0 / Phase 4 evolution
 3. **FastAPI Entry Point** — `app.py`: HTTP surface + `create_app()` factory + dependency injection
 4. **Configuration** — `config.py`: every tunable, derived index naming, `MODEL_DIMENSIONS`
-5. **Ingestion Pipeline** — `pipeline.py` + `queue_.py`: linear flow + background jobs
+5. **Ingestion Pipeline** — `pipeline.py` + `queue.py`: linear flow + background jobs
 6. **Loaders** — `BaseLoader` + a representative concrete loader (try `loaders/pdf.py` for simple, `loaders/audio.py` for complex)
 7. **Chunkers** — `BaseChunker` + the 5 strategies (`recursive.py` is the default; `semantic.py` shows async-only)
 8. **Embedding Providers + Factory** — `embedding_providers/__init__.py` (factory) + `base.py` (ABC) + a concrete impl
@@ -163,10 +163,10 @@ Approach these files carefully — they have the most logic and are most likely 
 app.py                         # All HTTP endpoints
 pipeline.py                    # Ingestion orchestration
 rag.py                         # Query orchestration + streaming
-queue_.py                      # In-memory job queue
+queue.py                      # In-memory job queue
 config.py                      # Settings (single source of truth for env)
 vector_store.py                # OpenSearch async client
-cost_estimation.py             # Token cost logging
+embedding_costs.py             # Token cost logging
 loaders/                       # 7 concrete + BaseLoader
 chunkers/                      # 5 concrete + BaseChunker
 embedding_providers/           # 3 concrete + BaseProvider + Factory

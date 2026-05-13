@@ -2,8 +2,24 @@
   "version": "1.0.0",
   "project": {
     "name": "rag-ingestion-pipeline",
-    "languages": ["Python", "Markdown", "TOML", "YAML", "Shell", "JSON"],
-    "frameworks": ["FastAPI", "Pydantic", "OpenSearch", "aiohttp", "Uvicorn", "pytest", "Docker Compose", "GitHub Actions"],
+    "languages": [
+      "Python",
+      "Markdown",
+      "TOML",
+      "YAML",
+      "Shell",
+      "JSON"
+    ],
+    "frameworks": [
+      "FastAPI",
+      "Pydantic",
+      "OpenSearch",
+      "aiohttp",
+      "Uvicorn",
+      "pytest",
+      "Docker Compose",
+      "GitHub Actions"
+    ],
     "description": "Production-grade RAG system that ingests heterogeneous documents (PDF, text, JSON, Markdown, HTML, images, audio), chunks and embeds them, persists vectors in OpenSearch, and serves LLM-synthesized answers with source attribution from retrieved context.",
     "analyzedAt": "2026-05-06T00:00:00Z",
     "gitCommitHash": "0da6bc265f1220522bdc983cc61ca756498c5e43"
@@ -14,12 +30,23 @@
       "type": "domain",
       "name": "Document Ingestion",
       "summary": "Owns the end-to-end pipeline that turns uploaded files into queryable vector records. Handles file intake, deduplication, content extraction, chunking, embedding, and durable persistence, plus job-status tracking for asynchronous processing.",
-      "tags": ["ingestion", "pipeline", "etl", "core"],
+      "tags": [
+        "ingestion",
+        "pipeline",
+        "etl",
+        "core"
+      ],
       "complexity": "complex",
       "domainMeta": {
-        "entities": ["IngestJob", "Document", "Chunk", "Embedding", "JobStatus"],
+        "entities": [
+          "IngestJob",
+          "Document",
+          "Chunk",
+          "Embedding",
+          "JobStatus"
+        ],
         "businessRules": [
-          "document_id is the SHA-256 of the raw file bytes — identical content is deduplicated automatically",
+          "document_id is the SHA-256 of the raw file bytes \u2014 identical content is deduplicated automatically",
           "Unknown extensions silently fall back to TextLoader (binary files may produce garbage)",
           "Switching embedding providers requires full re-ingestion because the index name encodes model + dimensions",
           "Item-level upsert failures raise but successful items are still committed"
@@ -36,10 +63,22 @@
       "type": "domain",
       "name": "RAG Query & Synthesis",
       "summary": "Owns the retrieval-augmented question answering flow. Embeds user questions, performs k-NN search over the vector store, formats retrieved context, calls the configured LLM, and returns an answer with source attribution. Supports both single-shot and Server-Sent-Events streaming responses.",
-      "tags": ["rag", "query", "llm", "retrieval", "core"],
+      "tags": [
+        "rag",
+        "query",
+        "llm",
+        "retrieval",
+        "core"
+      ],
       "complexity": "complex",
       "domainMeta": {
-        "entities": ["Query", "RetrievedChunk", "Answer", "SourceCitation", "StreamEvent"],
+        "entities": [
+          "Query",
+          "RetrievedChunk",
+          "Answer",
+          "SourceCitation",
+          "StreamEvent"
+        ],
         "businessRules": [
           "If vector search returns zero hits, NO_RESULTS_MESSAGE is returned and the LLM is never called (cost + hallucination guard)",
           "Embedding model used at query time MUST match the model used at ingestion (enforced by index name)",
@@ -57,15 +96,25 @@
       "type": "domain",
       "name": "Provider Configuration",
       "summary": "Owns the selection and instantiation of pluggable embedding and LLM providers. Encapsulates factory dispatch, settings validation, model-to-dimension mapping, and credential surfacing so the rest of the system stays provider-agnostic.",
-      "tags": ["configuration", "factory", "providers", "settings"],
+      "tags": [
+        "configuration",
+        "factory",
+        "providers",
+        "settings"
+      ],
       "complexity": "moderate",
       "domainMeta": {
-        "entities": ["Settings", "EmbeddingProviderFactory", "LLMProviderFactory", "ModelDimensions"],
+        "entities": [
+          "Settings",
+          "EmbeddingProviderFactory",
+          "LLMProviderFactory",
+          "ModelDimensions"
+        ],
         "businessRules": [
           "MODEL_DIMENSIONS in config.py is the single source of truth for vector dimensionality",
-          "One provider per deployment — runtime switching is not supported",
+          "One provider per deployment \u2014 runtime switching is not supported",
           "Env vars MUST flow through Settings; modules never read os.environ directly",
-          "Typed SDK exceptions are caught — never string-match exception messages"
+          "Typed SDK exceptions are caught \u2014 never string-match exception messages"
         ],
         "crossDomainInteractions": [
           "Provides embedding/LLM clients to Document Ingestion and RAG Query",
@@ -78,13 +127,23 @@
       "type": "domain",
       "name": "Vector Persistence",
       "summary": "Owns durable storage and retrieval of embeddings in OpenSearch. Manages HNSW index lifecycle, content-hash dedup keys, bulk upsert semantics, and k-NN similarity search used by the query flow.",
-      "tags": ["opensearch", "vectors", "persistence", "knn"],
+      "tags": [
+        "opensearch",
+        "vectors",
+        "persistence",
+        "knn"
+      ],
       "complexity": "moderate",
       "domainMeta": {
-        "entities": ["VectorIndex", "VectorRecord", "BulkUpsertResult", "KnnSearchResult"],
+        "entities": [
+          "VectorIndex",
+          "VectorRecord",
+          "BulkUpsertResult",
+          "KnnSearchResult"
+        ],
         "businessRules": [
           "Index name is derived as embeddings-{model}-{dims} unless explicitly overridden (warning fires)",
-          "Dedup key is SHA-256 of content — upstream extraction changes will not re-ingest existing IDs",
+          "Dedup key is SHA-256 of content \u2014 upstream extraction changes will not re-ingest existing IDs",
           "bulk_upsert raises RuntimeError on any item failure but commits successes"
         ],
         "crossDomainInteractions": [
@@ -99,10 +158,19 @@
       "type": "domain",
       "name": "Ingestion Job Lifecycle",
       "summary": "Owns the asynchronous job model surrounding ingestion: enqueueing, status transitions (pending -> processing -> completed/failed), and external visibility via the status endpoint. Decouples client-facing latency from pipeline work.",
-      "tags": ["jobs", "queue", "lifecycle", "api"],
+      "tags": [
+        "jobs",
+        "queue",
+        "lifecycle",
+        "api"
+      ],
       "complexity": "simple",
       "domainMeta": {
-        "entities": ["Job", "LocalQueue", "JobStatus"],
+        "entities": [
+          "Job",
+          "LocalQueue",
+          "JobStatus"
+        ],
         "businessRules": [
           "Status values are pending | processing | completed | failed",
           "job_id is opaque to clients; document_id is the deterministic SHA-256",
@@ -114,13 +182,16 @@
         ]
       }
     },
-
     {
       "id": "flow:ingest-document",
       "type": "flow",
       "name": "Ingest Document",
       "summary": "Linear pipeline triggered by POST /ingest that hashes the upload, enqueues a job, then loads, chunks, embeds, and persists the document to OpenSearch.",
-      "tags": ["ingestion", "pipeline", "http"],
+      "tags": [
+        "ingestion",
+        "pipeline",
+        "http"
+      ],
       "complexity": "complex",
       "domainMeta": {
         "entryPoint": "POST /ingest",
@@ -132,7 +203,11 @@
       "type": "flow",
       "name": "Answer Query (single-shot)",
       "summary": "Synchronous RAG flow: embeds the question, retrieves top-k chunks via k-NN, formats them into context, calls the LLM, and returns an answer with sources. Short-circuits to NO_RESULTS_MESSAGE on empty retrieval.",
-      "tags": ["rag", "query", "http"],
+      "tags": [
+        "rag",
+        "query",
+        "http"
+      ],
       "complexity": "complex",
       "domainMeta": {
         "entryPoint": "POST /query",
@@ -144,7 +219,12 @@
       "type": "flow",
       "name": "Stream Query (SSE)",
       "summary": "Server-Sent-Events variant of the RAG flow that streams LLM tokens to the client as they are generated, then emits a final sources event.",
-      "tags": ["rag", "query", "streaming", "sse"],
+      "tags": [
+        "rag",
+        "query",
+        "streaming",
+        "sse"
+      ],
       "complexity": "complex",
       "domainMeta": {
         "entryPoint": "POST /query/stream",
@@ -156,7 +236,11 @@
       "type": "flow",
       "name": "Check Ingestion Job Status",
       "summary": "Lookup endpoint that returns current state of an ingestion job (pending | processing | completed | failed) for client-side polling.",
-      "tags": ["jobs", "status", "http"],
+      "tags": [
+        "jobs",
+        "status",
+        "http"
+      ],
       "complexity": "simple",
       "domainMeta": {
         "entryPoint": "GET /ingest/{job_id}",
@@ -168,7 +252,11 @@
       "type": "flow",
       "name": "Bootstrap Providers",
       "summary": "Application-startup flow that loads Settings, resolves model dimensions, and instantiates the configured embedding and LLM provider clients via factories.",
-      "tags": ["configuration", "startup", "factory"],
+      "tags": [
+        "configuration",
+        "startup",
+        "factory"
+      ],
       "complexity": "moderate",
       "domainMeta": {
         "entryPoint": "FastAPI startup / create_app()",
@@ -179,8 +267,12 @@
       "id": "flow:bulk-upsert-vectors",
       "type": "flow",
       "name": "Bulk Upsert Vectors",
-      "summary": "Persistence flow that ensures the embeddings index exists, builds OpenSearch bulk actions keyed by content hash, and executes the bulk request — surfacing item-level failures while keeping successful writes.",
-      "tags": ["opensearch", "persistence", "bulk"],
+      "summary": "Persistence flow that ensures the embeddings index exists, builds OpenSearch bulk actions keyed by content hash, and executes the bulk request \u2014 surfacing item-level failures while keeping successful writes.",
+      "tags": [
+        "opensearch",
+        "persistence",
+        "bulk"
+      ],
       "complexity": "moderate",
       "domainMeta": {
         "entryPoint": "VectorStore.bulk_upsert()",
@@ -192,343 +284,683 @@
       "type": "flow",
       "name": "k-NN Vector Search",
       "summary": "Retrieval flow that builds an OpenSearch k-NN query from a query embedding, executes the search, and maps hits back into chunk records consumed by the RAG flow.",
-      "tags": ["opensearch", "retrieval", "knn"],
+      "tags": [
+        "opensearch",
+        "retrieval",
+        "knn"
+      ],
       "complexity": "simple",
       "domainMeta": {
         "entryPoint": "VectorStore.knn_search()",
         "entryType": "manual"
       }
     },
-
     {
       "id": "step:ingest-document:accept-upload",
       "type": "step",
       "name": "Accept Upload",
       "summary": "FastAPI handler receives the multipart upload on POST /ingest and validates basic request shape.",
-      "tags": ["http", "api"],
+      "tags": [
+        "http",
+        "api"
+      ],
       "complexity": "simple",
-      "filePath": "app.py"
+      "filePath": "src/rag_pipeline/app.py"
     },
     {
       "id": "step:ingest-document:hash-and-dedup",
       "type": "step",
       "name": "Hash & Dedup",
       "summary": "Computes SHA-256 over the raw bytes to derive document_id; identical content is deduplicated downstream by reusing the same id.",
-      "tags": ["dedup", "hashing"],
+      "tags": [
+        "dedup",
+        "hashing"
+      ],
       "complexity": "simple",
-      "filePath": "pipeline.py"
+      "filePath": "src/rag_pipeline/pipeline.py"
     },
     {
       "id": "step:ingest-document:enqueue-job",
       "type": "step",
       "name": "Enqueue Job",
       "summary": "Creates a Job record in pending state and pushes it onto the LocalQueue so the API can return immediately.",
-      "tags": ["queue", "jobs"],
+      "tags": [
+        "queue",
+        "jobs"
+      ],
       "complexity": "simple",
-      "filePath": "app.py"
+      "filePath": "src/rag_pipeline/app.py"
     },
     {
       "id": "step:ingest-document:load-document",
       "type": "step",
       "name": "Load Document",
       "summary": "Dispatches to the appropriate BaseLoader subclass by extension (PDF, text, JSON, Markdown, HTML, image, audio) and extracts raw text.",
-      "tags": ["loaders", "extraction"],
+      "tags": [
+        "loaders",
+        "extraction"
+      ],
       "complexity": "moderate",
-      "filePath": "loaders/__init__.py"
+      "filePath": "src/rag_pipeline/loaders/__init__.py"
     },
     {
       "id": "step:ingest-document:chunk-text",
       "type": "step",
       "name": "Chunk Text",
       "summary": "Applies the configured chunking strategy (fixed, sentence, semantic, recursive, markdown) to split extracted text into embeddable units.",
-      "tags": ["chunkers"],
+      "tags": [
+        "chunkers"
+      ],
       "complexity": "moderate",
-      "filePath": "chunkers/__init__.py"
+      "filePath": "src/rag_pipeline/chunkers/__init__.py"
     },
     {
       "id": "step:ingest-document:embed-chunks",
       "type": "step",
       "name": "Embed Chunks",
       "summary": "Calls the configured embedding provider to convert chunk text into vectors; sync embed() is wrapped in asyncio.to_thread to avoid blocking the event loop.",
-      "tags": ["embeddings", "providers"],
+      "tags": [
+        "embeddings",
+        "providers"
+      ],
       "complexity": "moderate",
-      "filePath": "pipeline.py"
+      "filePath": "src/rag_pipeline/pipeline.py"
     },
     {
       "id": "step:ingest-document:bulk-upsert",
       "type": "step",
       "name": "Bulk Upsert to OpenSearch",
       "summary": "Writes the embedded chunks into the embeddings-{model}-{dims} index using bulk upsert keyed by content hash for idempotency.",
-      "tags": ["opensearch", "persistence"],
+      "tags": [
+        "opensearch",
+        "persistence"
+      ],
       "complexity": "moderate",
-      "filePath": "vector_store.py"
+      "filePath": "src/rag_pipeline/vector_store.py"
     },
     {
       "id": "step:ingest-document:mark-job-complete",
       "type": "step",
       "name": "Mark Job Complete",
       "summary": "Transitions the job record to completed (or failed on exception) so polling clients see the terminal state.",
-      "tags": ["jobs", "lifecycle"],
+      "tags": [
+        "jobs",
+        "lifecycle"
+      ],
       "complexity": "simple",
-      "filePath": "pipeline.py"
+      "filePath": "src/rag_pipeline/pipeline.py"
     },
-
     {
       "id": "step:answer-query:receive-question",
       "type": "step",
       "name": "Receive Question",
       "summary": "FastAPI handler accepts the JSON query payload at POST /query and validates with Pydantic.",
-      "tags": ["http", "api"],
+      "tags": [
+        "http",
+        "api"
+      ],
       "complexity": "simple",
-      "filePath": "app.py"
+      "filePath": "src/rag_pipeline/app.py"
     },
     {
       "id": "step:answer-query:embed-question",
       "type": "step",
       "name": "Embed Question",
       "summary": "Generates a query embedding using the same provider/model used at ingestion time (enforced via index name).",
-      "tags": ["embeddings"],
+      "tags": [
+        "embeddings"
+      ],
       "complexity": "simple",
-      "filePath": "rag.py"
+      "filePath": "src/rag_pipeline/rag.py"
     },
     {
       "id": "step:answer-query:knn-search",
       "type": "step",
       "name": "k-NN Search",
       "summary": "Runs an OpenSearch k-NN query with the question embedding to retrieve the top-k most similar chunks.",
-      "tags": ["retrieval", "opensearch"],
+      "tags": [
+        "retrieval",
+        "opensearch"
+      ],
       "complexity": "simple",
-      "filePath": "vector_store.py"
+      "filePath": "src/rag_pipeline/vector_store.py"
     },
     {
       "id": "step:answer-query:short-circuit-empty",
       "type": "step",
       "name": "Short-circuit on Empty Results",
       "summary": "If retrieval returns zero hits, return NO_RESULTS_MESSAGE immediately and skip the LLM call to avoid hallucination and unnecessary cost.",
-      "tags": ["guardrail", "cost"],
+      "tags": [
+        "guardrail",
+        "cost"
+      ],
       "complexity": "simple",
-      "filePath": "rag.py"
+      "filePath": "src/rag_pipeline/rag.py"
     },
     {
       "id": "step:answer-query:format-context",
       "type": "step",
       "name": "Format Context",
       "summary": "Concatenates retrieved chunks into a prompt-ready context block alongside the user's question.",
-      "tags": ["prompt", "context"],
+      "tags": [
+        "prompt",
+        "context"
+      ],
       "complexity": "simple",
-      "filePath": "rag.py"
+      "filePath": "src/rag_pipeline/rag.py"
     },
     {
       "id": "step:answer-query:llm-generate",
       "type": "step",
       "name": "LLM Generate",
       "summary": "Calls the configured LLM provider's generate() to synthesize an answer from the formatted context.",
-      "tags": ["llm", "generation"],
+      "tags": [
+        "llm",
+        "generation"
+      ],
       "complexity": "moderate",
-      "filePath": "rag.py"
+      "filePath": "src/rag_pipeline/rag.py"
     },
     {
       "id": "step:answer-query:return-answer-with-sources",
       "type": "step",
       "name": "Return Answer with Sources",
       "summary": "Packages the LLM answer plus citations of the retrieved chunks (document_id + score) into the response.",
-      "tags": ["api", "sources"],
+      "tags": [
+        "api",
+        "sources"
+      ],
       "complexity": "simple",
-      "filePath": "app.py"
+      "filePath": "src/rag_pipeline/app.py"
     },
-
     {
       "id": "step:stream-query:open-sse",
       "type": "step",
       "name": "Open SSE Stream",
       "summary": "Establishes the Server-Sent-Events response on POST /query/stream and prepares the event generator.",
-      "tags": ["sse", "streaming"],
+      "tags": [
+        "sse",
+        "streaming"
+      ],
       "complexity": "simple",
-      "filePath": "app.py"
+      "filePath": "src/rag_pipeline/app.py"
     },
     {
       "id": "step:stream-query:retrieve-context",
       "type": "step",
       "name": "Retrieve Context",
       "summary": "Embeds the question and runs k-NN search before token streaming begins, applying the same empty-result short-circuit.",
-      "tags": ["retrieval"],
+      "tags": [
+        "retrieval"
+      ],
       "complexity": "simple",
-      "filePath": "rag.py"
+      "filePath": "src/rag_pipeline/rag.py"
     },
     {
       "id": "step:stream-query:stream-tokens",
       "type": "step",
       "name": "Stream LLM Tokens",
       "summary": "Iterates the LLM provider's async stream() and emits each token as an SSE data event to the client.",
-      "tags": ["llm", "streaming", "sse"],
+      "tags": [
+        "llm",
+        "streaming",
+        "sse"
+      ],
       "complexity": "moderate",
-      "filePath": "rag.py"
+      "filePath": "src/rag_pipeline/rag.py"
     },
     {
       "id": "step:stream-query:emit-sources-event",
       "type": "step",
       "name": "Emit Sources Event",
       "summary": "After the token stream completes, emits a final SSE event containing the source citations for the answer.",
-      "tags": ["sse", "sources"],
+      "tags": [
+        "sse",
+        "sources"
+      ],
       "complexity": "simple",
-      "filePath": "app.py"
+      "filePath": "src/rag_pipeline/app.py"
     },
-
     {
       "id": "step:check-job-status:lookup-job",
       "type": "step",
       "name": "Lookup Job",
       "summary": "Reads the Job record by job_id from the queue/store backing the lifecycle.",
-      "tags": ["jobs"],
+      "tags": [
+        "jobs"
+      ],
       "complexity": "simple",
-      "filePath": "app.py"
+      "filePath": "src/rag_pipeline/app.py"
     },
     {
       "id": "step:check-job-status:return-status",
       "type": "step",
       "name": "Return Status",
       "summary": "Serializes and returns {pending|processing|completed|failed} along with any failure detail.",
-      "tags": ["jobs", "api"],
+      "tags": [
+        "jobs",
+        "api"
+      ],
       "complexity": "simple",
-      "filePath": "app.py"
+      "filePath": "src/rag_pipeline/app.py"
     },
-
     {
       "id": "step:bootstrap-providers:load-settings",
       "type": "step",
       "name": "Load Settings",
       "summary": "Pydantic Settings reads env vars and validates provider selection, credentials, and model names.",
-      "tags": ["settings", "pydantic"],
+      "tags": [
+        "settings",
+        "pydantic"
+      ],
       "complexity": "simple",
-      "filePath": "config.py"
+      "filePath": "src/rag_pipeline/config.py"
     },
     {
       "id": "step:bootstrap-providers:resolve-dimensions",
       "type": "step",
       "name": "Resolve Model Dimensions",
       "summary": "Looks up the embedding model in MODEL_DIMENSIONS to derive vector dimensionality and the OpenSearch index name.",
-      "tags": ["dimensions", "configuration"],
+      "tags": [
+        "dimensions",
+        "configuration"
+      ],
       "complexity": "simple",
-      "filePath": "config.py"
+      "filePath": "src/rag_pipeline/config.py"
     },
     {
       "id": "step:bootstrap-providers:instantiate-clients",
       "type": "step",
       "name": "Instantiate Provider Clients",
       "summary": "EmbeddingProviderFactory and LLMProviderFactory dispatch on the configured provider name to construct concrete clients.",
-      "tags": ["factory", "providers"],
+      "tags": [
+        "factory",
+        "providers"
+      ],
       "complexity": "moderate",
-      "filePath": "embedding_providers/__init__.py"
+      "filePath": "src/rag_pipeline/embedding_providers/__init__.py"
     },
-
     {
       "id": "step:bulk-upsert-vectors:ensure-index",
       "type": "step",
       "name": "Ensure Index",
       "summary": "Creates the embeddings-{model}-{dims} index with HNSW mapping if it does not already exist.",
-      "tags": ["opensearch", "index"],
+      "tags": [
+        "opensearch",
+        "index"
+      ],
       "complexity": "simple",
-      "filePath": "vector_store.py"
+      "filePath": "src/rag_pipeline/vector_store.py"
     },
     {
       "id": "step:bulk-upsert-vectors:build-actions",
       "type": "step",
       "name": "Build Bulk Actions",
       "summary": "Translates chunk + embedding records into OpenSearch bulk upsert actions keyed by SHA-256 content hash.",
-      "tags": ["opensearch", "bulk"],
+      "tags": [
+        "opensearch",
+        "bulk"
+      ],
       "complexity": "simple",
-      "filePath": "vector_store.py"
+      "filePath": "src/rag_pipeline/vector_store.py"
     },
     {
       "id": "step:bulk-upsert-vectors:execute-bulk",
       "type": "step",
       "name": "Execute Bulk Request",
       "summary": "Issues the OpenSearch _bulk request; raises RuntimeError on any item failure while keeping successful writes committed.",
-      "tags": ["opensearch", "persistence"],
+      "tags": [
+        "opensearch",
+        "persistence"
+      ],
       "complexity": "moderate",
-      "filePath": "vector_store.py"
+      "filePath": "src/rag_pipeline/vector_store.py"
     },
-
     {
       "id": "step:knn-search:build-query",
       "type": "step",
       "name": "Build k-NN Query",
       "summary": "Constructs the OpenSearch k-NN query body from a query embedding and the configured top-k.",
-      "tags": ["opensearch", "knn"],
+      "tags": [
+        "opensearch",
+        "knn"
+      ],
       "complexity": "simple",
-      "filePath": "vector_store.py"
+      "filePath": "src/rag_pipeline/vector_store.py"
     },
     {
       "id": "step:knn-search:execute-search",
       "type": "step",
       "name": "Execute Search",
       "summary": "Sends the k-NN search to OpenSearch and receives ranked hits with similarity scores.",
-      "tags": ["opensearch", "retrieval"],
+      "tags": [
+        "opensearch",
+        "retrieval"
+      ],
       "complexity": "simple",
-      "filePath": "vector_store.py"
+      "filePath": "src/rag_pipeline/vector_store.py"
     },
     {
       "id": "step:knn-search:map-hits-to-chunks",
       "type": "step",
       "name": "Map Hits to Chunks",
       "summary": "Transforms OpenSearch hits into chunk records (text, document_id, score) consumed by the RAG flow.",
-      "tags": ["mapping", "retrieval"],
+      "tags": [
+        "mapping",
+        "retrieval"
+      ],
       "complexity": "simple",
-      "filePath": "vector_store.py"
+      "filePath": "src/rag_pipeline/vector_store.py"
     }
   ],
   "edges": [
-    { "source": "domain:document-ingestion", "target": "flow:ingest-document", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
-    { "source": "domain:rag-query", "target": "flow:answer-query", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
-    { "source": "domain:rag-query", "target": "flow:stream-query", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
-    { "source": "domain:job-lifecycle", "target": "flow:check-job-status", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
-    { "source": "domain:provider-configuration", "target": "flow:bootstrap-providers", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
-    { "source": "domain:vector-persistence", "target": "flow:bulk-upsert-vectors", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
-    { "source": "domain:vector-persistence", "target": "flow:knn-search", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
-
-    { "source": "flow:ingest-document", "target": "step:ingest-document:accept-upload", "type": "flow_step", "direction": "forward", "weight": 0.1 },
-    { "source": "flow:ingest-document", "target": "step:ingest-document:hash-and-dedup", "type": "flow_step", "direction": "forward", "weight": 0.2 },
-    { "source": "flow:ingest-document", "target": "step:ingest-document:enqueue-job", "type": "flow_step", "direction": "forward", "weight": 0.3 },
-    { "source": "flow:ingest-document", "target": "step:ingest-document:load-document", "type": "flow_step", "direction": "forward", "weight": 0.4 },
-    { "source": "flow:ingest-document", "target": "step:ingest-document:chunk-text", "type": "flow_step", "direction": "forward", "weight": 0.5 },
-    { "source": "flow:ingest-document", "target": "step:ingest-document:embed-chunks", "type": "flow_step", "direction": "forward", "weight": 0.7 },
-    { "source": "flow:ingest-document", "target": "step:ingest-document:bulk-upsert", "type": "flow_step", "direction": "forward", "weight": 0.9 },
-    { "source": "flow:ingest-document", "target": "step:ingest-document:mark-job-complete", "type": "flow_step", "direction": "forward", "weight": 1.0 },
-
-    { "source": "flow:answer-query", "target": "step:answer-query:receive-question", "type": "flow_step", "direction": "forward", "weight": 0.1 },
-    { "source": "flow:answer-query", "target": "step:answer-query:embed-question", "type": "flow_step", "direction": "forward", "weight": 0.3 },
-    { "source": "flow:answer-query", "target": "step:answer-query:knn-search", "type": "flow_step", "direction": "forward", "weight": 0.5 },
-    { "source": "flow:answer-query", "target": "step:answer-query:short-circuit-empty", "type": "flow_step", "direction": "forward", "weight": 0.6 },
-    { "source": "flow:answer-query", "target": "step:answer-query:format-context", "type": "flow_step", "direction": "forward", "weight": 0.7 },
-    { "source": "flow:answer-query", "target": "step:answer-query:llm-generate", "type": "flow_step", "direction": "forward", "weight": 0.9 },
-    { "source": "flow:answer-query", "target": "step:answer-query:return-answer-with-sources", "type": "flow_step", "direction": "forward", "weight": 1.0 },
-
-    { "source": "flow:stream-query", "target": "step:stream-query:open-sse", "type": "flow_step", "direction": "forward", "weight": 0.2 },
-    { "source": "flow:stream-query", "target": "step:stream-query:retrieve-context", "type": "flow_step", "direction": "forward", "weight": 0.4 },
-    { "source": "flow:stream-query", "target": "step:stream-query:stream-tokens", "type": "flow_step", "direction": "forward", "weight": 0.8 },
-    { "source": "flow:stream-query", "target": "step:stream-query:emit-sources-event", "type": "flow_step", "direction": "forward", "weight": 1.0 },
-
-    { "source": "flow:check-job-status", "target": "step:check-job-status:lookup-job", "type": "flow_step", "direction": "forward", "weight": 0.5 },
-    { "source": "flow:check-job-status", "target": "step:check-job-status:return-status", "type": "flow_step", "direction": "forward", "weight": 1.0 },
-
-    { "source": "flow:bootstrap-providers", "target": "step:bootstrap-providers:load-settings", "type": "flow_step", "direction": "forward", "weight": 0.3 },
-    { "source": "flow:bootstrap-providers", "target": "step:bootstrap-providers:resolve-dimensions", "type": "flow_step", "direction": "forward", "weight": 0.6 },
-    { "source": "flow:bootstrap-providers", "target": "step:bootstrap-providers:instantiate-clients", "type": "flow_step", "direction": "forward", "weight": 1.0 },
-
-    { "source": "flow:bulk-upsert-vectors", "target": "step:bulk-upsert-vectors:ensure-index", "type": "flow_step", "direction": "forward", "weight": 0.3 },
-    { "source": "flow:bulk-upsert-vectors", "target": "step:bulk-upsert-vectors:build-actions", "type": "flow_step", "direction": "forward", "weight": 0.6 },
-    { "source": "flow:bulk-upsert-vectors", "target": "step:bulk-upsert-vectors:execute-bulk", "type": "flow_step", "direction": "forward", "weight": 1.0 },
-
-    { "source": "flow:knn-search", "target": "step:knn-search:build-query", "type": "flow_step", "direction": "forward", "weight": 0.3 },
-    { "source": "flow:knn-search", "target": "step:knn-search:execute-search", "type": "flow_step", "direction": "forward", "weight": 0.7 },
-    { "source": "flow:knn-search", "target": "step:knn-search:map-hits-to-chunks", "type": "flow_step", "direction": "forward", "weight": 1.0 },
-
-    { "source": "domain:document-ingestion", "target": "domain:provider-configuration", "type": "cross_domain", "direction": "forward", "description": "Pulls embedding provider + model config to embed chunks", "weight": 0.7 },
-    { "source": "domain:document-ingestion", "target": "domain:vector-persistence", "type": "cross_domain", "direction": "forward", "description": "Writes embedded chunks via bulk_upsert", "weight": 0.9 },
-    { "source": "domain:job-lifecycle", "target": "domain:document-ingestion", "type": "cross_domain", "direction": "forward", "description": "Drains queued jobs and runs the ingestion pipeline", "weight": 0.9 },
-    { "source": "domain:rag-query", "target": "domain:provider-configuration", "type": "cross_domain", "direction": "forward", "description": "Resolves embedding + LLM clients per request", "weight": 0.7 },
-    { "source": "domain:rag-query", "target": "domain:vector-persistence", "type": "cross_domain", "direction": "forward", "description": "Performs k-NN retrieval over the embeddings index", "weight": 0.8 },
-    { "source": "domain:provider-configuration", "target": "domain:vector-persistence", "type": "cross_domain", "direction": "forward", "description": "Model + dimensions determine the OpenSearch index name", "weight": 0.6 }
+    {
+      "source": "domain:document-ingestion",
+      "target": "flow:ingest-document",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:rag-query",
+      "target": "flow:answer-query",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:rag-query",
+      "target": "flow:stream-query",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:job-lifecycle",
+      "target": "flow:check-job-status",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:provider-configuration",
+      "target": "flow:bootstrap-providers",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:vector-persistence",
+      "target": "flow:bulk-upsert-vectors",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:vector-persistence",
+      "target": "flow:knn-search",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:ingest-document",
+      "target": "step:ingest-document:accept-upload",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.1
+    },
+    {
+      "source": "flow:ingest-document",
+      "target": "step:ingest-document:hash-and-dedup",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:ingest-document",
+      "target": "step:ingest-document:enqueue-job",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:ingest-document",
+      "target": "step:ingest-document:load-document",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.4
+    },
+    {
+      "source": "flow:ingest-document",
+      "target": "step:ingest-document:chunk-text",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:ingest-document",
+      "target": "step:ingest-document:embed-chunks",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "flow:ingest-document",
+      "target": "step:ingest-document:bulk-upsert",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "flow:ingest-document",
+      "target": "step:ingest-document:mark-job-complete",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:answer-query",
+      "target": "step:answer-query:receive-question",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.1
+    },
+    {
+      "source": "flow:answer-query",
+      "target": "step:answer-query:embed-question",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:answer-query",
+      "target": "step:answer-query:knn-search",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:answer-query",
+      "target": "step:answer-query:short-circuit-empty",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:answer-query",
+      "target": "step:answer-query:format-context",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "flow:answer-query",
+      "target": "step:answer-query:llm-generate",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "flow:answer-query",
+      "target": "step:answer-query:return-answer-with-sources",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:stream-query",
+      "target": "step:stream-query:open-sse",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:stream-query",
+      "target": "step:stream-query:retrieve-context",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.4
+    },
+    {
+      "source": "flow:stream-query",
+      "target": "step:stream-query:stream-tokens",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "flow:stream-query",
+      "target": "step:stream-query:emit-sources-event",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:check-job-status",
+      "target": "step:check-job-status:lookup-job",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:check-job-status",
+      "target": "step:check-job-status:return-status",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:bootstrap-providers",
+      "target": "step:bootstrap-providers:load-settings",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:bootstrap-providers",
+      "target": "step:bootstrap-providers:resolve-dimensions",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:bootstrap-providers",
+      "target": "step:bootstrap-providers:instantiate-clients",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:bulk-upsert-vectors",
+      "target": "step:bulk-upsert-vectors:ensure-index",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:bulk-upsert-vectors",
+      "target": "step:bulk-upsert-vectors:build-actions",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:bulk-upsert-vectors",
+      "target": "step:bulk-upsert-vectors:execute-bulk",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:knn-search",
+      "target": "step:knn-search:build-query",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:knn-search",
+      "target": "step:knn-search:execute-search",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "flow:knn-search",
+      "target": "step:knn-search:map-hits-to-chunks",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:document-ingestion",
+      "target": "domain:provider-configuration",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Pulls embedding provider + model config to embed chunks",
+      "weight": 0.7
+    },
+    {
+      "source": "domain:document-ingestion",
+      "target": "domain:vector-persistence",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Writes embedded chunks via bulk_upsert",
+      "weight": 0.9
+    },
+    {
+      "source": "domain:job-lifecycle",
+      "target": "domain:document-ingestion",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Drains queued jobs and runs the ingestion pipeline",
+      "weight": 0.9
+    },
+    {
+      "source": "domain:rag-query",
+      "target": "domain:provider-configuration",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Resolves embedding + LLM clients per request",
+      "weight": 0.7
+    },
+    {
+      "source": "domain:rag-query",
+      "target": "domain:vector-persistence",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Performs k-NN retrieval over the embeddings index",
+      "weight": 0.8
+    },
+    {
+      "source": "domain:provider-configuration",
+      "target": "domain:vector-persistence",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Model + dimensions determine the OpenSearch index name",
+      "weight": 0.6
+    }
   ],
   "layers": [],
   "tour": []
