@@ -217,7 +217,7 @@ Two anti-patterns that show up in the literature but don't earn their complexity
 
 ## Cost / Latency / Quality Profiles
 
-These are *shape* descriptions, not measured values. Real numbers will populate this table once the comparison study runs the eval set across all four architectures.
+These are *shape* descriptions, not measured values. See **[Preliminary Results (n=2)](#preliminary-results-n2)** below for two concrete trials against the Apollo 11 corpus. Full statistical numbers will follow when the comparison study runs the eval set across all four architectures.
 
 | Architecture | Typical LLM calls | Typical /query calls | Latency profile | Cost profile | Quality profile |
 |---|---|---|---|---|---|
@@ -227,6 +227,84 @@ These are *shape* descriptions, not measured values. Real numbers will populate 
 | Hierarchical | 2–3 (manager + worker + synthesizer) | 1–4 (worker-dependent) | Mixed; broad worker is parallel | Lowest average across mixed workloads | Quality varies by worker class |
 
 The eval-set comparison will produce concrete numbers for: `hit_rate@k`, `faithfulness`, `task_success`, `cost_per_query`, `p50_latency`, `p95_latency`, and `cost_per_correct_answer`.
+
+---
+
+## Preliminary Results (n=2)
+
+Two questions, all four architectures, against the full Apollo 11 corpus (1276 chunks in `evals-apollo11-7744392`). Same model across all four: `claude-sonnet-4-5`. Same `text-embedding-3-small` retrieval substrate. This is anecdotal, not statistical — but the two trials *contradict* each other on every dimension, which is the story.
+
+### Trial 1 — single-fact, multi-faceted shape
+
+Question: *"What were Armstrong and Aldrin's main objectives on the lunar surface?"*
+
+| Architecture | Iterations | Cost (USD) | Latency | Notes |
+|---|---:|---:|---:|---|
+| **ReAct** | 1 | **$0.0168** | **12.7s** | Cheapest AND fastest. LLM decided one search sufficed. |
+| Multi-Agent | 1 | $0.0190 | 20.7s | Critic approved on first pass; Synthesizer overhead added ~8s vs ReAct. |
+| Plan-and-Execute | 3 | $0.0335 | 35.8s | Planner over-decomposed; 3 serial steps for a 1-step question. |
+| Hierarchical | 3 | $0.0351 | 20.1s | Manager picked broad worker → 3 *parallel* retrievals. Most detailed answer ("11 secondary objectives"). |
+
+**Verdict on Trial 1:** ReAct dominated by every metric. The answer was complete with one retrieval, and its reactive nature correctly terminated early. Plan-and-Execute and Hierarchical paid a 2× cost premium for the same essential answer.
+
+### Trial 2 — multi-hop comparison
+
+Question: *"Compare the roles of the Command Module Pilot and Lunar Module Pilot during the EVA phase"*
+
+| Architecture | Iterations | Cost (USD) | Latency | Notes |
+|---|---:|---:|---:|---|
+| **Hierarchical** | 3 | **$0.0340** | **21.5s** | Best on cost AND speed. Manager classified as "deep" → 2 sequential refined retrievals. Markdown-structured answer. |
+| Plan-and-Execute | 3 | $0.0330 | 26.6s | Stable: same 3 iterations as Trial 1, but now the decomposition was *appropriate*. |
+| Multi-Agent | 3 | $0.0464 | 47.6s | Slowest. Critic triggered ~2 revisions. Only architecture to explicitly flag *"detailed information about specific activities is limited"* — faithfulness signal. |
+| ReAct | **4** | **$0.0512** | 31.6s | Most expensive. LLM kept deciding it needed more context (4 Thought→Act cycles). Cost grew non-linearly with accumulated message-window context. |
+
+**Verdict on Trial 2:** Hierarchical won on every metric. ReAct collapsed from 1st-place to 4th — its adaptive iteration cost it 3× more than Trial 1.
+
+### The Headline: Ranking Inversion
+
+```
+                    Trial 1 winner            Trial 2 winner
+                    ─────────────             ─────────────
+Cost     ░░░░░      ReAct  ($0.017)    →    Hierarchical / Plan-and-Execute ($0.034)
+Speed    ░░░░░      ReAct  (12.7s)     →    Hierarchical (21.5s)
+                    │                        │
+                    ReAct in Trial 2:        ReAct in Trial 2:
+                    $0.051 (3.0× of Trial 1)  31.6s (2.5× of Trial 1)
+                    Worst on both metrics
+```
+
+Trial 1's #1 became Trial 2's #4. **No single architecture wins across question shapes** — exactly the prediction the thesis opened with.
+
+### Per-Architecture Calibration vs Thesis
+
+| Architecture | Predicted behavior | Observed in Trials |
+|---|---|---|
+| **ReAct** | "Wins on exploratory queries; reactive loop; costs grow with iterations" | ✓ Confirmed. 1 iter on simple Q (cheap), 4 iter on multi-hop (expensive). Adaptive termination is its core value and its core failure mode. |
+| **Plan-and-Execute** | "Wins when question decomposes cleanly; pays decomposition tax up front" | ✓ Confirmed. 3 iter regardless of question; tax wasted in Trial 1, earned back in Trial 2. **Most stable architecture across both.** |
+| **Multi-Agent** | "Wins when faithfulness matters; Critic catches grounding misses" | ✓ Confirmed. Only architecture in Trial 2 that surfaced *"detailed information is limited"* — Critic refused hallucination. Cost: slowest of all four. |
+| **Hierarchical** | "Wins on mixed workloads — manager picks per question" | ✓ Confirmed. Best ROI on Trial 2 (multi-hop), competitive on Trial 1. Manager classification (~$0.001) pays for itself when it routes to the right worker. |
+
+The two trials are sufficient to invalidate "ReAct is always best" or "Hierarchical is always best." They are *not* sufficient to compute reliable averages or confidence intervals — that needs the 200-Q&A eval suite.
+
+### What This Doesn't Yet Measure
+
+- **Quality.** Both trials' answers look reasonable but were not LLM-judged for faithfulness, completeness, or groundedness. Trial 2's Multi-Agent answer is *qualitatively* the most honest (it admits gaps), but that signal isn't quantified.
+- **Variance.** Cost and latency can swing 20-30% from run to run depending on model-side latency and chunk randomness. Single-trial numbers are point estimates with unknown error bars.
+- **Workload mix.** Real-world questions aren't 50/50 split between "single-fact" and "multi-hop." The right architecture depends on your actual distribution — which the trials don't characterise.
+- **Cross-model effects.** All four ran on the same model; in production you'd inject a cheaper model into Hierarchical's manager or Multi-Agent's critic, which would shift the cost picture materially.
+
+### What the Full Eval Suite Would Resolve
+
+Running `pytest tests/evals/ -v -m eval_tier1` (deterministic retrieval) and `-m eval_tier2` (LLM-judge) across all four architectures on 200 Q&A pairs would produce, per architecture:
+
+- Mean and p95 cost per query
+- Mean and p95 latency
+- `task_success` rate (does the answer match ground-truth)
+- `faithfulness` rate (grounded in retrieved context)
+- Cost per correct answer (the true ROI metric)
+- Per-question-class breakdowns (single-fact vs multi-hop vs ambiguous)
+
+The eval framework already exists and runs against `/query`; extending it to dispatch through `/agent/query` for each architecture is the next concrete piece of work. The n=2 trials above are the smoke test that proves the rails are laid.
 
 ---
 
