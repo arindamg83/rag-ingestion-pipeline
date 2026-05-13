@@ -95,6 +95,28 @@ For Phase 1 loaders specifically:
 - `AudioLoader` (API mode) requires `OPENAI_API_KEY` set
 - `AudioLoader` (local mode) requires `pip install openai-whisper` and model download on first use
 
+### CI-vs-local gap check (run before pushing changes that add imports OR call new providers)
+
+CI installs `[dev]` only — no `[evals]` extras, no `.env`, no API keys. Local environments accumulate transitive deps and ambient secrets that mask real bugs. Two real failures from this in PR #3 alone:
+
+1. **Missing direct dep**: `from langchain.agents import create_agent` worked locally because `ragas` (in `[evals]`) transitively installed `langchain`. CI had no `langchain` → `ModuleNotFoundError`.
+2. **API-key-requiring construction outside the mock boundary**: `_build_chat_model(cfg)` in a route handler before the mocked `_run_agent` runs → `ChatAnthropic(api_key=None)` raises locally only when `.env` is absent. CI hit it, local didn't.
+
+Two cheap local checks to catch these before they reach CI:
+
+```bash
+# (a) Fresh-resolve check: confirm pyproject.toml deps are actually sufficient.
+# Force pip to redo resolution from pyproject without touching site-packages
+# state. If you added an import, it must be a declared dep (not a transitive).
+pip install -e ".[dev]" --force-reinstall --no-deps --quiet
+
+# (b) Secret-free check: run tests with API keys unset, to mimic CI auth state.
+# Catches anything that calls a real provider before tests can mock it.
+env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u AWS_ACCESS_KEY_ID pytest tests/ -q
+```
+
+If you changed `pyproject.toml`, `Dockerfile`, or any code path that constructs LLM/embedding providers, **run both** before pushing.
+
 **Documentation sync rule**: if you add/change a loader, chunker, embedding provider, or config field, update the matching section in this file in the same commit.
 
 ## Architecture Overview
