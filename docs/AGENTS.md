@@ -241,12 +241,16 @@ Statistical comparison study run via `pytest tests/evals/test_agent_comparison.p
 
 ### Leaderboard
 
-| Architecture | Completed | Errors | Mean cost | p95 cost | Mean latency | p50 latency | p95 latency | Iters | Relevance | Task success | $/correct |
+> **Reading the Errors column:** lumps two distinct failure modes — agent runs that didn't produce an answer (e.g., recursion limit hit) AND judge-prompt parse failures (binary YES/NO judge produces ambiguous output). The Error Analysis subsection below splits the two; the headline is that **only ReAct had true agent failures** (3 of its 5 errors).
+
+| Architecture | Completed | Errors¹ | Mean cost | p95 cost | Mean latency | p50 latency | p95 latency | Iters | Relevance | Task success | $/correct |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **ReAct** | 27 | 5 | $0.0185 | $0.0392 | 14.2s | **10.4s** | 28.9s | 1.4 | 0.926 | **0.800** | $0.0249 |
 | **Plan-and-Execute** | 30 | 1 | $0.0222 | $0.0690 | 22.2s | 10.6s | 102.4s | 2.1 | **0.933** | 0.793 | $0.0290 |
 | **Multi-Agent** | 30 | 0 | $0.0205 | $0.0505 | 19.3s | 14.6s | 41.7s | 1.5 | 0.833 | 0.733 | $0.0280 |
 | **Hierarchical** | 30 | 3 | **$0.0112** | **$0.0200** | **10.8s** | 10.6s | **18.2s** | 1.1 | 0.833 | 0.741 | **$0.0169** |
+
+¹ Lumps agent failures + judge parse failures. See Error Analysis below for the split.
 
 **Winners by metric:**
 - 🥇 Lowest mean cost: **Hierarchical** ($0.0112)

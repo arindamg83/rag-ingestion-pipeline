@@ -92,13 +92,17 @@ Diagnostic: retrieval is the weakest link (hit_rate 0.567); generation stays gro
 - [ ] Add AWS SigV4 auth path to VectorStore (managed cluster requires it)
 - [ ] Record Loom #1: 2-min demo of `/ingest` + `/query`
 
-### Days 9–11 (LangGraph)
+### Days 9–11 (LangGraph) — ✓ Done, scope expanded
 
-- [ ] Day 9: 2-agent graph — Researcher (calls `/query`) + Synthesizer
-- [ ] Day 9: LangSmith tracing setup
-- [ ] Day 10: Add Critic agent or Router (RAG vs Tavily/Exa web search)
-- [ ] Day 11: Streamlit demo UI + Mermaid architecture diagram
-- [ ] Day 11: Record Loom #2; pin GitHub repo
+> **What actually shipped vs the plan below:** the LangGraph delivery grew well past the originally-planned 2-agent graph. We built **four production architectures** (ReAct, Plan-and-Execute, Multi-Agent Collaboration, Hierarchical Manager-Worker) plus a calibrated **n=30 LLM-judge comparison study**. See `docs/AGENTS.md` for the writeup, the leaderboard, and the predictions-calibrated-against-data table. The Loom demos and Streamlit UI remain as portfolio follow-ups; the engineering deliverable exceeded the original sprint scope.
+
+Original plan (kept for historical record):
+
+- [x] Day 9: 2-agent graph — Researcher (calls `/query`) + Synthesizer → **superseded** by 4-architecture study
+- [ ] Day 9: LangSmith tracing setup → deferred (Phoenix tracing wired through eval framework instead)
+- [x] Day 10: Add Critic agent or Router (RAG vs Tavily/Exa web search) → **Critic is part of Multi-Agent**; no Tavily/Exa, the comparison study became the deliverable instead
+- [ ] Day 11: Streamlit demo UI + Mermaid architecture diagram → deferred to portfolio phase
+- [ ] Day 11: Record Loom #2; pin GitHub repo → deferred to portfolio phase
 
 ### Risks & Fallbacks
 
