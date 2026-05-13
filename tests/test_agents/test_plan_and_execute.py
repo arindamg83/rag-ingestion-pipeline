@@ -22,6 +22,29 @@ from rag_pipeline.agents.plan_and_execute import (
 
 
 # ---------------------------------------------------------------------------
+# Construction-only LLM stub
+# ---------------------------------------------------------------------------
+
+class StubChatModel:
+    """Minimal stub that satisfies the agent constructor.
+
+    The agent's __init__ calls `self._llm.with_structured_output(Schema, ...)`
+    twice (planner + replanner). This stub makes those calls succeed; tests
+    then replace `agent._planner_llm` / `agent._replanner_llm` with scripted
+    fakes BEFORE running the agent. The stub's own ainvoke is never called.
+    """
+
+    def with_structured_output(self, schema, **kwargs):
+        return self
+
+    async def ainvoke(self, *args, **kwargs):
+        raise RuntimeError(
+            "StubChatModel should be replaced before running the agent; "
+            "tests must override agent._planner_llm and agent._replanner_llm."
+        )
+
+
+# ---------------------------------------------------------------------------
 # Fake structured-output runnable
 # ---------------------------------------------------------------------------
 
@@ -109,8 +132,16 @@ def _scripted_replan_continue(
 
 
 def _agent(planner_responses: list[dict], replanner_responses: list[dict]) -> PlanExecuteAgent:
-    """Build a PlanExecuteAgent with scripted planner + replanner."""
-    agent = PlanExecuteAgent(base_url="http://test", model="claude-sonnet-4-5")
+    """Build a PlanExecuteAgent with scripted planner + replanner.
+
+    StubChatModel satisfies the constructor; the scripted fakes replace
+    the planner / replanner runnables before the graph runs.
+    """
+    agent = PlanExecuteAgent(
+        llm=StubChatModel(),
+        model="claude-sonnet-4-5",
+        base_url="http://test",
+    )
     agent._planner_llm = ScriptedStructuredLLM(planner_responses)
     agent._replanner_llm = ScriptedStructuredLLM(replanner_responses)
     return agent

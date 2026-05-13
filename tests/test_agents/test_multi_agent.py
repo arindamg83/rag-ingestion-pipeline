@@ -21,6 +21,26 @@ from rag_pipeline.agents.multi_agent import CriticVerdict, MultiAgentSystem
 
 
 # ---------------------------------------------------------------------------
+# Construction-only LLM stub
+# ---------------------------------------------------------------------------
+
+class StubChatModel:
+    """Minimal stub that satisfies the agent constructor.
+
+    Tests replace `_researcher_llm`, `_critic_llm`, `_synthesizer_llm` with
+    scripted fakes before running the agent.
+    """
+
+    def with_structured_output(self, schema, **kwargs):
+        return self
+
+    async def ainvoke(self, *args, **kwargs):
+        raise RuntimeError(
+            "StubChatModel should be replaced before running the agent."
+        )
+
+
+# ---------------------------------------------------------------------------
 # Scripted fakes
 # ---------------------------------------------------------------------------
 
@@ -109,7 +129,11 @@ def _agent(
     critic_responses: list[dict],
     synthesizer_responses: list[AIMessage],
 ) -> MultiAgentSystem:
-    agent = MultiAgentSystem(base_url="http://test", model="claude-sonnet-4-5")
+    agent = MultiAgentSystem(
+        llm=StubChatModel(),
+        model="claude-sonnet-4-5",
+        base_url="http://test",
+    )
     agent._researcher_llm = ScriptedFreeTextLLM(researcher_responses)
     agent._critic_llm = ScriptedStructuredLLM(critic_responses)
     agent._synthesizer_llm = ScriptedFreeTextLLM(synthesizer_responses)

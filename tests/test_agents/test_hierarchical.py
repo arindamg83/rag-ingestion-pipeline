@@ -18,6 +18,26 @@ from rag_pipeline.agents.hierarchical import BroadQueries, HierarchicalAgent, Ma
 
 
 # ---------------------------------------------------------------------------
+# Construction-only LLM stub
+# ---------------------------------------------------------------------------
+
+class StubChatModel:
+    """Minimal stub that satisfies the agent constructor.
+
+    Tests replace `_manager_llm`, `_broad_query_llm`, `_deep_refine_llm`,
+    `_synthesizer_llm` with scripted fakes before running the agent.
+    """
+
+    def with_structured_output(self, schema, **kwargs):
+        return self
+
+    async def ainvoke(self, *args, **kwargs):
+        raise RuntimeError(
+            "StubChatModel should be replaced before running the agent."
+        )
+
+
+# ---------------------------------------------------------------------------
 # Scripted fakes (mirrors test_plan_and_execute / test_multi_agent helpers)
 # ---------------------------------------------------------------------------
 
@@ -113,7 +133,11 @@ def _agent(
     deep_refine_responses: list[AIMessage] | None = None,
     synthesizer_responses: list[AIMessage],
 ) -> HierarchicalAgent:
-    agent = HierarchicalAgent(base_url="http://test", model="claude-sonnet-4-5")
+    agent = HierarchicalAgent(
+        llm=StubChatModel(),
+        model="claude-sonnet-4-5",
+        base_url="http://test",
+    )
     agent._manager_llm = ScriptedStructuredLLM(manager_responses)
     if broad_query_responses is not None:
         agent._broad_query_llm = ScriptedStructuredLLM(broad_query_responses)

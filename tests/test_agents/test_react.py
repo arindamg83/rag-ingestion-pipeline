@@ -69,10 +69,13 @@ def _ai_final_answer(text: str, tokens_input: int = 200, tokens_output: int = 30
 
 
 def _agent_with_scripted_llm(responses: Iterable[AIMessage]) -> ReActAgent:
-    """Build a ReActAgent whose LLM is the scripted fake."""
-    agent = ReActAgent(base_url="http://test", model="claude-sonnet-4-5")
-    agent._llm = FakeChatWithTools(responses=list(responses))
-    return agent
+    """Build a ReActAgent whose LLM is the scripted fake — proper DI now,
+    no monkey-patching after construction."""
+    return ReActAgent(
+        llm=FakeChatWithTools(responses=list(responses)),
+        model="claude-sonnet-4-5",
+        base_url="http://test",
+    )
 
 
 def _mock_query_response(
