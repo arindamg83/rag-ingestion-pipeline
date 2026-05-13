@@ -69,7 +69,7 @@ s3_bucket: str  # Document storage bucket
 
 **Code changes:**
 ```python
-# queue_.py - replace LocalQueue with SQSQueue
+# queue.py - replace LocalQueue with SQSQueue
 class SQSQueue:
     async def enqueue(self, content: bytes, filename: str) -> str:
         # 1. Upload content to S3: s3://{bucket}/documents/{job_id}
@@ -279,7 +279,7 @@ async def ingest_document(file: UploadFile):
     job_id = await _queue.enqueue(content, file.filename or "upload")
     return {"job_id": job_id}
 
-# queue_.py - LocalQueue
+# queue.py - LocalQueue
 class LocalQueue:
     # TODO(Phase 4): Replace with SQSQueue
     # - enqueue() → S3 upload + SQS send_message

@@ -245,7 +245,7 @@ graph TB
 sequenceDiagram
     participant Client
     participant FastAPI as FastAPI (app.py)
-    participant Queue as LocalQueue (queue_.py)
+    participant Queue as LocalQueue (queue.py)
     participant Pipeline as pipeline.ingest()
     participant Store as VectorStore
     participant Chunker as Chunker (achunk)
@@ -592,14 +592,14 @@ classDiagram
 
 ```mermaid
 graph LR
-    app["app.py\nFastAPI entry"] --> queue_["queue_.py"]
+    app["app.py\nFastAPI entry"] --> queue_["queue.py"]
     app --> config["config.py\nSettings"]
     app --> vector_store["vector_store.py"]
 
     queue_ --> pipeline["pipeline.py"]
 
     pipeline --> vector_store
-    pipeline --> cost_estimation["cost_estimation.py"]
+    pipeline --> cost_estimation["embedding_costs.py"]
     pipeline --> chunkers_base["chunkers/base.py"]
     pipeline --> providers_base["embedding_providers/base.py"]
 
