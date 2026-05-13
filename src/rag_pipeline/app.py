@@ -142,16 +142,18 @@ async def _run_agent(
     question: str,
     architecture: AgentArchitecture,
     base_url: str,
-    llm: BaseChatModel,
-    model: str,
+    cfg: Settings,
 ):
     """Dispatch to the requested agent architecture.
 
-    The LLM is built once by the caller (`_build_chat_model`) so all four
-    architectures receive an identically-configured chat model. Defined at
-    module scope so tests can monkeypatch architectures without touching the
-    FastAPI app construction.
+    Builds the chat model inside this function (rather than in the route
+    handler) so that tests can monkey-patch `_run_agent` and entirely
+    bypass `_build_chat_model` — which would otherwise raise in any
+    environment without a configured API key (e.g. CI without secrets).
+    All four architectures receive an identically-configured chat model.
     """
+    llm = _build_chat_model(cfg)
+    model = cfg.llm_model
     if architecture == "react":
         agent = ReActAgent(llm=llm, model=model, base_url=base_url)
         return await agent.run(question)
@@ -415,8 +417,7 @@ def create_app(
                 question=request.question,
                 architecture=request.architecture,
                 base_url=cfg.agent_rag_url,
-                llm=_build_chat_model(cfg),
-                model=cfg.llm_model,
+                cfg=cfg,
             )
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e)) from e
