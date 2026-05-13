@@ -1,5 +1,7 @@
 # Agent Architectures
 
+> **Status: shipped (2026-05-13).** Four production agents + n=30 statistical comparison study. Headline: **Hierarchical wins ROI at $0.0169 per correct answer** (1.5× cheaper than next). Two early hypotheses refuted by the data — see "Predictions calibrated against n=5" below. Reproducible: `pytest tests/evals/test_agent_comparison.py -m eval_tier2` against the Apollo 11 corpus.
+
 A comparison study of four production agent patterns built on top of the RAG `/query` endpoint. Each pattern uses the same retrieval substrate; what differs is *how the LLM reasons about which queries to run and how to assemble the answer*.
 
 For project-level status, see [`../CLAUDE.md`](../CLAUDE.md). For the underlying RAG system, see [`architecture.md`](architecture.md). For evaluation methodology, see [`EVAL.md`](EVAL.md).

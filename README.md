@@ -118,13 +118,19 @@ rag-ingestion-pipeline/
 │           ├── cost.py           # LLM pricing table + compute_cost
 │           ├── latency.py        # p50/p95/p99 helpers
 │           └── tools/rag_tool.py # LangChain tool wrapping /query over HTTP
-├── tests/                        # 434 unit tests (pytest + pytest-asyncio)
+├── tests/                        # 446 unit tests (pytest + pytest-asyncio)
 │   ├── test_agents/              # Per-architecture unit tests
-│   └── evals/                    # Eval framework — corpus, golden set, judges, Tier 1/2 metrics
+│   ├── test_compare_agent_runs.py        # Tests for the leaderboard renderer
+│   ├── test_evals_conftest_helpers.py    # Tests for the eval subprocess fixture helpers
+│   └── evals/                    # Eval framework: corpus, golden set, judges, Tier 1/2 metrics
+│       ├── test_agent_comparison.py      # n=30 agent comparison harness (4 arch × 30 Q&A)
+│       └── reports/SAMPLE_*.json         # Committed sample report (schema reference)
 ├── scripts/                      # One-off dev scripts (smoke tests, embedding comparison)
 ├── docs/                         # Architecture, eval methodology, agent comparison study
+├── notebooks/                    # Interactive pipeline walkthrough
 └── tools/
-    └── compare_eval_runs.py      # Diff two eval reports as a markdown delta table
+    ├── compare_eval_runs.py      # Diff two /query eval reports as a markdown delta
+    └── agent_comparison_report.py    # Render the n=30 agent leaderboard as markdown
 ```
 
 ## Quickstart
