@@ -20,6 +20,10 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from langchain_anthropic import ChatAnthropic
+from langchain_core.language_models import BaseChatModel
+from langchain_openai import ChatOpenAI
+
 from rag_pipeline.agents.hierarchical import HierarchicalAgent
 from rag_pipeline.agents.multi_agent import MultiAgentSystem
 from rag_pipeline.agents.plan_and_execute import PlanExecuteAgent
@@ -102,34 +106,63 @@ class AgentQueryResponse(BaseModel):
     latency_seconds: float
 
 
+def _build_chat_model(cfg: Settings) -> BaseChatModel:
+    """Construct a LangChain chat model from Settings.
+
+    Mirrors `LLMProviderFactory.create()` (used by `/query`) but returns a
+    LangChain `BaseChatModel` instead of our internal provider wrapper.
+    Agents need the LangChain shape because they use `bind_tools()` and
+    `with_structured_output()` — features that live on `BaseChatModel`, not
+    on our `BaseLLMProvider` ABC.
+
+    Auth is wired here, in ONE place, from `Settings` — agents are then
+    provider-agnostic.
+
+    Raises:
+        ValueError: If `cfg.llm_provider` is unknown.
+        NotImplementedError: If `cfg.llm_provider == "bedrock"`. Bedrock-via-
+            LangChain needs the `langchain-aws` package, which is not yet a
+            project dependency. Add it to pyproject.toml and add a ChatBedrock
+            branch below to enable.
+    """
+    if cfg.llm_provider == "anthropic":
+        return ChatAnthropic(model=cfg.llm_model, api_key=cfg.anthropic_api_key)
+    if cfg.llm_provider == "openai":
+        return ChatOpenAI(model=cfg.llm_model, api_key=cfg.openai_api_key)
+    if cfg.llm_provider == "bedrock":
+        raise NotImplementedError(
+            "Bedrock chat models are not yet wired for agents. Add "
+            "`langchain-aws` to pyproject.toml and a `ChatBedrock` branch in "
+            "`_build_chat_model()` to enable."
+        )
+    raise ValueError(f"Unknown llm_provider: {cfg.llm_provider!r}")
+
+
 async def _run_agent(
     question: str,
     architecture: AgentArchitecture,
     base_url: str,
+    llm: BaseChatModel,
     model: str,
-    api_key: str | None = None,
 ):
     """Dispatch to the requested agent architecture.
 
-    Defined at module scope so tests can monkeypatch architectures without
-    touching the FastAPI app construction.
-
-    `api_key` is plumbed through to `ChatAnthropic` because pydantic-settings
-    loads .env values into `Settings`, NOT into `os.environ` — so the SDK's
-    automatic env var detection misses them. Pass the key explicitly to keep
-    the agents working regardless of how the API key was supplied.
+    The LLM is built once by the caller (`_build_chat_model`) so all four
+    architectures receive an identically-configured chat model. Defined at
+    module scope so tests can monkeypatch architectures without touching the
+    FastAPI app construction.
     """
     if architecture == "react":
-        agent = ReActAgent(base_url=base_url, model=model, api_key=api_key)
+        agent = ReActAgent(llm=llm, model=model, base_url=base_url)
         return await agent.run(question)
     if architecture == "plan_execute":
-        agent = PlanExecuteAgent(base_url=base_url, model=model, api_key=api_key)
+        agent = PlanExecuteAgent(llm=llm, model=model, base_url=base_url)
         return await agent.run(question)
     if architecture == "multi_agent":
-        agent = MultiAgentSystem(base_url=base_url, model=model, api_key=api_key)
+        agent = MultiAgentSystem(llm=llm, model=model, base_url=base_url)
         return await agent.run(question)
     if architecture == "hierarchical":
-        agent = HierarchicalAgent(base_url=base_url, model=model, api_key=api_key)
+        agent = HierarchicalAgent(llm=llm, model=model, base_url=base_url)
         return await agent.run(question)
     raise ValueError(f"Unknown agent architecture: {architecture}")
 
@@ -382,8 +415,8 @@ def create_app(
                 question=request.question,
                 architecture=request.architecture,
                 base_url=cfg.agent_rag_url,
+                llm=_build_chat_model(cfg),
                 model=cfg.llm_model,
-                api_key=cfg.anthropic_api_key,
             )
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e)) from e

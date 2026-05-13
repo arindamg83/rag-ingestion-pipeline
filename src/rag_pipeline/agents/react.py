@@ -21,7 +21,7 @@ import time
 from dataclasses import dataclass
 
 from langchain.agents import create_agent
-from langchain_anthropic import ChatAnthropic
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 from rag_pipeline.agents.cost import compute_cost
@@ -89,36 +89,35 @@ class ReActAgent:
 
     def __init__(
         self,
+        llm: BaseChatModel,
+        model: str,
         base_url: str = "http://localhost:8000",
-        model: str = "claude-sonnet-4-5",
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
         max_iterations: int = 5,
-        api_key: str | None = None,
     ):
         """Initialize the ReAct agent.
 
         Args:
+            llm: A pre-configured LangChain chat model (e.g., ChatAnthropic,
+                ChatOpenAI). The caller is responsible for wiring auth/credentials.
+                This is dependency injection: the agent doesn't care which
+                provider it's running on, only that it speaks the BaseChatModel
+                interface.
+            model: Model identifier for cost attribution (must be a key in
+                `agents.cost.PRICING`). Must match the provider/model the
+                `llm` was built with — the agent can't enforce that.
             base_url: Root URL of the RAG API.
-            model: Anthropic Claude model identifier.
             system_prompt: System prompt that shapes the agent's reasoning.
             max_iterations: Hard limit on agent loop iterations. Guards against
                 runaway tool-calling on degenerate inputs. The LangGraph
                 recursion_limit is set to ~2x this (one LLM call + one tool
                 call per iteration).
-            api_key: Anthropic API key. If None, langchain-anthropic falls back
-                to `os.environ['ANTHROPIC_API_KEY']`. Pass this explicitly when
-                the key only lives in pydantic settings (i.e., a `.env` file
-                that wasn't exported into the shell environment).
         """
-        self.base_url = base_url
+        self._llm = llm
         self.model = model
+        self.base_url = base_url
         self.system_prompt = system_prompt
         self.max_iterations = max_iterations
-        # Only pass api_key when provided — `None` would override env detection.
-        llm_kwargs: dict = {"model": model}
-        if api_key is not None:
-            llm_kwargs["api_key"] = api_key
-        self._llm = ChatAnthropic(**llm_kwargs)
 
     async def run(self, question: str) -> ReActResult:
         """Run the agent end-to-end on one question.
