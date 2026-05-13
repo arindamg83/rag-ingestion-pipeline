@@ -10,11 +10,11 @@ from unittest.mock import AsyncMock
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-import app as app_module
-from agents.plan_and_execute import PlanExecuteResult
-from agents.react import AgentLLMUsage, ReActResult
-from agents.tools.rag_tool import RAGCallRecord
-from app import create_app
+from rag_pipeline import app as app_module
+from rag_pipeline.agents.plan_and_execute import PlanExecuteResult
+from rag_pipeline.agents.react import AgentLLMUsage, ReActResult
+from rag_pipeline.agents.tools.rag_tool import RAGCallRecord
+from rag_pipeline.app import create_app
 
 
 @pytest.fixture

@@ -63,7 +63,7 @@ end-to-end RAG flow with the LLM mocked but everything else live.
 
 1. **Start the API server** (in one terminal):
    ```bash
-   uvicorn app:app --reload
+   uvicorn rag_pipeline.app:app --reload
    ```
 
 2. **Run the test script** (in another terminal):
@@ -108,7 +108,7 @@ Eval suite is reporting-only in v1 (no hard thresholds yet); see [`docs/EVAL_BAS
 
 1. **Start the server:**
    ```bash
-   uvicorn app:app --reload
+   uvicorn rag_pipeline.app:app --reload
    ```
 
 2. **Ingest a document:**

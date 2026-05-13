@@ -19,11 +19,11 @@ from pathlib import Path
 
 from opensearchpy._async.client import AsyncOpenSearch
 
-from app import _build_chunker
-from config import MODEL_DIMENSIONS, Settings
-from embedding_providers import EmbeddingProviderFactory
-from pipeline import ingest as pipeline_ingest
-from vector_store import VectorStore
+from rag_pipeline.app import _build_chunker
+from rag_pipeline.config import MODEL_DIMENSIONS, Settings
+from rag_pipeline.embedding_providers import EmbeddingProviderFactory
+from rag_pipeline.pipeline import ingest as pipeline_ingest
+from rag_pipeline.vector_store import VectorStore
 
 CORPUS_ROOT = Path(__file__).parent.parent / "corpus"
 SKIP_FILENAMES = {"MANIFEST.md", ".gitkeep"}

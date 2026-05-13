@@ -10,9 +10,9 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 import pytest
 
-from embedding_providers.local_provider import LocalProvider
-from embedding_providers.openai_provider import OpenAIProvider
-from embedding_providers.bedrock_provider import BedrockProvider
+from rag_pipeline.embedding_providers.local_provider import LocalProvider
+from rag_pipeline.embedding_providers.openai_provider import OpenAIProvider
+from rag_pipeline.embedding_providers.bedrock_provider import BedrockProvider
 
 
 # ---------------------------------------------------------------------------
@@ -21,7 +21,7 @@ from embedding_providers.bedrock_provider import BedrockProvider
 
 @pytest.fixture
 def local_provider():
-    with patch("embedding_providers.local_provider.SentenceTransformer") as mock_st:
+    with patch("rag_pipeline.embedding_providers.local_provider.SentenceTransformer") as mock_st:
         mock_st.return_value.encode.return_value = np.array([[0.1] * 384, [0.2] * 384])
         provider = LocalProvider(model_name="all-MiniLM-L6-v2", expected_dimensions=384)
         yield provider, mock_st.return_value
@@ -72,9 +72,9 @@ def openai_provider():
         MagicMock(embedding=[0.1] * 1536),
         MagicMock(embedding=[0.2] * 1536),
     ]
-    with patch("embedding_providers.openai_provider.settings") as mock_settings:
+    with patch("rag_pipeline.embedding_providers.openai_provider.settings") as mock_settings:
         mock_settings.openai_api_key = "sk-test-key"
-        with patch("embedding_providers.openai_provider.OpenAI") as mock_openai:
+        with patch("rag_pipeline.embedding_providers.openai_provider.OpenAI") as mock_openai:
             mock_openai.return_value.embeddings.create.return_value = mock_response
             provider = OpenAIProvider(
                 model="text-embedding-3-small",
@@ -119,7 +119,7 @@ def test_openai_embed_passes_correct_model(openai_provider):
 
 
 def test_openai_provider_raises_without_api_key():
-    with patch("embedding_providers.openai_provider.settings") as mock_settings:
+    with patch("rag_pipeline.embedding_providers.openai_provider.settings") as mock_settings:
         mock_settings.openai_api_key = None
         with pytest.raises(ValueError, match="OPENAI_API_KEY"):
             OpenAIProvider(model="text-embedding-3-small", expected_dimensions=1536)
@@ -137,7 +137,7 @@ def _make_bedrock_response(vector: list[float]) -> dict:
 
 @pytest.fixture
 def bedrock_provider():
-    with patch("embedding_providers.bedrock_provider.boto3") as mock_boto:
+    with patch("rag_pipeline.embedding_providers.bedrock_provider.boto3") as mock_boto:
         mock_client = MagicMock()
         mock_boto.client.return_value = mock_client
         mock_client.invoke_model.return_value = _make_bedrock_response([0.1] * 1024)

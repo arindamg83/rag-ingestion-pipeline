@@ -3,7 +3,7 @@
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 
-from vector_store import ChunkVector, VectorStore
+from rag_pipeline.vector_store import ChunkVector, VectorStore
 
 
 # ---------------------------------------------------------------------------

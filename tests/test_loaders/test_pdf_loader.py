@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from loaders.pdf import PdfLoader
+from rag_pipeline.loaders.pdf import PdfLoader
 
 
 class TestPdfLoader:
@@ -21,7 +21,7 @@ class TestPdfLoader:
         pdf_bytes = b"%PDF fake content"
 
         # Mock pypdf.PdfReader to avoid needing real PDF
-        with patch("loaders.pdf.pypdf.PdfReader") as mock_reader:
+        with patch("rag_pipeline.loaders.pdf.pypdf.PdfReader") as mock_reader:
             mock_page = MagicMock()
             mock_page.extract_text.return_value = "Page one content"
             mock_reader.return_value.pages = [mock_page]
@@ -35,7 +35,7 @@ class TestPdfLoader:
         loader = PdfLoader()
         pdf_bytes = b"%PDF fake content"
 
-        with patch("loaders.pdf.pypdf.PdfReader") as mock_reader:
+        with patch("rag_pipeline.loaders.pdf.pypdf.PdfReader") as mock_reader:
             mock_page1 = MagicMock()
             mock_page1.extract_text.return_value = "Page one"
             mock_page2 = MagicMock()
@@ -52,7 +52,7 @@ class TestPdfLoader:
         loader = PdfLoader()
         pdf_bytes = b"%PDF fake content"
 
-        with patch("loaders.pdf.pypdf.PdfReader") as mock_reader:
+        with patch("rag_pipeline.loaders.pdf.pypdf.PdfReader") as mock_reader:
             mock_page1 = MagicMock()
             mock_page1.extract_text.return_value = "Page one"
             mock_page2 = MagicMock()
@@ -74,7 +74,7 @@ class TestPdfLoader:
         loader = PdfLoader()
         pdf_bytes = b"%PDF fake content"
 
-        with patch("loaders.pdf.pypdf.PdfReader") as mock_reader:
+        with patch("rag_pipeline.loaders.pdf.pypdf.PdfReader") as mock_reader:
             mock_page = MagicMock()
             mock_page.extract_text.return_value = "Test content"
             mock_reader.return_value.pages = [mock_page]
