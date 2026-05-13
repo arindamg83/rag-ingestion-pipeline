@@ -2,6 +2,8 @@
 
 A production-grade RAG system with document ingestion, vector storage, and query APIs. Ingest documents (PDF, text, JSON, Markdown, HTML, images, audio), chunk intelligently, generate embeddings, store in OpenSearch, and query with LLM-powered synthesis from retrieved context.
 
+**Plus a four-architecture LangGraph agent comparison study** evaluated against a calibrated 30-pair LLM-judge benchmark. Headline finding from `n=30`: **Hierarchical wins ROI** at $0.0169 per correct answer (1.5× cheaper than the next architecture) — but ReAct wins p50 latency at 10.4s and task success at 0.800. **Plan-and-Execute's tail latency is brutal** (p95 = 102s). **Multi-Agent's Critic doesn't measurably improve grounding** on this corpus, refuting one of the study's early hypotheses. Full leaderboard, methodology, and architecture decision framework in [`docs/AGENTS.md`](docs/AGENTS.md).
+
 ## Architecture
 
 ### Ingestion Flow

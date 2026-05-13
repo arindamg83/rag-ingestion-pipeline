@@ -1,0 +1,76 @@
+{
+  "_comment": "Sample agent-comparison eval report (one architecture). Real reports go to tests/evals/reports/agent-{arch}-{timestamp}.json and are gitignored. This sample is committed so reviewers can inspect the schema without running the eval suite. To regenerate the full set: pytest tests/evals/test_agent_comparison.py -m eval_tier2",
+  "run_id": "2026-05-13T15:41:01.438465+00:00",
+  "architecture": "hierarchical",
+  "n_attempted": 30,
+  "n_completed": 30,
+  "n_errors": 3,
+  "metrics": {
+    "cost_total_usd": 0.337413,
+    "cost_mean_usd": 0.0112471,
+    "cost_p95_usd": 0.0200298,
+    "latency_mean_s": 10.808664472897847,
+    "latency_p50_s": 10.569888472557068,
+    "latency_p95_s": 18.188992989063262,
+    "iterations_mean": 1.0666666666666667,
+    "answer_relevance_rate": 0.8333333333333334,
+    "task_success_rate": 0.7407407407407407,
+    "cost_per_correct_answer_usd": 0.01687065,
+    "n_relevance_scored": 30,
+    "n_task_success_scored": 27
+  },
+  "errors": [
+    {
+      "id": "q010",
+      "metric": "task_success",
+      "error": "Ambiguous binary judge response: 'No. The ANSWER does not provide the correct altitude of 50,000 feet as stated in the GROUND_TRUTH.'"
+    },
+    {
+      "id": "q011",
+      "metric": "task_success",
+      "error": "Ambiguous binary judge response: 'No. The ANSWER does not provide the correct information about the landing radar antenna position, which is explicitly stated as Position 2 in the GROUND_TRUTH.'"
+    }
+  ],
+  "per_question_first_3_only": [
+    {
+      "id": "q001",
+      "question": "What is the NASA Special Publication number of the Apollo 11 mission report?",
+      "answer": "The NASA Special Publication number of the Apollo 11 mission report is **NASA SP-238** [1].",
+      "iterations": 1,
+      "cost_usd": 0.007359000000000001,
+      "latency_seconds": 7.556255102157593,
+      "agent_tokens_input": 1221,
+      "agent_tokens_output": 98,
+      "rag_calls_count": 1,
+      "answer_relevance": 1,
+      "task_success": 1
+    },
+    {
+      "id": "q002",
+      "question": "On what date did the United States commit to landing men on the Moon before the end of the decade?",
+      "answer": "The United States committed to landing men on the Moon before the end of the decade on **May 25, 1961** [1]. This commitment was made by President Kennedy in his message to Congress, which stated the goal of \"landing a man on the moon and returning him safely to Earth\" before the decade was out [2].",
+      "iterations": 1,
+      "cost_usd": 0.010278,
+      "latency_seconds": 9.104623794555664,
+      "agent_tokens_input": 1294,
+      "agent_tokens_output": 170,
+      "rag_calls_count": 1,
+      "answer_relevance": 1,
+      "task_success": 1
+    },
+    {
+      "id": "q003",
+      "question": "On what date was the Apollo 11 lunar landing accomplished?",
+      "answer": "The Apollo 11 lunar landing was accomplished on **July 20, 1969** [1].",
+      "iterations": 1,
+      "cost_usd": 0.0093,
+      "latency_seconds": 9.97777509689331,
+      "agent_tokens_input": 1249,
+      "agent_tokens_output": 109,
+      "rag_calls_count": 1,
+      "answer_relevance": 1,
+      "task_success": 1
+    }
+  ],
+  "per_question_note": "Full per-question array has 30 entries with the same schema. Each entry: id, question, answer, iterations, cost_usd, latency_seconds, agent_tokens_input, agent_tokens_output, rag_calls_count, answer_relevance, task_success."
+}
