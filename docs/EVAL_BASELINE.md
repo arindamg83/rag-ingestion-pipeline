@@ -93,3 +93,31 @@ Total spend to capture this baseline:
 **Total: ~$2.30 for the entire baseline pipeline.**
 
 Going forward, expect ~$1.50 per nightly Tier 2 run; ~$0.01 per PR for Tier 1.
+
+---
+
+## Agent comparison baseline (n=30)
+
+Added 2026-05-13. Runs the four LangGraph agent architectures over the same 30 human-curated Q&A used for `/query` baselines above. Full writeup in [`AGENTS.md`](AGENTS.md); summary here:
+
+| Architecture | Mean cost | p95 cost | Mean latency | p95 latency | Iters | Relevance | Task success | $/correct |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ReAct | $0.0185 | $0.0392 | 14.2s | 28.9s | 1.4 | 0.926 | **0.800** | $0.0249 |
+| Plan-and-Execute | $0.0222 | $0.0690 | 22.2s | 102.4s | 2.1 | **0.933** | 0.793 | $0.0290 |
+| Multi-Agent | $0.0205 | $0.0505 | 19.3s | 41.7s | 1.5 | 0.833 | 0.733 | $0.0280 |
+| **Hierarchical** | **$0.0112** | **$0.0200** | **10.8s** | **18.2s** | 1.1 | 0.833 | 0.741 | **$0.0169** |
+
+Winners: Hierarchical takes mean cost, p95 cost, p95 latency, and best $/correct ROI (1.5× cheaper than next). ReAct takes p50 latency and highest task_success. Plan-and-Execute narrowly wins answer_relevance. Multi-Agent doesn't win any metric on this corpus.
+
+Note: faithfulness is **not** in the agent comparison — `/agent/query` returns rag_calls summaries (counts only), not the retrieved chunk text the agents saw. See [`AGENTS.md`](AGENTS.md) Methodology for the limitation + how to re-enable.
+
+**Cost for the agent comparison run: $2.12** (4 architectures × 30 Q&A + 240 judge calls). A full 200-pair run would scale to ~$14.
+
+**Reproduce:**
+
+```bash
+docker-compose up -d opensearch
+python -m tests.evals.scripts.ingest_corpus  # if eval index is empty
+pytest tests/evals/test_agent_comparison.py -m eval_tier2
+python tools/agent_comparison_report.py tests/evals/reports/agent-*.json
+```

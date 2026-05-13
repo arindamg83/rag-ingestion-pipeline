@@ -4,6 +4,16 @@ This document describes how we measure RAG quality. It is the human-facing
 counterpart to the eval harness in `tests/evals/`. (For build/spec internals,
 the in-flight design lives in `docs/superpowers/` which is gitignored.)
 
+> **Related:** the same eval framework extends to agent comparison. See
+> [`AGENTS.md`](AGENTS.md) for the four-architecture LangGraph comparison
+> study (`pytest tests/evals/test_agent_comparison.py -m eval_tier2`),
+> which dispatches the 30 human-curated Q&A through each agent via a
+> subprocess `uvicorn` and judges the answers with the same answer_relevance
+> + task_success judges used for `/query` below. Faithfulness is not yet
+> applied to agents — `/agent/query` returns rag_calls summaries but not
+> the retrieved chunk text. Re-enabling needs the `AgentRAGCall` +
+> `RAGCallRecord` schemas to retain source chunks.
+
 ## Thesis
 
 > Evals are not a framework choice — they are an error-analysis discipline.
