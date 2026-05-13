@@ -228,6 +228,22 @@ def create_app(
     @asynccontextmanager
     async def lifespan(application: FastAPI):  # noqa: ARG001
         nonlocal _queue, _store, _rag
+
+        # Phoenix OTel — auto-instrument OpenAI/Anthropic/httpx so live
+        # /ingest and /query emit spans. Soft-fail because arize-phoenix-otel
+        # lives in the [evals] extra and Phoenix may be down.
+        try:
+            import os
+            from phoenix.otel import register
+            register(
+                project_name="rag-pipeline",
+                endpoint=os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "http://localhost:4317"),
+                auto_instrument=True,
+            )
+        except Exception as e:  # noqa: BLE001 — soft-fail intentional
+            import warnings
+            warnings.warn(f"Phoenix unreachable ({e}); continuing without tracing", stacklevel=2)
+
         from rag_pipeline.config import MODEL_DIMENSIONS
         from rag_pipeline.embedding_providers import EmbeddingProviderFactory
         from rag_pipeline.llm_providers import LLMProviderFactory
