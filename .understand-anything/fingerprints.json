@@ -1,7 +1,28 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-05-06T17:10:34.573Z",
+  "gitCommitHash": "db1101a289d8163e30e7763f37280c6bc13fc69e",
+  "generatedAt": "2026-05-13T08:59:00.314Z",
   "files": {
+    ".claude/hooks/check-git-push.sh": {
+      "filePath": ".claude/hooks/check-git-push.sh",
+      "contentHash": "f8696bfffae35ac1f96270eb380ad5f500cee42588a0ff6cbae216163fd8b39e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    ".claude/settings.json": {
+      "filePath": ".claude/settings.json",
+      "contentHash": "519b728b0520fbe6688eb1a0648ceb01e4f6d9171d5efa51d94ef964e6057fec",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 51,
+      "hasStructuralAnalysis": true
+    },
     ".env.example": {
       "filePath": ".env.example",
       "contentHash": "687a3b6b5146ac17929aa7fcdaa00c3ac98b57d98d753a4e24e55e768904fa4f",
@@ -12,10 +33,1368 @@
       "totalLines": 86,
       "hasStructuralAnalysis": true
     },
-    "app.py": {
-      "filePath": "app.py",
-      "contentHash": "0793c26cff4776366a6e78fcb904c89eefed449e99a0a85a2b43517897d62690",
+    ".github/workflows/claude-pr-review.yml": {
+      "filePath": ".github/workflows/claude-pr-review.yml",
+      "contentHash": "2df71aa6759eda9b114af3ab5639807f78ac1beb0e9dd74affa087936c6718e2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 50,
+      "hasStructuralAnalysis": true
+    },
+    ".github/workflows/evals-nightly.yml": {
+      "filePath": ".github/workflows/evals-nightly.yml",
+      "contentHash": "95a60d4831db1262d577cde2278ff3fecb02ed1c9d2dbb62e970172ce808db9e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 80,
+      "hasStructuralAnalysis": true
+    },
+    ".github/workflows/tests.yml": {
+      "filePath": ".github/workflows/tests.yml",
+      "contentHash": "5e6943337a39d2c7c2661a94f0e674bba75aa2e7243a83d9cd39541f9e708f01",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    ".understand-anything/domain-graph.json": {
+      "filePath": ".understand-anything/domain-graph.json",
+      "contentHash": "47b83676e045c97105ec2f4adff800437e288bb3dfa03f88642e15d077a9f2b8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 967,
+      "hasStructuralAnalysis": true
+    },
+    ".understand-anything/fingerprints.json": {
+      "filePath": ".understand-anything/fingerprints.json",
+      "contentHash": "6735b0293ecbf7d0713d349b3a031bcd004aaa2fc223a7ded1c0941dc7722d6b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5274,
+      "hasStructuralAnalysis": true
+    },
+    ".understand-anything/knowledge-graph.json": {
+      "filePath": ".understand-anything/knowledge-graph.json",
+      "contentHash": "85bbdb52e188569601febcf18a47c27341c227b318e37fadd405744ea58c69ca",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8398,
+      "hasStructuralAnalysis": true
+    },
+    ".understand-anything/meta.json": {
+      "filePath": ".understand-anything/meta.json",
+      "contentHash": "aba78f4bf33b24beca9904c33362ef205bd9e44a773a783a9d81889a3d639a95",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    ".understand-anything/REGEN_NEEDED.md": {
+      "filePath": ".understand-anything/REGEN_NEEDED.md",
+      "contentHash": "bb6c3ef29acae05339ec2dce4b4d5bab3e9017f78a1297bdb6f3754e6d47735d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "CLAUDE.md": {
+      "filePath": "CLAUDE.md",
+      "contentHash": "9679514e07a6b6036a213ee1b22a82b4347b5704b087ce776bf90262b4768b24",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 245,
+      "hasStructuralAnalysis": true
+    },
+    "docker-compose.yml": {
+      "filePath": "docker-compose.yml",
+      "contentHash": "56ad2fdf3bba02dd6a2e233d4a6fabfdfc72f42e5dfbb80d22c368bd5a0c634c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 83,
+      "hasStructuralAnalysis": false
+    },
+    "Dockerfile": {
+      "filePath": "Dockerfile",
+      "contentHash": "a8f96f4df9565b481f0bbbdb6eb97ad8384bae5a55d8944f8a6e53f876ebd1c0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 84,
+      "hasStructuralAnalysis": true
+    },
+    "docs/AGENTS.md": {
+      "filePath": "docs/AGENTS.md",
+      "contentHash": "5f82af084ffc42cca0e00bd7b34442564c9209cfc6174ab46c3b3781ad090f57",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 490,
+      "hasStructuralAnalysis": true
+    },
+    "docs/architecture.md": {
+      "filePath": "docs/architecture.md",
+      "contentHash": "98a7477dab0ba4f998d22cf5a632b35cad6ab01f7dc6ad2f15aca9d7e02a4d49",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 681,
+      "hasStructuralAnalysis": true
+    },
+    "docs/EVAL_BASELINE.md": {
+      "filePath": "docs/EVAL_BASELINE.md",
+      "contentHash": "482889dde410731cbef2c4c7d24ccba031f4e3297c4660e620ae49bafe01aea3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 96,
+      "hasStructuralAnalysis": true
+    },
+    "docs/EVAL.md": {
+      "filePath": "docs/EVAL.md",
+      "contentHash": "082c2e8b71968b7764b8c7e865a60820be0708561dc06e593bf4857221ec088b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 148,
+      "hasStructuralAnalysis": true
+    },
+    "docs/ONBOARDING.md": {
+      "filePath": "docs/ONBOARDING.md",
+      "contentHash": "31677631e26b6f4eb8fae4a6b1b453e2e030beeb121b499857aa3e50eb89cb72",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 188,
+      "hasStructuralAnalysis": true
+    },
+    "docs/PHASE-4-DESIGN.md": {
+      "filePath": "docs/PHASE-4-DESIGN.md",
+      "contentHash": "6d7a794aa51ead1452d20bf0423b64e942c0b34fd823e2cb9653f643943a8b7c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 351,
+      "hasStructuralAnalysis": true
+    },
+    "docs/SPRINT.md": {
+      "filePath": "docs/SPRINT.md",
+      "contentHash": "63704fe8e09394788469893d99d07cbf3d50fb4b276f7f3dcfe4529a360853a5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 111,
+      "hasStructuralAnalysis": true
+    },
+    "docs/TESTING.md": {
+      "filePath": "docs/TESTING.md",
+      "contentHash": "807c1041702fb77a6a22e22f251e2b3ca08a0ec0a0ea4643110c6acf0810f774",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 161,
+      "hasStructuralAnalysis": true
+    },
+    "pyproject.toml": {
+      "filePath": "pyproject.toml",
+      "contentHash": "75c913d0fe9cdfe047aede9e182c41b5b3d377d275f74b1cc1d6acc20a57a742",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 98,
+      "hasStructuralAnalysis": true
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "125c5098a17bb561540e16c29e0e1c8d8ed42fcdae6bdf11e9d853a17b323968",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 370,
+      "hasStructuralAnalysis": true
+    },
+    "scripts/embedding_comparison.py": {
+      "filePath": "scripts/embedding_comparison.py",
+      "contentHash": "2d2cbd4426a628c123f72ff2dfe70232f1bd56285bb3e7fec7e81a51bd55b1f0",
       "functions": [
+        {
+          "name": "cosine_similarity",
+          "params": [
+            "vec_a",
+            "vec_b"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "run_provider_comparison",
+          "params": [
+            "provider",
+            "sentences"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 29
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "dotenv",
+          "specifiers": [
+            "load_dotenv"
+          ]
+        },
+        {
+          "source": "rag_pipeline.embedding_providers.base",
+          "specifiers": [
+            "EmbeddingProvider"
+          ]
+        },
+        {
+          "source": "rag_pipeline.embedding_providers.bedrock_provider",
+          "specifiers": [
+            "BedrockProvider"
+          ]
+        },
+        {
+          "source": "rag_pipeline.embedding_providers.local_provider",
+          "specifiers": [
+            "LocalProvider"
+          ]
+        },
+        {
+          "source": "rag_pipeline.embedding_providers.openai_provider",
+          "specifiers": [
+            "OpenAIProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "cosine_similarity",
+        "run_provider_comparison",
+        "main"
+      ],
+      "totalLines": 119,
+      "hasStructuralAnalysis": true
+    },
+    "scripts/smoke_test_day1.py": {
+      "filePath": "scripts/smoke_test_day1.py",
+      "contentHash": "448fa0abee0410a14eadb3030299492fbff589824ca080a3fc1ac44cd5302193",
+      "functions": [
+        {
+          "name": "main",
+          "params": [],
+          "exported": true,
+          "lineCount": 142
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "opensearchpy._async.client",
+          "specifiers": [
+            "AsyncOpenSearch"
+          ]
+        },
+        {
+          "source": "rag_pipeline.chunkers",
+          "specifiers": [
+            "ChunkerFactory"
+          ]
+        },
+        {
+          "source": "rag_pipeline.config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "rag_pipeline.embedding_providers",
+          "specifiers": [
+            "EmbeddingProviderFactory"
+          ]
+        },
+        {
+          "source": "rag_pipeline.llm_providers",
+          "specifiers": [
+            "AnthropicProvider"
+          ]
+        },
+        {
+          "source": "rag_pipeline.vector_store",
+          "specifiers": [
+            "ChunkVector",
+            "VectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 168,
+      "hasStructuralAnalysis": true
+    },
+    "scripts/test_phase2.sh": {
+      "filePath": "scripts/test_phase2.sh",
+      "contentHash": "3dd519b7c10f0958e66701ccaccba2cae36287d072d6f06df87274c43afbf7d2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 120,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/__init__.py": {
+      "filePath": "src/rag_pipeline/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/__init__.py": {
+      "filePath": "src/rag_pipeline/agents/__init__.py",
+      "contentHash": "b6ffe5b0f2f8ca76baf5109d5aa4264e3833626bcc83d52cde78c7aa8c75564b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "rag_pipeline.agents.hierarchical",
+          "specifiers": [
+            "HierarchicalAgent",
+            "HierarchicalResult"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.multi_agent",
+          "specifiers": [
+            "MultiAgentResult",
+            "MultiAgentSystem"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.plan_and_execute",
+          "specifiers": [
+            "PlanExecuteAgent",
+            "PlanExecuteResult"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.react",
+          "specifiers": [
+            "ReActAgent",
+            "ReActResult"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/cost.py": {
+      "filePath": "src/rag_pipeline/agents/cost.py",
+      "contentHash": "8976a0e4809840559c786022b30b869f582041b09e8895e534eb4037875d0313",
+      "functions": [
+        {
+          "name": "compute_cost",
+          "params": [
+            "tokens_input",
+            "tokens_output",
+            "model"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 24
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "compute_cost"
+      ],
+      "totalLines": 57,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/hierarchical.py": {
+      "filePath": "src/rag_pipeline/agents/hierarchical.py",
+      "contentHash": "341b3be7618f6bb893a51ba2bff8c0c86f142031caf3fd3197eec73f61b03e0b",
+      "functions": [
+        {
+          "name": "_extract_text",
+          "params": [
+            "message"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "_aggregate_agent_usage",
+          "params": [
+            "messages"
+          ],
+          "returnType": "AgentLLMUsage",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "_compute_total_cost",
+          "params": [
+            "agent_usage",
+            "rag_calls",
+            "agent_model"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "ManagerDecision",
+          "methods": [],
+          "properties": [
+            "worker",
+            "rationale"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "BroadQueries",
+          "methods": [],
+          "properties": [
+            "queries"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "HierarchicalState",
+          "methods": [],
+          "properties": [
+            "question",
+            "worker_type",
+            "research_findings",
+            "final_answer",
+            "agent_messages"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "AgentLLMUsage",
+          "methods": [],
+          "properties": [
+            "tokens_input",
+            "tokens_output",
+            "calls"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "HierarchicalResult",
+          "methods": [
+            "iterations"
+          ],
+          "properties": [
+            "question",
+            "answer",
+            "worker_used",
+            "research_findings",
+            "rag_calls",
+            "agent_usage",
+            "cost_usd",
+            "latency_seconds"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "HierarchicalAgent",
+          "methods": [
+            "__init__",
+            "run",
+            "_build_graph",
+            "_make_manager_node",
+            "_make_shallow_worker_node",
+            "_make_broad_worker_node",
+            "_make_deep_worker_node",
+            "_make_synthesizer_node",
+            "_route_after_manager"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 238
+        }
+      ],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "operator",
+          "specifiers": [
+            "operator"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "TypedDict"
+          ]
+        },
+        {
+          "source": "langchain_core.language_models",
+          "specifiers": [
+            "BaseChatModel"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "AIMessage",
+            "BaseMessage",
+            "HumanMessage",
+            "SystemMessage"
+          ]
+        },
+        {
+          "source": "langgraph.graph",
+          "specifiers": [
+            "END",
+            "StateGraph"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.cost",
+          "specifiers": [
+            "compute_cost"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.tools.rag_tool",
+          "specifiers": [
+            "RAGCallRecord",
+            "UsageTracker",
+            "build_rag_tool"
+          ]
+        }
+      ],
+      "exports": [
+        "ManagerDecision",
+        "BroadQueries",
+        "HierarchicalState",
+        "AgentLLMUsage",
+        "HierarchicalResult",
+        "HierarchicalAgent",
+        "_extract_text",
+        "_aggregate_agent_usage",
+        "_compute_total_cost"
+      ],
+      "totalLines": 444,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/latency.py": {
+      "filePath": "src/rag_pipeline/agents/latency.py",
+      "contentHash": "7505a774f0c5d7d00b0df90b49a7bf1b0470e370baac18a9d5811b9caa817e45",
+      "functions": [
+        {
+          "name": "percentile",
+          "params": [
+            "values",
+            "p"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "summarise_latency",
+          "params": [
+            "values"
+          ],
+          "returnType": "dict[str, float]",
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "statistics",
+          "specifiers": [
+            "statistics"
+          ]
+        }
+      ],
+      "exports": [
+        "percentile",
+        "summarise_latency"
+      ],
+      "totalLines": 56,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/multi_agent.py": {
+      "filePath": "src/rag_pipeline/agents/multi_agent.py",
+      "contentHash": "2a1eeb30d96874811407bb5d876efc4ce6226f778aa7d17622f4ac16c1b220c4",
+      "functions": [
+        {
+          "name": "_extract_text",
+          "params": [
+            "message"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "_aggregate_agent_usage",
+          "params": [
+            "messages"
+          ],
+          "returnType": "AgentLLMUsage",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "_compute_total_cost",
+          "params": [
+            "agent_usage",
+            "rag_calls",
+            "agent_model"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "CriticVerdict",
+          "methods": [],
+          "properties": [
+            "action",
+            "rationale",
+            "follow_up_query"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "MultiAgentState",
+          "methods": [],
+          "properties": [
+            "question",
+            "pending_query",
+            "research_findings",
+            "critic_feedback",
+            "critic_decision",
+            "final_answer",
+            "revisions",
+            "agent_messages"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "AgentLLMUsage",
+          "methods": [],
+          "properties": [
+            "tokens_input",
+            "tokens_output",
+            "calls"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "MultiAgentResult",
+          "methods": [
+            "iterations"
+          ],
+          "properties": [
+            "question",
+            "answer",
+            "research_findings",
+            "rag_calls",
+            "agent_usage",
+            "cost_usd",
+            "latency_seconds",
+            "revisions"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "MultiAgentSystem",
+          "methods": [
+            "__init__",
+            "run",
+            "_build_graph",
+            "_make_researcher_node",
+            "_make_critic_node",
+            "_make_synthesizer_node",
+            "_route_after_critic"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 226
+        }
+      ],
+      "imports": [
+        {
+          "source": "operator",
+          "specifiers": [
+            "operator"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "TypedDict"
+          ]
+        },
+        {
+          "source": "langchain_core.language_models",
+          "specifiers": [
+            "BaseChatModel"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "AIMessage",
+            "BaseMessage",
+            "HumanMessage",
+            "SystemMessage"
+          ]
+        },
+        {
+          "source": "langgraph.graph",
+          "specifiers": [
+            "END",
+            "StateGraph"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.cost",
+          "specifiers": [
+            "compute_cost"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.tools.rag_tool",
+          "specifiers": [
+            "RAGCallRecord",
+            "UsageTracker",
+            "build_rag_tool"
+          ]
+        }
+      ],
+      "exports": [
+        "CriticVerdict",
+        "MultiAgentState",
+        "AgentLLMUsage",
+        "MultiAgentResult",
+        "MultiAgentSystem",
+        "_extract_text",
+        "_aggregate_agent_usage",
+        "_compute_total_cost"
+      ],
+      "totalLines": 403,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/plan_and_execute.py": {
+      "filePath": "src/rag_pipeline/agents/plan_and_execute.py",
+      "contentHash": "e07fefbde6c5570db5f66c09736137195a0d88b30eacc1cf09fb6ff5a5728aa5",
+      "functions": [
+        {
+          "name": "_partial_answer_fallback",
+          "params": [
+            "past_steps"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "_aggregate_agent_usage",
+          "params": [
+            "messages"
+          ],
+          "returnType": "AgentLLMUsage",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "_compute_total_cost",
+          "params": [
+            "agent_usage",
+            "rag_calls",
+            "agent_model"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "Plan",
+          "methods": [],
+          "properties": [
+            "steps"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "ReplanDecision",
+          "methods": [],
+          "properties": [
+            "action",
+            "final_answer",
+            "remaining_steps"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "PlanExecuteState",
+          "methods": [],
+          "properties": [
+            "question",
+            "plan",
+            "past_steps",
+            "final_answer",
+            "agent_messages",
+            "replan_count"
+          ],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "AgentLLMUsage",
+          "methods": [],
+          "properties": [
+            "tokens_input",
+            "tokens_output",
+            "calls"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "PlanExecuteResult",
+          "methods": [
+            "iterations"
+          ],
+          "properties": [
+            "question",
+            "answer",
+            "plan_executed",
+            "rag_calls",
+            "agent_usage",
+            "cost_usd",
+            "latency_seconds",
+            "replans"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "PlanExecuteAgent",
+          "methods": [
+            "__init__",
+            "run",
+            "_build_graph",
+            "_make_plan_node",
+            "_make_execute_node",
+            "_make_replan_node",
+            "_route_after_execute",
+            "_route_after_replan"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 219
+        }
+      ],
+      "imports": [
+        {
+          "source": "operator",
+          "specifiers": [
+            "operator"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "TypedDict"
+          ]
+        },
+        {
+          "source": "langchain_core.language_models",
+          "specifiers": [
+            "BaseChatModel"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "AIMessage",
+            "BaseMessage",
+            "HumanMessage",
+            "SystemMessage"
+          ]
+        },
+        {
+          "source": "langgraph.graph",
+          "specifiers": [
+            "END",
+            "StateGraph"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.cost",
+          "specifiers": [
+            "compute_cost"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.tools.rag_tool",
+          "specifiers": [
+            "RAGCallRecord",
+            "UsageTracker",
+            "build_rag_tool"
+          ]
+        }
+      ],
+      "exports": [
+        "Plan",
+        "ReplanDecision",
+        "PlanExecuteState",
+        "AgentLLMUsage",
+        "PlanExecuteResult",
+        "PlanExecuteAgent",
+        "_partial_answer_fallback",
+        "_aggregate_agent_usage",
+        "_compute_total_cost"
+      ],
+      "totalLines": 415,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/react.py": {
+      "filePath": "src/rag_pipeline/agents/react.py",
+      "contentHash": "556d0b62fc90755b22fc228c9f522a89de6c3ac015a530913a342a2d87434f55",
+      "functions": [
+        {
+          "name": "_extract_final_answer",
+          "params": [
+            "messages"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "_aggregate_agent_usage",
+          "params": [
+            "messages"
+          ],
+          "returnType": "AgentLLMUsage",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "_compute_total_cost",
+          "params": [
+            "agent_usage",
+            "rag_calls",
+            "agent_model"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "classes": [
+        {
+          "name": "AgentLLMUsage",
+          "methods": [],
+          "properties": [
+            "tokens_input",
+            "tokens_output",
+            "calls"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "ReActResult",
+          "methods": [
+            "iterations"
+          ],
+          "properties": [
+            "question",
+            "answer",
+            "messages",
+            "rag_calls",
+            "agent_usage",
+            "cost_usd",
+            "latency_seconds"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "ReActAgent",
+          "methods": [
+            "__init__",
+            "run"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 91
+        }
+      ],
+      "imports": [
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "langchain.agents",
+          "specifiers": [
+            "create_agent"
+          ]
+        },
+        {
+          "source": "langchain_core.language_models",
+          "specifiers": [
+            "BaseChatModel"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "AIMessage",
+            "BaseMessage",
+            "HumanMessage"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.cost",
+          "specifiers": [
+            "compute_cost"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.tools.rag_tool",
+          "specifiers": [
+            "RAGCallRecord",
+            "UsageTracker",
+            "build_rag_tool"
+          ]
+        }
+      ],
+      "exports": [
+        "AgentLLMUsage",
+        "ReActResult",
+        "ReActAgent",
+        "_extract_final_answer",
+        "_aggregate_agent_usage",
+        "_compute_total_cost"
+      ],
+      "totalLines": 241,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/tools/__init__.py": {
+      "filePath": "src/rag_pipeline/agents/tools/__init__.py",
+      "contentHash": "f62f95cc3df33f9b72443128987ddd3deeda0f4789fc070f8785d93a5fa32528",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "rag_pipeline.agents.tools.rag_tool",
+          "specifiers": [
+            "RAGCallRecord",
+            "RAGQueryInput",
+            "UsageTracker",
+            "build_rag_tool"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/agents/tools/rag_tool.py": {
+      "filePath": "src/rag_pipeline/agents/tools/rag_tool.py",
+      "contentHash": "680d4f11cf133df788324ae68b1093273e1d842c527ad74d7652ab86b7fe2e0d",
+      "functions": [
+        {
+          "name": "build_rag_tool",
+          "params": [
+            "base_url",
+            "usage_tracker",
+            "timeout_seconds"
+          ],
+          "returnType": "StructuredTool",
+          "exported": true,
+          "lineCount": 58
+        },
+        {
+          "name": "_format_for_agent",
+          "params": [
+            "answer",
+            "sources"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "classes": [
+        {
+          "name": "RAGQueryInput",
+          "methods": [],
+          "properties": [
+            "query",
+            "k"
+          ],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "RAGCallRecord",
+          "methods": [],
+          "properties": [
+            "query",
+            "k",
+            "answer",
+            "sources_count",
+            "tokens_input",
+            "tokens_output",
+            "model"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "UsageTracker",
+          "methods": [
+            "total_tokens_input",
+            "total_tokens_output",
+            "call_count"
+          ],
+          "properties": [
+            "calls"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass",
+            "field"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "langchain_core.tools",
+          "specifiers": [
+            "StructuredTool"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        }
+      ],
+      "exports": [
+        "RAGQueryInput",
+        "RAGCallRecord",
+        "UsageTracker",
+        "build_rag_tool",
+        "_format_for_agent"
+      ],
+      "totalLines": 152,
+      "hasStructuralAnalysis": true
+    },
+    "src/rag_pipeline/app.py": {
+      "filePath": "src/rag_pipeline/app.py",
+      "contentHash": "1e36e1e6c8f0ffe9b844014c14f970b143b482858f017a353d59f6511fd69297",
+      "functions": [
+        {
+          "name": "_build_chat_model",
+          "params": [
+            "cfg"
+          ],
+          "returnType": "BaseChatModel",
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "_run_agent",
+          "params": [
+            "question",
+            "architecture",
+            "base_url",
+            "llm",
+            "model"
+          ],
+          "exported": true,
+          "lineCount": 27
+        },
         {
           "name": "_build_chunker",
           "params": [
@@ -36,7 +1415,7 @@
           ],
           "returnType": "FastAPI",
           "exported": true,
-          "lineCount": 198
+          "lineCount": 257
         }
       ],
       "classes": [
@@ -52,16 +1431,67 @@
           "lineCount": 6
         },
         {
+          "name": "UsageResponse",
+          "methods": [],
+          "properties": [
+            "tokens_input",
+            "tokens_output",
+            "model"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
           "name": "QueryResponse",
           "methods": [],
           "properties": [
             "query",
             "answer",
             "sources",
-            "model"
+            "model",
+            "usage"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "AgentQueryRequest",
+          "methods": [],
+          "properties": [
+            "question",
+            "architecture"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "AgentRAGCall",
+          "methods": [],
+          "properties": [
+            "query",
+            "sources_count",
+            "tokens_input",
+            "tokens_output"
           ],
           "exported": true,
           "lineCount": 7
+        },
+        {
+          "name": "AgentQueryResponse",
+          "methods": [],
+          "properties": [
+            "question",
+            "answer",
+            "architecture",
+            "iterations",
+            "rag_calls",
+            "agent_tokens_input",
+            "agent_tokens_output",
+            "cost_usd",
+            "latency_seconds"
+          ],
+          "exported": true,
+          "lineCount": 16
         }
       ],
       "imports": [
@@ -80,7 +1510,8 @@
         {
           "source": "typing",
           "specifiers": [
-            "Any"
+            "Any",
+            "Literal"
           ]
         },
         {
@@ -107,7 +1538,49 @@
           ]
         },
         {
-          "source": "config",
+          "source": "langchain_anthropic",
+          "specifiers": [
+            "ChatAnthropic"
+          ]
+        },
+        {
+          "source": "langchain_core.language_models",
+          "specifiers": [
+            "BaseChatModel"
+          ]
+        },
+        {
+          "source": "langchain_openai",
+          "specifiers": [
+            "ChatOpenAI"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.hierarchical",
+          "specifiers": [
+            "HierarchicalAgent"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.multi_agent",
+          "specifiers": [
+            "MultiAgentSystem"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.plan_and_execute",
+          "specifiers": [
+            "PlanExecuteAgent"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.react",
+          "specifiers": [
+            "ReActAgent"
+          ]
+        },
+        {
+          "source": "rag_pipeline.config",
           "specifiers": [
             "ChunkerType",
             "Settings",
@@ -115,20 +1588,20 @@
           ]
         },
         {
-          "source": "queue_",
+          "source": "rag_pipeline.queue",
           "specifiers": [
             "LocalQueue"
           ]
         },
         {
-          "source": "rag",
+          "source": "rag_pipeline.rag",
           "specifiers": [
             "RAGOrchestrator",
             "RAGStreamPrelude"
           ]
         },
         {
-          "source": "vector_store",
+          "source": "rag_pipeline.vector_store",
           "specifiers": [
             "VectorStore"
           ]
@@ -136,15 +1609,21 @@
       ],
       "exports": [
         "QueryRequest",
+        "UsageResponse",
         "QueryResponse",
+        "AgentQueryRequest",
+        "AgentRAGCall",
+        "AgentQueryResponse",
+        "_build_chat_model",
+        "_run_agent",
         "_build_chunker",
         "create_app"
       ],
-      "totalLines": 278,
+      "totalLines": 463,
       "hasStructuralAnalysis": true
     },
-    "chunkers/__init__.py": {
-      "filePath": "chunkers/__init__.py",
+    "src/rag_pipeline/chunkers/__init__.py": {
+      "filePath": "src/rag_pipeline/chunkers/__init__.py",
       "contentHash": "3895a23bd0c444e933579e5081a8533a23ff712e00174cecec9534cbf7bbc552",
       "functions": [],
       "classes": [],
@@ -190,8 +1669,8 @@
       "totalLines": 27,
       "hasStructuralAnalysis": true
     },
-    "chunkers/base.py": {
-      "filePath": "chunkers/base.py",
+    "src/rag_pipeline/chunkers/base.py": {
+      "filePath": "src/rag_pipeline/chunkers/base.py",
       "contentHash": "fa261f95cae68668eb34f7205e89e6156183b65c543868d0cfdc9880e68816d4",
       "functions": [],
       "classes": [
@@ -221,8 +1700,8 @@
       "totalLines": 32,
       "hasStructuralAnalysis": true
     },
-    "chunkers/fixed.py": {
-      "filePath": "chunkers/fixed.py",
+    "src/rag_pipeline/chunkers/fixed.py": {
+      "filePath": "src/rag_pipeline/chunkers/fixed.py",
       "contentHash": "7ad482b11c2b187ad82157aa582f0e62816e247d24938746e5d709fc2ede15e7",
       "functions": [],
       "classes": [
@@ -251,8 +1730,8 @@
       "totalLines": 76,
       "hasStructuralAnalysis": true
     },
-    "chunkers/recursive.py": {
-      "filePath": "chunkers/recursive.py",
+    "src/rag_pipeline/chunkers/recursive.py": {
+      "filePath": "src/rag_pipeline/chunkers/recursive.py",
       "contentHash": "4b73786119d2c61b0c8d8b636e4ac898efa2ce52df5758fbc7c691e25998dd20",
       "functions": [],
       "classes": [
@@ -287,9 +1766,9 @@
       "totalLines": 60,
       "hasStructuralAnalysis": true
     },
-    "chunkers/semantic.py": {
-      "filePath": "chunkers/semantic.py",
-      "contentHash": "c02e1662235d6b9b9ecda01fede1e67670005e88a9bdba76894c56387011b924",
+    "src/rag_pipeline/chunkers/semantic.py": {
+      "filePath": "src/rag_pipeline/chunkers/semantic.py",
+      "contentHash": "e23268018cd60642839e1637d17416c8f67b76fd3c758e07ac7d9b300e5d4bb5",
       "functions": [],
       "classes": [
         {
@@ -330,13 +1809,13 @@
           ]
         },
         {
-          "source": "cost_estimation",
+          "source": "rag_pipeline.embedding_costs",
           "specifiers": [
             "log_cost_estimate"
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
@@ -360,8 +1839,8 @@
       "totalLines": 143,
       "hasStructuralAnalysis": true
     },
-    "chunkers/sentence.py": {
-      "filePath": "chunkers/sentence.py",
+    "src/rag_pipeline/chunkers/sentence.py": {
+      "filePath": "src/rag_pipeline/chunkers/sentence.py",
       "contentHash": "d3e3ec73d2e1f52ed9fbde04afb9204bda0e2e94b9c0b3fc1c7c1d3e9217c1f4",
       "functions": [],
       "classes": [
@@ -403,8 +1882,8 @@
       "totalLines": 117,
       "hasStructuralAnalysis": true
     },
-    "chunkers/structured.py": {
-      "filePath": "chunkers/structured.py",
+    "src/rag_pipeline/chunkers/structured.py": {
+      "filePath": "src/rag_pipeline/chunkers/structured.py",
       "contentHash": "0d02412b1cc528e9259158b29a96165a5ed684f80650c25d1241eacc48c75359",
       "functions": [],
       "classes": [
@@ -463,9 +1942,9 @@
       "totalLines": 140,
       "hasStructuralAnalysis": true
     },
-    "config.py": {
-      "filePath": "config.py",
-      "contentHash": "877853fbc6e32e6794bfd24b00825fde9c972e11c1eb31f9faa896b69f162b9e",
+    "src/rag_pipeline/config.py": {
+      "filePath": "src/rag_pipeline/config.py",
+      "contentHash": "362d961b6b12c56faed2c7a7676631753a0568f38ed2433f78336eb28b2cab86",
       "functions": [],
       "classes": [
         {
@@ -490,10 +1969,11 @@
             "anthropic_api_key",
             "aws_region",
             "llm_provider",
-            "llm_model"
+            "llm_model",
+            "agent_rag_url"
           ],
           "exported": true,
-          "lineCount": 75
+          "lineCount": 80
         }
       ],
       "imports": [
@@ -532,11 +2012,11 @@
       "exports": [
         "Settings"
       ],
-      "totalLines": 118,
+      "totalLines": 123,
       "hasStructuralAnalysis": true
     },
-    "cost_estimation.py": {
-      "filePath": "cost_estimation.py",
+    "src/rag_pipeline/embedding_costs.py": {
+      "filePath": "src/rag_pipeline/embedding_costs.py",
       "contentHash": "e2ab8e568c17be6af452e5e050c36bad39fa1cd7e0954ea1963b6a21fa201d66",
       "functions": [
         {
@@ -618,88 +2098,9 @@
       "totalLines": 124,
       "hasStructuralAnalysis": true
     },
-    "embedding_comparison.py": {
-      "filePath": "embedding_comparison.py",
-      "contentHash": "2065e2fee3705fb8bde014aded1cf10f483ff396751dcea26ca300363ee87168",
-      "functions": [
-        {
-          "name": "cosine_similarity",
-          "params": [
-            "vec_a",
-            "vec_b"
-          ],
-          "returnType": "float",
-          "exported": true,
-          "lineCount": 21
-        },
-        {
-          "name": "run_provider_comparison",
-          "params": [
-            "provider",
-            "sentences"
-          ],
-          "returnType": "None",
-          "exported": true,
-          "lineCount": 29
-        },
-        {
-          "name": "main",
-          "params": [],
-          "returnType": "None",
-          "exported": true,
-          "lineCount": 31
-        }
-      ],
-      "classes": [],
-      "imports": [
-        {
-          "source": "numpy",
-          "specifiers": [
-            "np"
-          ]
-        },
-        {
-          "source": "dotenv",
-          "specifiers": [
-            "load_dotenv"
-          ]
-        },
-        {
-          "source": "embedding_providers.base",
-          "specifiers": [
-            "EmbeddingProvider"
-          ]
-        },
-        {
-          "source": "embedding_providers.bedrock_provider",
-          "specifiers": [
-            "BedrockProvider"
-          ]
-        },
-        {
-          "source": "embedding_providers.local_provider",
-          "specifiers": [
-            "LocalProvider"
-          ]
-        },
-        {
-          "source": "embedding_providers.openai_provider",
-          "specifiers": [
-            "OpenAIProvider"
-          ]
-        }
-      ],
-      "exports": [
-        "cosine_similarity",
-        "run_provider_comparison",
-        "main"
-      ],
-      "totalLines": 119,
-      "hasStructuralAnalysis": true
-    },
-    "embedding_providers/__init__.py": {
-      "filePath": "embedding_providers/__init__.py",
-      "contentHash": "56d62570a0ad4d5c0a7ea5925fe13b4feea5ce0c2456489a9aee20323e9ae342",
+    "src/rag_pipeline/embedding_providers/__init__.py": {
+      "filePath": "src/rag_pipeline/embedding_providers/__init__.py",
+      "contentHash": "acd8ea5ca712d69e0dd992b150d48d565d28b1c58ce4a8edd59d7b096ae90dd7",
       "functions": [],
       "classes": [
         {
@@ -714,32 +2115,32 @@
       ],
       "imports": [
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "MODEL_DIMENSIONS",
             "Settings"
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
         },
         {
-          "source": "embedding_providers.bedrock_provider",
+          "source": "rag_pipeline.embedding_providers.bedrock_provider",
           "specifiers": [
             "BedrockProvider"
           ]
         },
         {
-          "source": "embedding_providers.local_provider",
+          "source": "rag_pipeline.embedding_providers.local_provider",
           "specifiers": [
             "LocalProvider"
           ]
         },
         {
-          "source": "embedding_providers.openai_provider",
+          "source": "rag_pipeline.embedding_providers.openai_provider",
           "specifiers": [
             "OpenAIProvider"
           ]
@@ -751,8 +2152,8 @@
       "totalLines": 67,
       "hasStructuralAnalysis": true
     },
-    "embedding_providers/base.py": {
-      "filePath": "embedding_providers/base.py",
+    "src/rag_pipeline/embedding_providers/base.py": {
+      "filePath": "src/rag_pipeline/embedding_providers/base.py",
       "contentHash": "48d52cbaa9f02ab963d3f425a39036be48083688350672f3f0a229431e32e3fb",
       "functions": [],
       "classes": [
@@ -783,9 +2184,9 @@
       "totalLines": 43,
       "hasStructuralAnalysis": true
     },
-    "embedding_providers/bedrock_provider.py": {
-      "filePath": "embedding_providers/bedrock_provider.py",
-      "contentHash": "dff2dc0ca86ecf6c16510b684ea6f198c8f61fa40f44e83d348ed802c3f023d2",
+    "src/rag_pipeline/embedding_providers/bedrock_provider.py": {
+      "filePath": "src/rag_pipeline/embedding_providers/bedrock_provider.py",
+      "contentHash": "f9b64ca43677fa61e66bf977f1d79d0c115d970c9459395179b95524bff5db7e",
       "functions": [],
       "classes": [
         {
@@ -830,13 +2231,13 @@
           ]
         },
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "settings"
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
@@ -848,9 +2249,9 @@
       "totalLines": 66,
       "hasStructuralAnalysis": true
     },
-    "embedding_providers/local_provider.py": {
-      "filePath": "embedding_providers/local_provider.py",
-      "contentHash": "357e32f174cf3591f94641159e5d542dafbb7f89adc37511e3943eeb3ef0d64d",
+    "src/rag_pipeline/embedding_providers/local_provider.py": {
+      "filePath": "src/rag_pipeline/embedding_providers/local_provider.py",
+      "contentHash": "d0e50fd3eb13005921db2d78a28f445d545b92aa5d9530b59be5a4f20d394717",
       "functions": [],
       "classes": [
         {
@@ -874,7 +2275,7 @@
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
@@ -886,9 +2287,9 @@
       "totalLines": 41,
       "hasStructuralAnalysis": true
     },
-    "embedding_providers/openai_provider.py": {
-      "filePath": "embedding_providers/openai_provider.py",
-      "contentHash": "b0167e010b10381e798ad43d23b89ceef84a4e9bfd0ba4959a8363097fe441ac",
+    "src/rag_pipeline/embedding_providers/openai_provider.py": {
+      "filePath": "src/rag_pipeline/embedding_providers/openai_provider.py",
+      "contentHash": "113a4f92bf9b7c06a7fd4cee01b6611e496d0b0e5981ebc1214718870db8a260",
       "functions": [],
       "classes": [
         {
@@ -922,13 +2323,13 @@
           ]
         },
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "settings"
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
@@ -940,9 +2341,9 @@
       "totalLines": 52,
       "hasStructuralAnalysis": true
     },
-    "llm_providers/__init__.py": {
-      "filePath": "llm_providers/__init__.py",
-      "contentHash": "ed44315f9250ee6079e3db23f97924ade8ed3357f0890b74d959c9b81f6cfd94",
+    "src/rag_pipeline/llm_providers/__init__.py": {
+      "filePath": "src/rag_pipeline/llm_providers/__init__.py",
+      "contentHash": "1e071cd6ce19027aded09aa9fbb8dc18d74c28844e2be12d8e31020b44543154",
       "functions": [],
       "classes": [
         {
@@ -957,31 +2358,31 @@
       ],
       "imports": [
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "Settings"
           ]
         },
         {
-          "source": "llm_providers.anthropic",
+          "source": "rag_pipeline.llm_providers.anthropic",
           "specifiers": [
             "AnthropicProvider"
           ]
         },
         {
-          "source": "llm_providers.base",
+          "source": "rag_pipeline.llm_providers.base",
           "specifiers": [
             "BaseLLMProvider"
           ]
         },
         {
-          "source": "llm_providers.bedrock",
+          "source": "rag_pipeline.llm_providers.bedrock",
           "specifiers": [
             "BedrockProvider"
           ]
         },
         {
-          "source": "llm_providers.openai",
+          "source": "rag_pipeline.llm_providers.openai",
           "specifiers": [
             "OpenAIProvider"
           ]
@@ -993,9 +2394,9 @@
       "totalLines": 56,
       "hasStructuralAnalysis": true
     },
-    "llm_providers/anthropic.py": {
-      "filePath": "llm_providers/anthropic.py",
-      "contentHash": "635cfec254710a6f27926262291552211f254758a31af7433eaee2f471aab495",
+    "src/rag_pipeline/llm_providers/anthropic.py": {
+      "filePath": "src/rag_pipeline/llm_providers/anthropic.py",
+      "contentHash": "4db75b2ef70161b6a59ed3bc55332e56ea32d6e6dab9fb35ed7f6f158aaac805",
       "functions": [],
       "classes": [
         {
@@ -1005,11 +2406,12 @@
             "provider_name",
             "model",
             "generate",
-            "stream"
+            "stream",
+            "generate_with_usage"
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 110
+          "lineCount": 158
         }
       ],
       "imports": [
@@ -1034,34 +2436,47 @@
           ]
         },
         {
-          "source": "llm_providers.base",
+          "source": "rag_pipeline.llm_providers.base",
           "specifiers": [
-            "BaseLLMProvider"
+            "BaseLLMProvider",
+            "LLMUsage"
           ]
         }
       ],
       "exports": [
         "AnthropicProvider"
       ],
-      "totalLines": 121,
+      "totalLines": 169,
       "hasStructuralAnalysis": true
     },
-    "llm_providers/base.py": {
-      "filePath": "llm_providers/base.py",
-      "contentHash": "5eb12acbc1cfe97bf3cef13ef1a7bee95513df0c52e3b750e84db83a50fe28c5",
+    "src/rag_pipeline/llm_providers/base.py": {
+      "filePath": "src/rag_pipeline/llm_providers/base.py",
+      "contentHash": "ad634094c40abfabd46054d004bc492efc7d3de2f01f823c88769b0c3a0447fd",
       "functions": [],
       "classes": [
+        {
+          "name": "LLMUsage",
+          "methods": [],
+          "properties": [
+            "tokens_input",
+            "tokens_output",
+            "model"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
         {
           "name": "BaseLLMProvider",
           "methods": [
             "provider_name",
             "model",
             "generate",
-            "stream"
+            "stream",
+            "generate_with_usage"
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 56
+          "lineCount": 77
         }
       ],
       "imports": [
@@ -1077,17 +2492,24 @@
           "specifiers": [
             "AsyncIterator"
           ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
         }
       ],
       "exports": [
+        "LLMUsage",
         "BaseLLMProvider"
       ],
-      "totalLines": 63,
+      "totalLines": 96,
       "hasStructuralAnalysis": true
     },
-    "llm_providers/bedrock.py": {
-      "filePath": "llm_providers/bedrock.py",
-      "contentHash": "0bdef1cb82be955f845ac3421358c7fb86503f1965dac105697e16a5de759e63",
+    "src/rag_pipeline/llm_providers/bedrock.py": {
+      "filePath": "src/rag_pipeline/llm_providers/bedrock.py",
+      "contentHash": "352d87b5a346c0a155c3fd767cb8780a05ef2efe0a495247edc1fb3dad302ea6",
       "functions": [],
       "classes": [
         {
@@ -1097,11 +2519,12 @@
             "provider_name",
             "model",
             "generate",
-            "stream"
+            "stream",
+            "generate_with_usage"
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 133
+          "lineCount": 194
         }
       ],
       "imports": [
@@ -1130,21 +2553,22 @@
           ]
         },
         {
-          "source": "llm_providers.base",
+          "source": "rag_pipeline.llm_providers.base",
           "specifiers": [
-            "BaseLLMProvider"
+            "BaseLLMProvider",
+            "LLMUsage"
           ]
         }
       ],
       "exports": [
         "BedrockProvider"
       ],
-      "totalLines": 145,
+      "totalLines": 206,
       "hasStructuralAnalysis": true
     },
-    "llm_providers/openai.py": {
-      "filePath": "llm_providers/openai.py",
-      "contentHash": "4576dc3a671c48acc390f6a0b145b5f94eae5cad5f299cbb0efe9218254f7575",
+    "src/rag_pipeline/llm_providers/openai.py": {
+      "filePath": "src/rag_pipeline/llm_providers/openai.py",
+      "contentHash": "b02f6bd1765469bfcb37de0a47f8e77dbd9274264f3546f4fd9dff80c6e5b55e",
       "functions": [],
       "classes": [
         {
@@ -1154,11 +2578,12 @@
             "provider_name",
             "model",
             "generate",
-            "stream"
+            "stream",
+            "generate_with_usage"
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 117
+          "lineCount": 167
         }
       ],
       "imports": [
@@ -1183,21 +2608,22 @@
           ]
         },
         {
-          "source": "llm_providers.base",
+          "source": "rag_pipeline.llm_providers.base",
           "specifiers": [
-            "BaseLLMProvider"
+            "BaseLLMProvider",
+            "LLMUsage"
           ]
         }
       ],
       "exports": [
         "OpenAIProvider"
       ],
-      "totalLines": 128,
+      "totalLines": 178,
       "hasStructuralAnalysis": true
     },
-    "loaders/__init__.py": {
-      "filePath": "loaders/__init__.py",
-      "contentHash": "61b12202b1a6c1dc698d69e443306c086628fb532575c9e77952d234d36f3966",
+    "src/rag_pipeline/loaders/__init__.py": {
+      "filePath": "src/rag_pipeline/loaders/__init__.py",
+      "contentHash": "2bd7a565eb4c2edf5ab1ed980c5d58cd43b6e0718c3c4bbe077407feaeb34ac9",
       "functions": [
         {
           "name": "get_loader_for_file",
@@ -1219,49 +2645,49 @@
           ]
         },
         {
-          "source": "loaders.audio",
+          "source": "rag_pipeline.loaders.audio",
           "specifiers": [
             "AudioLoader"
           ]
         },
         {
-          "source": "loaders.base",
+          "source": "rag_pipeline.loaders.base",
           "specifiers": [
             "BaseLoader"
           ]
         },
         {
-          "source": "loaders.image",
+          "source": "rag_pipeline.loaders.image",
           "specifiers": [
             "ImageLoader"
           ]
         },
         {
-          "source": "loaders.json_loader",
+          "source": "rag_pipeline.loaders.json_loader",
           "specifiers": [
             "JsonLoader"
           ]
         },
         {
-          "source": "loaders.markdown",
+          "source": "rag_pipeline.loaders.markdown",
           "specifiers": [
             "MarkdownLoader"
           ]
         },
         {
-          "source": "loaders.pdf",
+          "source": "rag_pipeline.loaders.pdf",
           "specifiers": [
             "PdfLoader"
           ]
         },
         {
-          "source": "loaders.text",
+          "source": "rag_pipeline.loaders.text",
           "specifiers": [
             "TextLoader"
           ]
         },
         {
-          "source": "loaders.web",
+          "source": "rag_pipeline.loaders.web",
           "specifiers": [
             "WebLoader"
           ]
@@ -1273,9 +2699,9 @@
       "totalLines": 108,
       "hasStructuralAnalysis": true
     },
-    "loaders/audio.py": {
-      "filePath": "loaders/audio.py",
-      "contentHash": "51a798b444accbe87bbbd6f8e97e4581e2711b98d4ce89cb18f2535059aab50d",
+    "src/rag_pipeline/loaders/audio.py": {
+      "filePath": "src/rag_pipeline/loaders/audio.py",
+      "contentHash": "9118b89597eaccc7088e7bfedbc1861b79f0c1d8b0af8c3dc8374da1ce64d826",
       "functions": [],
       "classes": [
         {
@@ -1286,21 +2712,17 @@
             "loader_name",
             "load",
             "_estimate_audio_duration",
+            "_transcribe_single_chunk_api",
+            "_transcribe_with_api_chunked",
             "_transcribe_with_api",
             "_transcribe_with_local"
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 170
+          "lineCount": 221
         }
       ],
       "imports": [
-        {
-          "source": "io",
-          "specifiers": [
-            "io"
-          ]
-        },
         {
           "source": "logging",
           "specifiers": [
@@ -1320,7 +2742,7 @@
           ]
         },
         {
-          "source": "loaders.base",
+          "source": "rag_pipeline.loaders.base",
           "specifiers": [
             "BaseLoader"
           ]
@@ -1329,11 +2751,11 @@
       "exports": [
         "AudioLoader"
       ],
-      "totalLines": 200,
+      "totalLines": 250,
       "hasStructuralAnalysis": true
     },
-    "loaders/base.py": {
-      "filePath": "loaders/base.py",
+    "src/rag_pipeline/loaders/base.py": {
+      "filePath": "src/rag_pipeline/loaders/base.py",
       "contentHash": "20008529a7ef9a41d758ea9049445d8e77728f6bea920a22b871d75bbe486a87",
       "functions": [],
       "classes": [
@@ -1364,9 +2786,9 @@
       "totalLines": 49,
       "hasStructuralAnalysis": true
     },
-    "loaders/image.py": {
-      "filePath": "loaders/image.py",
-      "contentHash": "4d8d7f1e5c7b8919d0854027f5050bea0145d82ff2d451ba7a913f5ce099de7f",
+    "src/rag_pipeline/loaders/image.py": {
+      "filePath": "src/rag_pipeline/loaders/image.py",
+      "contentHash": "74d6b27475cc7c4525de6ce30249b64501e6ec6638d9491a5c8c576dfc3e93bc",
       "functions": [],
       "classes": [
         {
@@ -1391,7 +2813,7 @@
           ]
         },
         {
-          "source": "loaders.base",
+          "source": "rag_pipeline.loaders.base",
           "specifiers": [
             "BaseLoader"
           ]
@@ -1403,9 +2825,9 @@
       "totalLines": 120,
       "hasStructuralAnalysis": true
     },
-    "loaders/json_loader.py": {
-      "filePath": "loaders/json_loader.py",
-      "contentHash": "f5f51ee9bae48a62413f5550379534485af4d75b4b56dd69ad9fdfdb444c096d",
+    "src/rag_pipeline/loaders/json_loader.py": {
+      "filePath": "src/rag_pipeline/loaders/json_loader.py",
+      "contentHash": "6722d3f1555b63a795956ffae517f76ca1086d67a86d6ca51309ee5ea1cfc0d1",
       "functions": [],
       "classes": [
         {
@@ -1429,7 +2851,7 @@
           ]
         },
         {
-          "source": "loaders.base",
+          "source": "rag_pipeline.loaders.base",
           "specifiers": [
             "BaseLoader"
           ]
@@ -1441,9 +2863,9 @@
       "totalLines": 81,
       "hasStructuralAnalysis": true
     },
-    "loaders/markdown.py": {
-      "filePath": "loaders/markdown.py",
-      "contentHash": "aac9f9e5d8761a3335387c063b541bae60ce9ab22adee2b11534d21f409c7523",
+    "src/rag_pipeline/loaders/markdown.py": {
+      "filePath": "src/rag_pipeline/loaders/markdown.py",
+      "contentHash": "c3b19eac611f5ce7ede8eedb2ffeb578b44cf2038c734ac98155155111b9b3f0",
       "functions": [],
       "classes": [
         {
@@ -1466,7 +2888,7 @@
           ]
         },
         {
-          "source": "loaders.base",
+          "source": "rag_pipeline.loaders.base",
           "specifiers": [
             "BaseLoader"
           ]
@@ -1478,9 +2900,9 @@
       "totalLines": 67,
       "hasStructuralAnalysis": true
     },
-    "loaders/pdf.py": {
-      "filePath": "loaders/pdf.py",
-      "contentHash": "e6e9029a36a462bb2f1e0474c60213c7aef43f0c893a893d3ac4d883eb950359",
+    "src/rag_pipeline/loaders/pdf.py": {
+      "filePath": "src/rag_pipeline/loaders/pdf.py",
+      "contentHash": "60a67e9bb698e8228e9410ac96001b2e8a8d490abfef1af9eb5f027c04d62e76",
       "functions": [],
       "classes": [
         {
@@ -1509,7 +2931,7 @@
           ]
         },
         {
-          "source": "loaders.base",
+          "source": "rag_pipeline.loaders.base",
           "specifiers": [
             "BaseLoader"
           ]
@@ -1521,9 +2943,9 @@
       "totalLines": 38,
       "hasStructuralAnalysis": true
     },
-    "loaders/text.py": {
-      "filePath": "loaders/text.py",
-      "contentHash": "178b5105f69c85e3402182d33d0f461b08236a54e3f3e36f395a3e34e1360d5e",
+    "src/rag_pipeline/loaders/text.py": {
+      "filePath": "src/rag_pipeline/loaders/text.py",
+      "contentHash": "53a740b75200abc5af455c96815d8402f685bbb6f44cbde0fb55c8f439e2fa89",
       "functions": [],
       "classes": [
         {
@@ -1540,7 +2962,7 @@
       ],
       "imports": [
         {
-          "source": "loaders.base",
+          "source": "rag_pipeline.loaders.base",
           "specifiers": [
             "BaseLoader"
           ]
@@ -1552,9 +2974,9 @@
       "totalLines": 32,
       "hasStructuralAnalysis": true
     },
-    "loaders/web.py": {
-      "filePath": "loaders/web.py",
-      "contentHash": "2d605dfc7244303117f92a97b1a8191f2263406b6fe75db3d9a03a484b36dc75",
+    "src/rag_pipeline/loaders/web.py": {
+      "filePath": "src/rag_pipeline/loaders/web.py",
+      "contentHash": "00c4d16e22448b875f525e0935502c91bf9a90710534f1440c002f142c6839f7",
       "functions": [],
       "classes": [
         {
@@ -1571,7 +2993,7 @@
       ],
       "imports": [
         {
-          "source": "loaders.base",
+          "source": "rag_pipeline.loaders.base",
           "specifiers": [
             "BaseLoader"
           ]
@@ -1583,9 +3005,9 @@
       "totalLines": 72,
       "hasStructuralAnalysis": true
     },
-    "pipeline.py": {
-      "filePath": "pipeline.py",
-      "contentHash": "435d0a958190a213b0d7a0bb0ba80e5769a3b11f411bbf31a9b622b9d9d3ec3c",
+    "src/rag_pipeline/pipeline.py": {
+      "filePath": "src/rag_pipeline/pipeline.py",
+      "contentHash": "a69c3d1360a884073ab3919c95a25b0591e0ef6a3dcbdb6e0f12df1a8047c608",
       "functions": [
         {
           "name": "compute_document_id",
@@ -1619,7 +3041,7 @@
           ],
           "returnType": "IngestionResult",
           "exported": true,
-          "lineCount": 67
+          "lineCount": 83
         },
         {
           "name": "_embed_with_retry",
@@ -1680,37 +3102,37 @@
           ]
         },
         {
-          "source": "chunkers.base",
+          "source": "rag_pipeline.chunkers.base",
           "specifiers": [
             "BaseChunker"
           ]
         },
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "Settings"
           ]
         },
         {
-          "source": "cost_estimation",
+          "source": "rag_pipeline.embedding_costs",
           "specifiers": [
             "log_cost_estimate"
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
         },
         {
-          "source": "loaders",
+          "source": "rag_pipeline.loaders",
           "specifiers": [
             "get_loader_for_file"
           ]
         },
         {
-          "source": "vector_store",
+          "source": "rag_pipeline.vector_store",
           "specifiers": [
             "ChunkVector",
             "VectorStore"
@@ -1724,12 +3146,12 @@
         "ingest",
         "_embed_with_retry"
       ],
-      "totalLines": 155,
+      "totalLines": 171,
       "hasStructuralAnalysis": true
     },
-    "queue_.py": {
-      "filePath": "queue_.py",
-      "contentHash": "4b0077271e21a234fa00209d8cb2678626b4098aae0e2d368a657229f18e885f",
+    "src/rag_pipeline/queue.py": {
+      "filePath": "src/rag_pipeline/queue.py",
+      "contentHash": "9decb69e17ec9365d2427e94c6316731a9d233b421cad3861a3eabdfc0316e14",
       "functions": [],
       "classes": [
         {
@@ -1781,8 +3203,7 @@
         {
           "source": "dataclasses",
           "specifiers": [
-            "dataclass",
-            "field"
+            "dataclass"
           ]
         },
         {
@@ -1792,32 +3213,32 @@
           ]
         },
         {
-          "source": "chunkers.base",
+          "source": "rag_pipeline.chunkers.base",
           "specifiers": [
             "BaseChunker"
           ]
         },
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "Settings"
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
         },
         {
-          "source": "pipeline",
+          "source": "rag_pipeline.pipeline",
           "specifiers": [
             "IngestionResult",
             "ingest"
           ]
         },
         {
-          "source": "vector_store",
+          "source": "rag_pipeline.vector_store",
           "specifiers": [
             "VectorStore"
           ]
@@ -1831,9 +3252,9 @@
       "totalLines": 115,
       "hasStructuralAnalysis": true
     },
-    "rag.py": {
-      "filePath": "rag.py",
-      "contentHash": "4d8dfcf7ce2118b00d9928a272ba53349dd35974ae55e60d153b2eeb7cdb827c",
+    "src/rag_pipeline/rag.py": {
+      "filePath": "src/rag_pipeline/rag.py",
+      "contentHash": "a8a0e33cae0af53ba9555b20f1575aec8434a13bdfca7eff1c7b21205dee5767",
       "functions": [],
       "classes": [
         {
@@ -1843,10 +3264,11 @@
             "query",
             "answer",
             "sources",
-            "model"
+            "model",
+            "usage"
           ],
           "exported": true,
-          "lineCount": 14
+          "lineCount": 17
         },
         {
           "name": "RAGStreamPrelude",
@@ -1871,7 +3293,7 @@
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 166
+          "lineCount": 174
         }
       ],
       "imports": [
@@ -1900,19 +3322,20 @@
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
         },
         {
-          "source": "llm_providers.base",
+          "source": "rag_pipeline.llm_providers.base",
           "specifiers": [
-            "BaseLLMProvider"
+            "BaseLLMProvider",
+            "LLMUsage"
           ]
         },
         {
-          "source": "vector_store",
+          "source": "rag_pipeline.vector_store",
           "specifiers": [
             "SearchResult",
             "VectorStore"
@@ -1924,48 +3347,68 @@
         "RAGStreamPrelude",
         "RAGOrchestrator"
       ],
-      "totalLines": 219,
+      "totalLines": 230,
       "hasStructuralAnalysis": true
     },
-    "requirements.in": {
-      "filePath": "requirements.in",
-      "contentHash": "6075c253a9d8c2a874b8d00ba3be2f904229c3e25e9827c130056a4c72c986c4",
+    "src/rag_pipeline/vector_store.py": {
+      "filePath": "src/rag_pipeline/vector_store.py",
+      "contentHash": "2dc780fca18e362d0013ae233c065bb6aca3bd5440e206fe6814958cca8cfc1d",
       "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 31,
-      "hasStructuralAnalysis": false
-    },
-    "smoke_test_day1.py": {
-      "filePath": "smoke_test_day1.py",
-      "contentHash": "34feb6d6663cadfbf177fd52bb08bd4dcb1f4da4bd2085d3976b48da7c069f90",
-      "functions": [
+      "classes": [
         {
-          "name": "main",
-          "params": [],
+          "name": "ChunkVector",
+          "methods": [],
+          "properties": [
+            "chunk_id",
+            "document_id",
+            "text",
+            "vector",
+            "metadata"
+          ],
           "exported": true,
-          "lineCount": 142
+          "lineCount": 16
+        },
+        {
+          "name": "SearchResult",
+          "methods": [],
+          "properties": [
+            "chunk_id",
+            "document_id",
+            "text",
+            "score",
+            "metadata"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "VectorStore",
+          "methods": [
+            "__init__",
+            "ensure_index",
+            "document_exists",
+            "bulk_upsert",
+            "search",
+            "health",
+            "count_documents"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 185
         }
       ],
-      "classes": [],
       "imports": [
         {
-          "source": "asyncio",
+          "source": "dataclasses",
           "specifiers": [
-            "asyncio"
+            "dataclass",
+            "field"
           ]
         },
         {
-          "source": "hashlib",
+          "source": "typing",
           "specifiers": [
-            "hashlib"
-          ]
-        },
-        {
-          "source": "os",
-          "specifiers": [
-            "os"
+            "Any"
           ]
         },
         {
@@ -1973,43 +3416,14 @@
           "specifiers": [
             "AsyncOpenSearch"
           ]
-        },
-        {
-          "source": "chunkers",
-          "specifiers": [
-            "ChunkerFactory"
-          ]
-        },
-        {
-          "source": "config",
-          "specifiers": [
-            "Settings"
-          ]
-        },
-        {
-          "source": "embedding_providers",
-          "specifiers": [
-            "EmbeddingProviderFactory"
-          ]
-        },
-        {
-          "source": "llm_providers",
-          "specifiers": [
-            "AnthropicProvider"
-          ]
-        },
-        {
-          "source": "vector_store",
-          "specifiers": [
-            "ChunkVector",
-            "VectorStore"
-          ]
         }
       ],
       "exports": [
-        "main"
+        "ChunkVector",
+        "SearchResult",
+        "VectorStore"
       ],
-      "totalLines": 168,
+      "totalLines": 237,
       "hasStructuralAnalysis": true
     },
     "tests/__init__.py": {
@@ -2022,9 +3436,2748 @@
       "totalLines": 1,
       "hasStructuralAnalysis": true
     },
+    "tests/evals/__init__.py": {
+      "filePath": "tests/evals/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/_metrics.py": {
+      "filePath": "tests/evals/_metrics.py",
+      "contentHash": "dda69f6f17137a80df8da0e1729d6b2e89a7208ea6de79173035a6ed5d6ed4e1",
+      "functions": [
+        {
+          "name": "hit_rate_at_k",
+          "params": [
+            "retrieved",
+            "gold",
+            "k"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "recall_at_k",
+          "params": [
+            "retrieved",
+            "gold",
+            "k"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "mrr",
+          "params": [
+            "retrieved",
+            "gold"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "context_precision",
+          "params": [
+            "retrieved",
+            "gold"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "hit_rate_at_k",
+        "recall_at_k",
+        "mrr",
+        "context_precision"
+      ],
+      "totalLines": 48,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/conftest.py": {
+      "filePath": "tests/evals/conftest.py",
+      "contentHash": "c548e8565cad7d2a27d8637dc9b11ff9c8a9d69cfa573797d18d2778903bf49a",
+      "functions": [
+        {
+          "name": "phoenix_tracer",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "eval_settings",
+          "params": [],
+          "returnType": "Settings",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "eval_app",
+          "params": [
+            "eval_settings",
+            "phoenix_tracer"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "ingested_corpus",
+          "params": [
+            "eval_settings"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "golden_set",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "judge_client",
+          "params": [],
+          "returnType": "OpenAI",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "warnings",
+          "specifiers": [
+            "warnings"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "openai",
+          "specifiers": [
+            "OpenAI"
+          ]
+        },
+        {
+          "source": "opensearchpy._async.client",
+          "specifiers": [
+            "AsyncOpenSearch"
+          ]
+        },
+        {
+          "source": "rag_pipeline.app",
+          "specifiers": [
+            "create_app"
+          ]
+        },
+        {
+          "source": "rag_pipeline.config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "tests.evals.golden._schema",
+          "specifiers": [
+            "load_qa_pairs"
+          ]
+        }
+      ],
+      "exports": [
+        "phoenix_tracer",
+        "eval_settings",
+        "eval_app",
+        "ingested_corpus",
+        "golden_set",
+        "judge_client"
+      ],
+      "totalLines": 102,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/corpus/MANIFEST.md": {
+      "filePath": "tests/evals/corpus/MANIFEST.md",
+      "contentHash": "aa82621ca2ac1c44af4dd212a5a1a481c267e587af7f0d02cb45fb336619b13f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 65,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/corpus/transcripts/apollo11_overview.html": {
+      "filePath": "tests/evals/corpus/transcripts/apollo11_overview.html",
+      "contentHash": "0e4db52d8496a0904eb14901c0eb5a52fddf6108698f938482e7aabb0d1b737a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 50,
+      "hasStructuralAnalysis": false
+    },
+    "tests/evals/corpus/transcripts/apollo11_summary.html": {
+      "filePath": "tests/evals/corpus/transcripts/apollo11_summary.html",
+      "contentHash": "6a6ac2f9cd1b0f09ca06fe5e3613eab776fccc028249c45634b167c7f25dc7f2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 149,
+      "hasStructuralAnalysis": false
+    },
+    "tests/evals/golden/_schema.py": {
+      "filePath": "tests/evals/golden/_schema.py",
+      "contentHash": "53949f744f33ffaf9c0c48ff7a951044ca9e909bb9ce389de84db22c32467600",
+      "functions": [
+        {
+          "name": "load_qa_pairs",
+          "params": [
+            "path"
+          ],
+          "returnType": "list[QAPair]",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "load_calibration",
+          "params": [
+            "path"
+          ],
+          "returnType": "list[CalibrationExample]",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "QAPair",
+          "methods": [
+            "from_dict"
+          ],
+          "properties": [
+            "id",
+            "question",
+            "ground_truth",
+            "source",
+            "gold_chunk_ids",
+            "tags"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "CalibrationExample",
+          "methods": [
+            "from_dict"
+          ],
+          "properties": [
+            "id",
+            "question",
+            "answer",
+            "context",
+            "metric",
+            "human_label"
+          ],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Literal"
+          ]
+        }
+      ],
+      "exports": [
+        "QAPair",
+        "CalibrationExample",
+        "load_qa_pairs",
+        "load_calibration"
+      ],
+      "totalLines": 82,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/golden/calibration_report.json": {
+      "filePath": "tests/evals/golden/calibration_report.json",
+      "contentHash": "10d05dcd3c538ca39e189b0db5685b0e861e707ee9b00a01c845e49fc13f6c6a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/golden/README.md": {
+      "filePath": "tests/evals/golden/README.md",
+      "contentHash": "8e83b083a368c869e58d5f577b460703af5156c242a503e31529523a3553bcdc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 93,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/judges/__init__.py": {
+      "filePath": "tests/evals/judges/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/judges/answer_relevance.py": {
+      "filePath": "tests/evals/judges/answer_relevance.py",
+      "contentHash": "e3aeaae139bbd9a28d75d8d74c36abb69b297b44a268ab79eea10fffabc66690",
+      "functions": [],
+      "classes": [
+        {
+          "name": "AnswerRelevanceJudge",
+          "methods": [
+            "prompt",
+            "judge"
+          ],
+          "properties": [
+            "client",
+            "model",
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "openai",
+          "specifiers": [
+            "OpenAI"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.base",
+          "specifiers": [
+            "BaseJudge",
+            "Judgment",
+            "parse_binary_response"
+          ]
+        }
+      ],
+      "exports": [
+        "AnswerRelevanceJudge"
+      ],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/judges/base.py": {
+      "filePath": "tests/evals/judges/base.py",
+      "contentHash": "2032179bc76d8b241c1a5845504fc7024e4d85359e3b2aa6c3fb4ea74ce7a81f",
+      "functions": [
+        {
+          "name": "system_version",
+          "params": [
+            "config"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "judge_cache_key",
+          "params": [
+            "question_id",
+            "sys_version"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "parse_binary_response",
+          "params": [
+            "text"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 9
+        }
+      ],
+      "classes": [
+        {
+          "name": "Judgment",
+          "methods": [],
+          "properties": [
+            "label",
+            "raw_response",
+            "cache_hit"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "BaseJudge",
+          "methods": [
+            "prompt",
+            "judge"
+          ],
+          "properties": [
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "imports": [
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "abc",
+          "specifiers": [
+            "ABC",
+            "abstractmethod"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        }
+      ],
+      "exports": [
+        "system_version",
+        "judge_cache_key",
+        "parse_binary_response",
+        "Judgment",
+        "BaseJudge"
+      ],
+      "totalLines": 52,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/judges/faithfulness.py": {
+      "filePath": "tests/evals/judges/faithfulness.py",
+      "contentHash": "8544c6facaa4de08bd11ead9147874eef72c5078e646877a5fa8933e72a4a531",
+      "functions": [],
+      "classes": [
+        {
+          "name": "FaithfulnessJudge",
+          "methods": [
+            "prompt",
+            "judge"
+          ],
+          "properties": [
+            "client",
+            "model",
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Iterable"
+          ]
+        },
+        {
+          "source": "openai",
+          "specifiers": [
+            "OpenAI"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.base",
+          "specifiers": [
+            "BaseJudge",
+            "Judgment",
+            "parse_binary_response"
+          ]
+        }
+      ],
+      "exports": [
+        "FaithfulnessJudge"
+      ],
+      "totalLines": 51,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/scripts/__init__.py": {
+      "filePath": "tests/evals/scripts/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/scripts/calibrate_judges.py": {
+      "filePath": "tests/evals/scripts/calibrate_judges.py",
+      "contentHash": "aa3fe6b9e1e5f66d994533b8444fa1a48cef9e105c409dffc4c45a6e6224b988",
+      "functions": [
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 49
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "openai",
+          "specifiers": [
+            "OpenAI"
+          ]
+        },
+        {
+          "source": "tests.evals.golden._schema",
+          "specifiers": [
+            "load_calibration"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.faithfulness",
+          "specifiers": [
+            "FaithfulnessJudge"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.answer_relevance",
+          "specifiers": [
+            "AnswerRelevanceJudge"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 77,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/scripts/fetch_corpus.py": {
+      "filePath": "tests/evals/scripts/fetch_corpus.py",
+      "contentHash": "8fd3bbf4c34a18554122282aea37e62d6dc221e12267ced94cdd790899d430b0",
+      "functions": [
+        {
+          "name": "parse_manifest",
+          "params": [
+            "path"
+          ],
+          "returnType": "list[ManifestEntry]",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "sha256_of_file",
+          "params": [
+            "path"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "_content_type_ok",
+          "params": [
+            "content_type",
+            "modality"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "download",
+          "params": [
+            "url",
+            "dest",
+            "modality"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "main",
+          "params": [
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 37
+        }
+      ],
+      "classes": [
+        {
+          "name": "ContentTypeMismatch",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "ManifestEntry",
+          "methods": [],
+          "properties": [
+            "filename",
+            "source_url",
+            "sha256",
+            "modality"
+          ],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "urllib.request",
+          "specifiers": [
+            "urllib.request"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "ContentTypeMismatch",
+        "ManifestEntry",
+        "parse_manifest",
+        "sha256_of_file",
+        "_content_type_ok",
+        "download",
+        "main"
+      ],
+      "totalLines": 158,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/scripts/generate_synthetic.py": {
+      "filePath": "tests/evals/scripts/generate_synthetic.py",
+      "contentHash": "a7968d1d506a5986e139a063a65e6f96cf2b900302255626a100b5fef9bf0aa6",
+      "functions": [
+        {
+          "name": "load_corpus_documents",
+          "params": [],
+          "returnType": "list[LCDocument]",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "split_into_chunks",
+          "params": [
+            "docs"
+          ],
+          "returnType": "list[LCDocument]",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "extract_qa_pairs",
+          "params": [
+            "testset",
+            "id_prefix",
+            "start_index"
+          ],
+          "returnType": "list[dict]",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "append_pairs",
+          "params": [
+            "pairs",
+            "path"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "main",
+          "params": [
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 91
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "dotenv",
+          "specifiers": [
+            "load_dotenv"
+          ]
+        },
+        {
+          "source": "langchain_community.document_loaders",
+          "specifiers": [
+            "BSHTMLLoader",
+            "PyPDFLoader"
+          ]
+        },
+        {
+          "source": "langchain_core.documents",
+          "specifiers": [
+            "LCDocument"
+          ]
+        },
+        {
+          "source": "langchain_text_splitters",
+          "specifiers": [
+            "RecursiveCharacterTextSplitter"
+          ]
+        }
+      ],
+      "exports": [
+        "load_corpus_documents",
+        "split_into_chunks",
+        "extract_qa_pairs",
+        "append_pairs",
+        "main"
+      ],
+      "totalLines": 230,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/scripts/ingest_corpus.py": {
+      "filePath": "tests/evals/scripts/ingest_corpus.py",
+      "contentHash": "f184e9055df3502df80e3340562c3cef9f03906afce626c402bbdf12cc9bf4bf",
+      "functions": [
+        {
+          "name": "current_git_sha",
+          "params": [],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "eval_index_name",
+          "params": [
+            "sha"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "ingest_all",
+          "params": [
+            "settings",
+            "skip_if_populated",
+            "skip_audio"
+          ],
+          "returnType": "tuple[int, int]",
+          "exported": true,
+          "lineCount": 73
+        },
+        {
+          "name": "main",
+          "params": [
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 36
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "subprocess",
+          "specifiers": [
+            "subprocess"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "opensearchpy._async.client",
+          "specifiers": [
+            "AsyncOpenSearch"
+          ]
+        },
+        {
+          "source": "rag_pipeline.app",
+          "specifiers": [
+            "_build_chunker"
+          ]
+        },
+        {
+          "source": "rag_pipeline.config",
+          "specifiers": [
+            "MODEL_DIMENSIONS",
+            "Settings"
+          ]
+        },
+        {
+          "source": "rag_pipeline.embedding_providers",
+          "specifiers": [
+            "EmbeddingProviderFactory"
+          ]
+        },
+        {
+          "source": "rag_pipeline.pipeline",
+          "specifiers": [
+            "pipeline_ingest"
+          ]
+        },
+        {
+          "source": "rag_pipeline.vector_store",
+          "specifiers": [
+            "VectorStore"
+          ]
+        }
+      ],
+      "exports": [
+        "current_git_sha",
+        "eval_index_name",
+        "ingest_all",
+        "main"
+      ],
+      "totalLines": 159,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/test_end_to_end.py": {
+      "filePath": "tests/evals/test_end_to_end.py",
+      "contentHash": "82fff8778dbcd55ecae6c59378b2781eba3838dc7f1eff5e50bee5cb0942b2e9",
+      "functions": [
+        {
+          "name": "test_tier2_task_success",
+          "params": [
+            "eval_app",
+            "ingested_corpus",
+            "golden_set",
+            "judge_client"
+          ],
+          "exported": true,
+          "lineCount": 35
+        }
+      ],
+      "classes": [
+        {
+          "name": "TaskSuccessJudge",
+          "methods": [
+            "prompt",
+            "judge"
+          ],
+          "properties": [
+            "client",
+            "model",
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "fastapi.testclient",
+          "specifiers": [
+            "TestClient"
+          ]
+        },
+        {
+          "source": "openai",
+          "specifiers": [
+            "OpenAI"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.base",
+          "specifiers": [
+            "BaseJudge",
+            "Judgment",
+            "parse_binary_response"
+          ]
+        }
+      ],
+      "exports": [
+        "TaskSuccessJudge",
+        "test_tier2_task_success"
+      ],
+      "totalLines": 93,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/test_generation.py": {
+      "filePath": "tests/evals/test_generation.py",
+      "contentHash": "abb11b2385d0b01348141134b48e589d940168b36b00f2a2148f70b2d44ebcc6",
+      "functions": [
+        {
+          "name": "test_tier2_generation_metrics",
+          "params": [
+            "eval_app",
+            "ingested_corpus",
+            "golden_set",
+            "judge_client"
+          ],
+          "exported": true,
+          "lineCount": 49
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "fastapi.testclient",
+          "specifiers": [
+            "TestClient"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.faithfulness",
+          "specifiers": [
+            "FaithfulnessJudge"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.answer_relevance",
+          "specifiers": [
+            "AnswerRelevanceJudge"
+          ]
+        }
+      ],
+      "exports": [
+        "test_tier2_generation_metrics"
+      ],
+      "totalLines": 66,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/test_retrieval.py": {
+      "filePath": "tests/evals/test_retrieval.py",
+      "contentHash": "bd8d3a7fd3294534cb156f270dbf119ed9d1d658b29805d4c73b404a743a7b55",
+      "functions": [
+        {
+          "name": "test_tier1_retrieval_metrics",
+          "params": [
+            "eval_app",
+            "ingested_corpus",
+            "golden_set"
+          ],
+          "exported": true,
+          "lineCount": 42
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "fastapi.testclient",
+          "specifiers": [
+            "TestClient"
+          ]
+        },
+        {
+          "source": "tests.evals._metrics",
+          "specifiers": [
+            "context_precision",
+            "hit_rate_at_k",
+            "mrr",
+            "recall_at_k"
+          ]
+        }
+      ],
+      "exports": [
+        "test_tier1_retrieval_metrics"
+      ],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "tests/evals/test_smoke.py": {
+      "filePath": "tests/evals/test_smoke.py",
+      "contentHash": "d0b5d2770fc672e87c3eb670500d441879f5911c9314f8240efd7ab9324fac10",
+      "functions": [
+        {
+          "name": "test_pipeline_returns_nonempty_answer",
+          "params": [
+            "eval_app",
+            "ingested_corpus",
+            "golden_set",
+            "question_index"
+          ],
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "fastapi.testclient",
+          "specifiers": [
+            "TestClient"
+          ]
+        }
+      ],
+      "exports": [
+        "test_pipeline_returns_nonempty_answer"
+      ],
+      "totalLines": 25,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_agents/__init__.py": {
+      "filePath": "tests/test_agents/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_agents/test_cost.py": {
+      "filePath": "tests/test_agents/test_cost.py",
+      "contentHash": "1357fe52fea68a4199234fa6b0b935a80f96a21efff5b06b3793178ff44f6ee0",
+      "functions": [
+        {
+          "name": "test_compute_cost_sonnet",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_compute_cost_scales_linearly",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_compute_cost_separates_input_output_pricing",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_compute_cost_zero_tokens_is_zero",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_compute_cost_unknown_model_raises",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_pricing_covers_all_providers",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.cost",
+          "specifiers": [
+            "PRICING",
+            "compute_cost"
+          ]
+        }
+      ],
+      "exports": [
+        "test_compute_cost_sonnet",
+        "test_compute_cost_scales_linearly",
+        "test_compute_cost_separates_input_output_pricing",
+        "test_compute_cost_zero_tokens_is_zero",
+        "test_compute_cost_unknown_model_raises",
+        "test_pricing_covers_all_providers"
+      ],
+      "totalLines": 47,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_agents/test_hierarchical.py": {
+      "filePath": "tests/test_agents/test_hierarchical.py",
+      "contentHash": "0ddacfee7af24c20e1815f24c5d074de708713c7d05bff05aba6957daba7128a",
+      "functions": [
+        {
+          "name": "_ai",
+          "params": [
+            "content",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "AIMessage",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "_manager_decision",
+          "params": [
+            "worker",
+            "rationale",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "_broad_queries",
+          "params": [
+            "queries",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "_mock_query_response",
+          "params": [
+            "answer"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "_agent",
+          "params": [
+            "manager_responses",
+            "broad_query_responses",
+            "deep_refine_responses",
+            "synthesizer_responses"
+          ],
+          "returnType": "HierarchicalAgent",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_hierarchical_routes_to_shallow_for_narrow_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "test_hierarchical_routes_to_broad_for_multifaceted_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "test_hierarchical_broad_worker_caps_fanout",
+          "params": [],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_hierarchical_routes_to_deep_for_refinement_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_hierarchical_cost_accounts_for_manager_worker_and_synthesizer",
+          "params": [],
+          "exported": true,
+          "lineCount": 38
+        },
+        {
+          "name": "test_hierarchical_captures_latency",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_hierarchical_unknown_worker_falls_back_to_shallow",
+          "params": [],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "test_hierarchical_rejects_empty_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_hierarchical_rejects_whitespace_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "StubChatModel",
+          "methods": [
+            "with_structured_output",
+            "ainvoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "ScriptedFreeTextLLM",
+          "methods": [
+            "__init__",
+            "ainvoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "ScriptedStructuredLLM",
+          "methods": [
+            "__init__",
+            "ainvoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "imports": [
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Iterable"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "respx",
+          "specifiers": [
+            "respx"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "AIMessage"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.hierarchical",
+          "specifiers": [
+            "BroadQueries",
+            "HierarchicalAgent",
+            "ManagerDecision"
+          ]
+        }
+      ],
+      "exports": [
+        "StubChatModel",
+        "ScriptedFreeTextLLM",
+        "ScriptedStructuredLLM",
+        "_ai",
+        "_manager_decision",
+        "_broad_queries",
+        "_mock_query_response",
+        "_agent",
+        "test_hierarchical_routes_to_shallow_for_narrow_question",
+        "test_hierarchical_routes_to_broad_for_multifaceted_question",
+        "test_hierarchical_broad_worker_caps_fanout",
+        "test_hierarchical_routes_to_deep_for_refinement_question",
+        "test_hierarchical_cost_accounts_for_manager_worker_and_synthesizer",
+        "test_hierarchical_captures_latency",
+        "test_hierarchical_unknown_worker_falls_back_to_shallow",
+        "test_hierarchical_rejects_empty_question",
+        "test_hierarchical_rejects_whitespace_question"
+      ],
+      "totalLines": 362,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_agents/test_latency.py": {
+      "filePath": "tests/test_agents/test_latency.py",
+      "contentHash": "5e865f922e77dd855daaabb692b1a58ef0fc2bbee455c6a8603d453af3c4895c",
+      "functions": [
+        {
+          "name": "test_percentile_p50_of_sorted_values",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_percentile_p95_above_p50",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_percentile_p100_is_max",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_percentile_empty_returns_zero",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_percentile_invalid_p_raises",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_summarise_latency_typical_run",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_summarise_latency_empty",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.latency",
+          "specifiers": [
+            "percentile",
+            "summarise_latency"
+          ]
+        }
+      ],
+      "exports": [
+        "test_percentile_p50_of_sorted_values",
+        "test_percentile_p95_above_p50",
+        "test_percentile_p100_is_max",
+        "test_percentile_empty_returns_zero",
+        "test_percentile_invalid_p_raises",
+        "test_summarise_latency_typical_run",
+        "test_summarise_latency_empty"
+      ],
+      "totalLines": 47,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_agents/test_multi_agent.py": {
+      "filePath": "tests/test_agents/test_multi_agent.py",
+      "contentHash": "de0955ce66536f00e551039628e7ee5869aa9bfd98b6b01a8e42c6473a7d310f",
+      "functions": [
+        {
+          "name": "_ai",
+          "params": [
+            "content",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "AIMessage",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "_critic",
+          "params": [
+            "action",
+            "rationale",
+            "follow_up",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "_mock_query_response",
+          "params": [
+            "answer"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "_agent",
+          "params": [
+            "researcher_responses",
+            "critic_responses",
+            "synthesizer_responses"
+          ],
+          "returnType": "MultiAgentSystem",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_multi_agent_single_pass_to_synthesis",
+          "params": [],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_multi_agent_critic_requests_revision",
+          "params": [],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "test_multi_agent_revision_cap_forces_synthesis",
+          "params": [],
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "test_multi_agent_cost_includes_all_three_roles_and_rag",
+          "params": [],
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "test_multi_agent_captures_latency",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_multi_agent_rejects_empty_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_multi_agent_rejects_whitespace_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "classes": [
+        {
+          "name": "StubChatModel",
+          "methods": [
+            "with_structured_output",
+            "ainvoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "ScriptedFreeTextLLM",
+          "methods": [
+            "__init__",
+            "ainvoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "ScriptedStructuredLLM",
+          "methods": [
+            "__init__",
+            "ainvoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "imports": [
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Iterable"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "respx",
+          "specifiers": [
+            "respx"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "AIMessage"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.multi_agent",
+          "specifiers": [
+            "CriticVerdict",
+            "MultiAgentSystem"
+          ]
+        }
+      ],
+      "exports": [
+        "StubChatModel",
+        "ScriptedFreeTextLLM",
+        "ScriptedStructuredLLM",
+        "_ai",
+        "_critic",
+        "_mock_query_response",
+        "_agent",
+        "test_multi_agent_single_pass_to_synthesis",
+        "test_multi_agent_critic_requests_revision",
+        "test_multi_agent_revision_cap_forces_synthesis",
+        "test_multi_agent_cost_includes_all_three_roles_and_rag",
+        "test_multi_agent_captures_latency",
+        "test_multi_agent_rejects_empty_question",
+        "test_multi_agent_rejects_whitespace_question"
+      ],
+      "totalLines": 312,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_agents/test_plan_and_execute.py": {
+      "filePath": "tests/test_agents/test_plan_and_execute.py",
+      "contentHash": "c33997c9eaec8f4f1fc6e91fb41b7a5075410eaf1b60ffa9ef2112ee7a6e7d8c",
+      "functions": [
+        {
+          "name": "_scripted_plan",
+          "params": [
+            "steps",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "_scripted_replan_finish",
+          "params": [
+            "answer",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "_scripted_replan_continue",
+          "params": [
+            "remaining_steps",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "_agent",
+          "params": [
+            "planner_responses",
+            "replanner_responses"
+          ],
+          "returnType": "PlanExecuteAgent",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "_mock_query_response",
+          "params": [
+            "answer"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "test_plan_execute_runs_planned_steps_then_finishes",
+          "params": [],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "test_plan_execute_replan_extends_the_plan",
+          "params": [],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "test_plan_execute_cost_includes_planner_replanner_and_rag",
+          "params": [],
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "test_plan_execute_captures_latency",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_plan_execute_hits_replan_cap_and_returns_partial_answer",
+          "params": [],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "test_plan_execute_rejects_empty_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_plan_execute_rejects_whitespace_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "StubChatModel",
+          "methods": [
+            "with_structured_output",
+            "ainvoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "ScriptedStructuredLLM",
+          "methods": [
+            "__init__",
+            "ainvoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "imports": [
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Iterable"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "respx",
+          "specifiers": [
+            "respx"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "AIMessage"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.plan_and_execute",
+          "specifiers": [
+            "Plan",
+            "PlanExecuteAgent",
+            "ReplanDecision"
+          ]
+        }
+      ],
+      "exports": [
+        "StubChatModel",
+        "ScriptedStructuredLLM",
+        "_scripted_plan",
+        "_scripted_replan_finish",
+        "_scripted_replan_continue",
+        "_agent",
+        "_mock_query_response",
+        "test_plan_execute_runs_planned_steps_then_finishes",
+        "test_plan_execute_replan_extends_the_plan",
+        "test_plan_execute_cost_includes_planner_replanner_and_rag",
+        "test_plan_execute_captures_latency",
+        "test_plan_execute_hits_replan_cap_and_returns_partial_answer",
+        "test_plan_execute_rejects_empty_question",
+        "test_plan_execute_rejects_whitespace_question"
+      ],
+      "totalLines": 343,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_agents/test_rag_tool.py": {
+      "filePath": "tests/test_agents/test_rag_tool.py",
+      "contentHash": "267dec3f9d1074647177f1b8cc6ba3c979f95f08072c17a695a2972a988ba6bc",
+      "functions": [
+        {
+          "name": "_mock_query_response",
+          "params": [
+            "answer",
+            "**overrides"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "test_tool_calls_query_endpoint_with_correct_params",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_tool_records_usage_in_tracker",
+          "params": [],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "test_tool_accumulates_usage_across_multiple_calls",
+          "params": [],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "test_tool_output_includes_answer_and_citations",
+          "params": [],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_tool_handles_zero_sources",
+          "params": [],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_tool_uses_default_k_when_not_specified",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_tool_raises_on_query_endpoint_error",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "respx",
+          "specifiers": [
+            "respx"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.tools.rag_tool",
+          "specifiers": [
+            "UsageTracker",
+            "build_rag_tool"
+          ]
+        }
+      ],
+      "exports": [
+        "_mock_query_response",
+        "test_tool_calls_query_endpoint_with_correct_params",
+        "test_tool_records_usage_in_tracker",
+        "test_tool_accumulates_usage_across_multiple_calls",
+        "test_tool_output_includes_answer_and_citations",
+        "test_tool_handles_zero_sources",
+        "test_tool_uses_default_k_when_not_specified",
+        "test_tool_raises_on_query_endpoint_error"
+      ],
+      "totalLines": 172,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_agents/test_react.py": {
+      "filePath": "tests/test_agents/test_react.py",
+      "contentHash": "d2c348ce17802ad581447dbab07c7469e89a3bc08ba51738b7007372de279583",
+      "functions": [
+        {
+          "name": "_ai_tool_call",
+          "params": [
+            "query",
+            "k",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "AIMessage",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "_ai_final_answer",
+          "params": [
+            "text",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "AIMessage",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "_agent_with_scripted_llm",
+          "params": [
+            "responses"
+          ],
+          "returnType": "ReActAgent",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "_mock_query_response",
+          "params": [
+            "answer",
+            "tokens_input",
+            "tokens_output"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "test_react_returns_final_answer_after_one_search",
+          "params": [],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_react_records_one_rag_call_per_tool_invocation",
+          "params": [],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_react_extracts_agent_llm_usage_from_messages",
+          "params": [],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "test_react_total_cost_includes_agent_and_tool",
+          "params": [],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "test_react_rejects_empty_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_react_rejects_whitespace_question",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_react_zero_tool_calls_returns_direct_answer",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_react_captures_latency",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "FakeChatWithTools",
+          "methods": [
+            "bind_tools"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Iterable"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "respx",
+          "specifiers": [
+            "respx"
+          ]
+        },
+        {
+          "source": "langchain_core.language_models.fake_chat_models",
+          "specifiers": [
+            "FakeMessagesListChatModel"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "AIMessage"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.react",
+          "specifiers": [
+            "ReActAgent"
+          ]
+        }
+      ],
+      "exports": [
+        "FakeChatWithTools",
+        "_ai_tool_call",
+        "_ai_final_answer",
+        "_agent_with_scripted_llm",
+        "_mock_query_response",
+        "test_react_returns_final_answer_after_one_search",
+        "test_react_records_one_rag_call_per_tool_invocation",
+        "test_react_extracts_agent_llm_usage_from_messages",
+        "test_react_total_cost_includes_agent_and_tool",
+        "test_react_rejects_empty_question",
+        "test_react_rejects_whitespace_question",
+        "test_react_zero_tool_calls_returns_direct_answer",
+        "test_react_captures_latency"
+      ],
+      "totalLines": 259,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_app_agent.py": {
+      "filePath": "tests/test_app_agent.py",
+      "contentHash": "8be9b06574ea2d4119243f4f69d813c2ada83658588ee1057219922a671d4244",
+      "functions": [
+        {
+          "name": "mock_store",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "mock_queue",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "mock_rag_orchestrator",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "app",
+          "params": [
+            "mock_queue",
+            "mock_store",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "client",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "_react_result_stub",
+          "params": [
+            "answer",
+            "iterations"
+          ],
+          "returnType": "ReActResult",
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "test_agent_query_returns_200",
+          "params": [
+            "client",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_agent_query_serialises_answer_and_cost",
+          "params": [
+            "client",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "test_agent_query_surfaces_rag_call_trace",
+          "params": [
+            "client",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "test_agent_query_defaults_to_react",
+          "params": [
+            "client",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_agent_query_rejects_empty_question",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_agent_query_rejects_unknown_architecture",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_agent_query_returns_500_when_agent_crashes",
+          "params": [
+            "client",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_agent_query_routes_plan_execute_architecture",
+          "params": [
+            "client",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 50
+        },
+        {
+          "name": "test_agent_query_returns_400_on_value_error",
+          "params": [
+            "client",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "ASGITransport",
+            "AsyncClient"
+          ]
+        },
+        {
+          "source": "rag_pipeline",
+          "specifiers": [
+            "app_module"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.plan_and_execute",
+          "specifiers": [
+            "PlanExecuteResult"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.react",
+          "specifiers": [
+            "AgentLLMUsage",
+            "ReActResult"
+          ]
+        },
+        {
+          "source": "rag_pipeline.agents.tools.rag_tool",
+          "specifiers": [
+            "RAGCallRecord"
+          ]
+        },
+        {
+          "source": "rag_pipeline.app",
+          "specifiers": [
+            "create_app"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_store",
+        "mock_queue",
+        "mock_rag_orchestrator",
+        "app",
+        "client",
+        "_react_result_stub",
+        "test_agent_query_returns_200",
+        "test_agent_query_serialises_answer_and_cost",
+        "test_agent_query_surfaces_rag_call_trace",
+        "test_agent_query_defaults_to_react",
+        "test_agent_query_rejects_empty_question",
+        "test_agent_query_rejects_unknown_architecture",
+        "test_agent_query_returns_500_when_agent_crashes",
+        "test_agent_query_routes_plan_execute_architecture",
+        "test_agent_query_returns_400_on_value_error"
+      ],
+      "totalLines": 241,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_app_query.py": {
+      "filePath": "tests/test_app_query.py",
+      "contentHash": "75165b93d0ce217c66cabe2d879fe6185b29031192479ca925ba63dc3ce18d31",
+      "functions": [
+        {
+          "name": "mock_rag_orchestrator",
+          "params": [],
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "mock_store",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "mock_queue",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "app",
+          "params": [
+            "mock_queue",
+            "mock_store",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "client",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_query_returns_200",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_query_returns_answer_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_query_returns_query_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_query_returns_model_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_query_returns_usage_field",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_query_returns_sources_list",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_query_source_format",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "test_query_calls_rag_orchestrator",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_query_uses_default_k_value",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_query_uses_default_max_tokens",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_query_returns_400_on_empty_query",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_query_returns_422_on_missing_query",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_query_returns_422_on_invalid_k",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_query_returns_422_on_invalid_max_tokens",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_query_returns_400_on_value_error",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_query_returns_500_on_runtime_error",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_query_returns_500_on_unexpected_error",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_query_with_no_results",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_query_integration_with_multiple_sources",
+          "params": [
+            "client",
+            "mock_rag_orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 61
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "ASGITransport",
+            "AsyncClient"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "AsyncMock"
+          ]
+        },
+        {
+          "source": "rag_pipeline.app",
+          "specifiers": [
+            "create_app"
+          ]
+        },
+        {
+          "source": "rag_pipeline.llm_providers.base",
+          "specifiers": [
+            "LLMUsage"
+          ]
+        },
+        {
+          "source": "rag_pipeline.rag",
+          "specifiers": [
+            "RAGResponse"
+          ]
+        },
+        {
+          "source": "rag_pipeline.vector_store",
+          "specifiers": [
+            "SearchResult"
+          ]
+        }
+      ],
+      "exports": [
+        "mock_rag_orchestrator",
+        "mock_store",
+        "mock_queue",
+        "app",
+        "client",
+        "test_query_returns_200",
+        "test_query_returns_answer_field",
+        "test_query_returns_query_field",
+        "test_query_returns_model_field",
+        "test_query_returns_usage_field",
+        "test_query_returns_sources_list",
+        "test_query_source_format",
+        "test_query_calls_rag_orchestrator",
+        "test_query_uses_default_k_value",
+        "test_query_uses_default_max_tokens",
+        "test_query_returns_400_on_empty_query",
+        "test_query_returns_422_on_missing_query",
+        "test_query_returns_422_on_invalid_k",
+        "test_query_returns_422_on_invalid_max_tokens",
+        "test_query_returns_400_on_value_error",
+        "test_query_returns_500_on_runtime_error",
+        "test_query_returns_500_on_unexpected_error",
+        "test_query_with_no_results",
+        "test_query_integration_with_multiple_sources"
+      ],
+      "totalLines": 391,
+      "hasStructuralAnalysis": true
+    },
     "tests/test_app.py": {
       "filePath": "tests/test_app.py",
-      "contentHash": "03792a2ba4d0abafb2f7199ee2c0aa2c15da8d851e8221f8c65170830a5f4c34",
+      "contentHash": "682fb44a269e2752b1334cb4e56e0423501c6cd7363f0143ee996214bbaebb5d",
       "functions": [
         {
           "name": "mock_queue",
@@ -2174,18 +6327,17 @@
         {
           "source": "unittest.mock",
           "specifiers": [
-            "AsyncMock",
-            "MagicMock"
+            "AsyncMock"
           ]
         },
         {
-          "source": "app",
+          "source": "rag_pipeline.app",
           "specifiers": [
             "create_app"
           ]
         },
         {
-          "source": "queue_",
+          "source": "rag_pipeline.queue",
           "specifiers": [
             "JobResult",
             "JobStatus"
@@ -2213,271 +6365,87 @@
       "totalLines": 129,
       "hasStructuralAnalysis": true
     },
-    "tests/test_app_query.py": {
-      "filePath": "tests/test_app_query.py",
-      "contentHash": "0103de15df563349770bef5e522aa4db94e9a2d61009acddf93cbf8e7e4dfffd",
+    "tests/test_compare_eval_runs.py": {
+      "filePath": "tests/test_compare_eval_runs.py",
+      "contentHash": "10caaffae5161156ade05b5f85130728315d0a891c132bf5cc132544d3f4a59f",
       "functions": [
         {
-          "name": "mock_rag_orchestrator",
-          "params": [],
-          "exported": true,
-          "lineCount": 25
-        },
-        {
-          "name": "mock_store",
-          "params": [],
-          "exported": true,
-          "lineCount": 5
-        },
-        {
-          "name": "mock_queue",
-          "params": [],
-          "exported": true,
-          "lineCount": 3
-        },
-        {
-          "name": "app",
+          "name": "_write_report",
           "params": [
-            "mock_queue",
-            "mock_store",
-            "mock_rag_orchestrator"
+            "path",
+            "body"
           ],
+          "returnType": "None",
           "exported": true,
-          "lineCount": 7
+          "lineCount": 2
         },
         {
-          "name": "client",
+          "name": "test_build_markdown_diff_renders_signed_deltas",
           "params": [
-            "app"
-          ],
-          "exported": true,
-          "lineCount": 4
-        },
-        {
-          "name": "test_query_returns_200",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 7
-        },
-        {
-          "name": "test_query_returns_answer_field",
-          "params": [
-            "client"
+            "tmp_path"
           ],
           "exported": true,
           "lineCount": 8
         },
         {
-          "name": "test_query_returns_query_field",
+          "name": "test_build_markdown_diff_skips_metadata",
           "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 8
-        },
-        {
-          "name": "test_query_returns_model_field",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 8
-        },
-        {
-          "name": "test_query_returns_sources_list",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 10
-        },
-        {
-          "name": "test_query_source_format",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 18
-        },
-        {
-          "name": "test_query_calls_rag_orchestrator",
-          "params": [
-            "client",
-            "mock_rag_orchestrator"
+            "tmp_path"
           ],
           "exported": true,
           "lineCount": 12
         },
         {
-          "name": "test_query_uses_default_k_value",
+          "name": "test_build_markdown_diff_handles_missing_key",
           "params": [
-            "client",
-            "mock_rag_orchestrator"
+            "tmp_path"
           ],
           "exported": true,
           "lineCount": 9
         },
         {
-          "name": "test_query_uses_default_max_tokens",
+          "name": "test_build_markdown_diff_orders_task_success_first",
           "params": [
-            "client",
-            "mock_rag_orchestrator"
+            "tmp_path"
           ],
           "exported": true,
-          "lineCount": 9
-        },
-        {
-          "name": "test_query_returns_400_on_empty_query",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 7
-        },
-        {
-          "name": "test_query_returns_422_on_missing_query",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 7
-        },
-        {
-          "name": "test_query_returns_422_on_invalid_k",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 15
-        },
-        {
-          "name": "test_query_returns_422_on_invalid_max_tokens",
-          "params": [
-            "client"
-          ],
-          "exported": true,
-          "lineCount": 15
-        },
-        {
-          "name": "test_query_returns_400_on_value_error",
-          "params": [
-            "client",
-            "mock_rag_orchestrator"
-          ],
-          "exported": true,
-          "lineCount": 11
-        },
-        {
-          "name": "test_query_returns_500_on_runtime_error",
-          "params": [
-            "client",
-            "mock_rag_orchestrator"
-          ],
-          "exported": true,
-          "lineCount": 11
-        },
-        {
-          "name": "test_query_returns_500_on_unexpected_error",
-          "params": [
-            "client",
-            "mock_rag_orchestrator"
-          ],
-          "exported": true,
-          "lineCount": 11
-        },
-        {
-          "name": "test_query_with_no_results",
-          "params": [
-            "client",
-            "mock_rag_orchestrator"
-          ],
-          "exported": true,
-          "lineCount": 18
-        },
-        {
-          "name": "test_query_integration_with_multiple_sources",
-          "params": [
-            "client",
-            "mock_rag_orchestrator"
-          ],
-          "exported": true,
-          "lineCount": 60
+          "lineCount": 10
         }
       ],
       "classes": [],
       "imports": [
         {
-          "source": "pytest",
+          "source": "json",
           "specifiers": [
-            "pytest"
+            "json"
           ]
         },
         {
-          "source": "httpx",
+          "source": "pathlib",
           "specifiers": [
-            "ASGITransport",
-            "AsyncClient"
+            "Path"
           ]
         },
         {
-          "source": "unittest.mock",
+          "source": "tools.compare_eval_runs",
           "specifiers": [
-            "AsyncMock",
-            "MagicMock"
-          ]
-        },
-        {
-          "source": "app",
-          "specifiers": [
-            "create_app"
-          ]
-        },
-        {
-          "source": "rag",
-          "specifiers": [
-            "RAGResponse"
-          ]
-        },
-        {
-          "source": "vector_store",
-          "specifiers": [
-            "SearchResult"
+            "build_markdown_diff"
           ]
         }
       ],
       "exports": [
-        "mock_rag_orchestrator",
-        "mock_store",
-        "mock_queue",
-        "app",
-        "client",
-        "test_query_returns_200",
-        "test_query_returns_answer_field",
-        "test_query_returns_query_field",
-        "test_query_returns_model_field",
-        "test_query_returns_sources_list",
-        "test_query_source_format",
-        "test_query_calls_rag_orchestrator",
-        "test_query_uses_default_k_value",
-        "test_query_uses_default_max_tokens",
-        "test_query_returns_400_on_empty_query",
-        "test_query_returns_422_on_missing_query",
-        "test_query_returns_422_on_invalid_k",
-        "test_query_returns_422_on_invalid_max_tokens",
-        "test_query_returns_400_on_value_error",
-        "test_query_returns_500_on_runtime_error",
-        "test_query_returns_500_on_unexpected_error",
-        "test_query_with_no_results",
-        "test_query_integration_with_multiple_sources"
+        "_write_report",
+        "test_build_markdown_diff_renders_signed_deltas",
+        "test_build_markdown_diff_skips_metadata",
+        "test_build_markdown_diff_handles_missing_key",
+        "test_build_markdown_diff_orders_task_success_first"
       ],
-      "totalLines": 373,
+      "totalLines": 59,
       "hasStructuralAnalysis": true
     },
     "tests/test_config.py": {
       "filePath": "tests/test_config.py",
-      "contentHash": "c5c2d4473a07727ee01b9bba594cc888cf0b4871dcc16aae174538761fdbac8b",
+      "contentHash": "d22aef654da8320f8dbaf2be02e1964b6cd59683834a28f99b3282151406fcad",
       "functions": [
         {
           "name": "clean_env",
@@ -2636,7 +6604,7 @@
           ]
         },
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "Settings"
           ]
@@ -2671,7 +6639,7 @@
     },
     "tests/test_cost_estimation.py": {
       "filePath": "tests/test_cost_estimation.py",
-      "contentHash": "f0294eafda28ff840a456728db6527ae9e9f31bf54fc88adf43e7e4b56733ad6",
+      "contentHash": "2f36cd007f25b9c03f7e65ab425dda0ae8dd821b5c2997c0718b0aa613fb2979",
       "functions": [
         {
           "name": "test_estimate_tokens_empty_list",
@@ -2773,7 +6741,7 @@
       "classes": [],
       "imports": [
         {
-          "source": "cost_estimation",
+          "source": "rag_pipeline.embedding_costs",
           "specifiers": [
             "estimate_cost",
             "estimate_tokens",
@@ -2802,9 +6770,360 @@
       "totalLines": 107,
       "hasStructuralAnalysis": true
     },
+    "tests/test_eval_fetch_corpus.py": {
+      "filePath": "tests/test_eval_fetch_corpus.py",
+      "contentHash": "0dfa012fee06592f3f1b153933362eebb54aeb576dbd1554ce0deb80f04ad2fd",
+      "functions": [
+        {
+          "name": "test_parse_manifest_extracts_entries",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "test_parse_manifest_skips_placeholder_sha256",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_parse_manifest_handles_real_apollo_manifest",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "tests.evals.scripts.fetch_corpus",
+          "specifiers": [
+            "ManifestEntry",
+            "parse_manifest"
+          ]
+        }
+      ],
+      "exports": [
+        "test_parse_manifest_extracts_entries",
+        "test_parse_manifest_skips_placeholder_sha256",
+        "test_parse_manifest_handles_real_apollo_manifest"
+      ],
+      "totalLines": 49,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_eval_golden.py": {
+      "filePath": "tests/test_eval_golden.py",
+      "contentHash": "a6dbd69a1436df70a363e11f08652f3f3cf6a1f8105371f6cc64cf3aee1fb868",
+      "functions": [
+        {
+          "name": "test_qa_pair_from_dict_required_and_optional_fields",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_qa_pair_from_dict_with_optionals",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_load_qa_pairs_round_trip",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_load_qa_pairs_ignores_blank_lines",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_calibration_example_from_dict_strict_int_label",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_calibration_example_rejects_non_binary_label",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_load_calibration_round_trip",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "tests.evals.golden._schema",
+          "specifiers": [
+            "CalibrationExample",
+            "QAPair",
+            "load_calibration",
+            "load_qa_pairs"
+          ]
+        }
+      ],
+      "exports": [
+        "test_qa_pair_from_dict_required_and_optional_fields",
+        "test_qa_pair_from_dict_with_optionals",
+        "test_load_qa_pairs_round_trip",
+        "test_load_qa_pairs_ignores_blank_lines",
+        "test_calibration_example_from_dict_strict_int_label",
+        "test_calibration_example_rejects_non_binary_label",
+        "test_load_calibration_round_trip"
+      ],
+      "totalLines": 101,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_eval_judges.py": {
+      "filePath": "tests/test_eval_judges.py",
+      "contentHash": "94213bb0a162926a19c5ebc41f38420d761b149c8fde17edb4aba6b9b6e8e8e9",
+      "functions": [
+        {
+          "name": "test_system_version_is_deterministic",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_system_version_changes_with_config",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_judge_cache_key_combines_question_and_system",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_parse_binary_response_accepts_common_forms",
+          "params": [
+            "text",
+            "expected"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_parse_binary_response_raises_on_ambiguous",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "_fake_openai_client",
+          "params": [
+            "response_text"
+          ],
+          "returnType": "MagicMock",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_faithfulness_judge_returns_one_on_yes",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_answer_relevance_judge_returns_zero_on_no",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_faithfulness_judge_formats_context_with_separators",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "MagicMock"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.base",
+          "specifiers": [
+            "parse_binary_response",
+            "judge_cache_key",
+            "system_version"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.faithfulness",
+          "specifiers": [
+            "FaithfulnessJudge"
+          ]
+        },
+        {
+          "source": "tests.evals.judges.answer_relevance",
+          "specifiers": [
+            "AnswerRelevanceJudge"
+          ]
+        }
+      ],
+      "exports": [
+        "test_system_version_is_deterministic",
+        "test_system_version_changes_with_config",
+        "test_judge_cache_key_combines_question_and_system",
+        "test_parse_binary_response_accepts_common_forms",
+        "test_parse_binary_response_raises_on_ambiguous",
+        "_fake_openai_client",
+        "test_faithfulness_judge_returns_one_on_yes",
+        "test_answer_relevance_judge_returns_zero_on_no",
+        "test_faithfulness_judge_formats_context_with_separators"
+      ],
+      "totalLines": 75,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_eval_metrics.py": {
+      "filePath": "tests/test_eval_metrics.py",
+      "contentHash": "ce949178e7c25df76abbe98144ac919ed1deaf879138156331d964d034b4b0cf",
+      "functions": [
+        {
+          "name": "test_hit_rate_at_k_basic",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_hit_rate_at_k_with_multiple_gold",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_recall_at_k_partial",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_recall_at_k_empty_gold_returns_zero",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_mrr_uses_first_match_rank",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_mrr_returns_zero_when_no_retrieval",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_context_precision_order_aware",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_context_precision_no_hits_is_zero",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_context_precision_empty_retrieval_is_zero",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "tests.evals._metrics",
+          "specifiers": [
+            "hit_rate_at_k",
+            "recall_at_k",
+            "mrr",
+            "context_precision"
+          ]
+        }
+      ],
+      "exports": [
+        "test_hit_rate_at_k_basic",
+        "test_hit_rate_at_k_with_multiple_gold",
+        "test_recall_at_k_partial",
+        "test_recall_at_k_empty_gold_returns_zero",
+        "test_mrr_uses_first_match_rank",
+        "test_mrr_returns_zero_when_no_retrieval",
+        "test_context_precision_order_aware",
+        "test_context_precision_no_hits_is_zero",
+        "test_context_precision_empty_retrieval_is_zero"
+      ],
+      "totalLines": 50,
+      "hasStructuralAnalysis": true
+    },
     "tests/test_fixed_chunker.py": {
       "filePath": "tests/test_fixed_chunker.py",
-      "contentHash": "1c99042c28e3260db927eeb8a1c32a320b7682c92588cd56169e07f6f56f2491",
+      "contentHash": "732dbc90e34a89ff8a90a7e8531742cc661468517edd39dadff319cef3e8c313",
       "functions": [],
       "classes": [
         {
@@ -2843,7 +7162,7 @@
           ]
         },
         {
-          "source": "chunkers.fixed",
+          "source": "rag_pipeline.chunkers.fixed",
           "specifiers": [
             "FixedSizeChunker"
           ]
@@ -2858,7 +7177,7 @@
     },
     "tests/test_integration.py": {
       "filePath": "tests/test_integration.py",
-      "contentHash": "f64a64aea9405f452a0d9c63e23343def2ca7cc88ac965384e332e75cf96966a",
+      "contentHash": "bcf065f8e90db84030ed27bc32a4679561248e45b31c58a1fdab724000c9da6b",
       "functions": [
         {
           "name": "opensearch_available",
@@ -2972,7 +7291,7 @@
     },
     "tests/test_llm_providers.py": {
       "filePath": "tests/test_llm_providers.py",
-      "contentHash": "e289cbbf96798747b3c2a78ab8bc8345ce3fdfddcd6710b66626bd6b20eea1cd",
+      "contentHash": "c27b60429b74517f55620f38fe66120af961b2bda4fd4adefb5bfc1c3815e1cc",
       "functions": [
         {
           "name": "test_base_llm_provider_is_abstract",
@@ -3249,7 +7568,7 @@
           ]
         },
         {
-          "source": "llm_providers",
+          "source": "rag_pipeline.llm_providers",
           "specifiers": [
             "AnthropicProvider",
             "BaseLLMProvider",
@@ -3313,7 +7632,7 @@
     },
     "tests/test_loaders/test_audio_loader.py": {
       "filePath": "tests/test_loaders/test_audio_loader.py",
-      "contentHash": "ecd45a6d5e563d5d81e1d1f5f145e63c297b0dbbd4f17d705bd9d0acb3eee8fd",
+      "contentHash": "29adaa8b2fb9e526e8f0c398f21a95463ba388b8b30d0cb8cb8be0f44c1a4fed",
       "functions": [],
       "classes": [
         {
@@ -3330,11 +7649,14 @@
             "test_load_falls_back_to_local_on_api_failure",
             "test_load_handles_multiple_formats",
             "test_load_handles_missing_pydub_gracefully",
-            "test_load_reuses_local_model"
+            "test_load_reuses_local_model",
+            "test_transcribe_with_api_uses_single_call_for_small_files",
+            "test_transcribe_with_api_chunks_large_files",
+            "test_transcribe_with_api_chunked_raises_without_pydub"
           ],
           "properties": [],
           "exported": true,
-          "lineCount": 243
+          "lineCount": 303
         }
       ],
       "imports": [
@@ -3353,7 +7675,7 @@
           ]
         },
         {
-          "source": "loaders.audio",
+          "source": "rag_pipeline.loaders.audio",
           "specifiers": [
             "AudioLoader"
           ]
@@ -3362,12 +7684,12 @@
       "exports": [
         "TestAudioLoader"
       ],
-      "totalLines": 255,
+      "totalLines": 315,
       "hasStructuralAnalysis": true
     },
     "tests/test_loaders/test_image_loader.py": {
       "filePath": "tests/test_loaders/test_image_loader.py",
-      "contentHash": "265e32e41a48964dd738219969708a6f113e3e10db40c50c81c9fde608f0c28e",
+      "contentHash": "6c5228de7c0ab9f480a864a8358328920907cd06e3f9aee0f9475b6bd0198844",
       "functions": [],
       "classes": [
         {
@@ -3405,7 +7727,7 @@
           ]
         },
         {
-          "source": "loaders.image",
+          "source": "rag_pipeline.loaders.image",
           "specifiers": [
             "ImageLoader"
           ]
@@ -3419,7 +7741,7 @@
     },
     "tests/test_loaders/test_json_loader.py": {
       "filePath": "tests/test_loaders/test_json_loader.py",
-      "contentHash": "1a79f35111b2675056087d2318b4bcca759c74cabb26822fc7d26183e0424aa5",
+      "contentHash": "7a30f0335c666478df0f8bbbb1b3c3d255cea4fe0c1fbeb7f754de7f427926e6",
       "functions": [],
       "classes": [
         {
@@ -3447,7 +7769,7 @@
       ],
       "imports": [
         {
-          "source": "loaders.json_loader",
+          "source": "rag_pipeline.loaders.json_loader",
           "specifiers": [
             "JsonLoader"
           ]
@@ -3461,7 +7783,7 @@
     },
     "tests/test_loaders/test_loader_factory.py": {
       "filePath": "tests/test_loaders/test_loader_factory.py",
-      "contentHash": "f044eda3089119927e5ca7cc62208d5e5b63fd7eeda43a8ec791308b3f8138dc",
+      "contentHash": "033267d897cf30e1b4dc36535bb0c406d7301e953d4267d0ee9f528bc65eb517",
       "functions": [],
       "classes": [
         {
@@ -3493,49 +7815,49 @@
       ],
       "imports": [
         {
-          "source": "loaders",
+          "source": "rag_pipeline.loaders",
           "specifiers": [
             "get_loader_for_file"
           ]
         },
         {
-          "source": "loaders.audio",
+          "source": "rag_pipeline.loaders.audio",
           "specifiers": [
             "AudioLoader"
           ]
         },
         {
-          "source": "loaders.image",
+          "source": "rag_pipeline.loaders.image",
           "specifiers": [
             "ImageLoader"
           ]
         },
         {
-          "source": "loaders.json_loader",
+          "source": "rag_pipeline.loaders.json_loader",
           "specifiers": [
             "JsonLoader"
           ]
         },
         {
-          "source": "loaders.markdown",
+          "source": "rag_pipeline.loaders.markdown",
           "specifiers": [
             "MarkdownLoader"
           ]
         },
         {
-          "source": "loaders.pdf",
+          "source": "rag_pipeline.loaders.pdf",
           "specifiers": [
             "PdfLoader"
           ]
         },
         {
-          "source": "loaders.text",
+          "source": "rag_pipeline.loaders.text",
           "specifiers": [
             "TextLoader"
           ]
         },
         {
-          "source": "loaders.web",
+          "source": "rag_pipeline.loaders.web",
           "specifiers": [
             "WebLoader"
           ]
@@ -3549,7 +7871,7 @@
     },
     "tests/test_loaders/test_markdown_loader.py": {
       "filePath": "tests/test_loaders/test_markdown_loader.py",
-      "contentHash": "9d185d5e299295866b811fb53a39c241b35b68ccbb67bb5653a459cd83b045fc",
+      "contentHash": "a112a2fbfc35b65cf867a534de3dfc426bd14bc4849137244ae18d2d9fdfe3ce",
       "functions": [],
       "classes": [
         {
@@ -3577,7 +7899,7 @@
       ],
       "imports": [
         {
-          "source": "loaders.markdown",
+          "source": "rag_pipeline.loaders.markdown",
           "specifiers": [
             "MarkdownLoader"
           ]
@@ -3591,7 +7913,7 @@
     },
     "tests/test_loaders/test_pdf_loader.py": {
       "filePath": "tests/test_loaders/test_pdf_loader.py",
-      "contentHash": "94034bb9a09fb7967a6817eb3cc6c1379def4d139ed885d9e999a6ad380b1ec9",
+      "contentHash": "7441ebf4dedd84f46a672289409ed48ca76575339becddb9b2610db98e1ec2fb",
       "functions": [],
       "classes": [
         {
@@ -3618,7 +7940,7 @@
           ]
         },
         {
-          "source": "loaders.pdf",
+          "source": "rag_pipeline.loaders.pdf",
           "specifiers": [
             "PdfLoader"
           ]
@@ -3632,7 +7954,7 @@
     },
     "tests/test_loaders/test_text_loader.py": {
       "filePath": "tests/test_loaders/test_text_loader.py",
-      "contentHash": "c412a906af41553c7fa6512a3edaba5cab700eec145f29797a477e53eaa8eb25",
+      "contentHash": "103fdf5290b347c8b18b4e529962b1e6a276ea6e2b9edc6a066723e326a8c641",
       "functions": [],
       "classes": [
         {
@@ -3654,7 +7976,7 @@
       ],
       "imports": [
         {
-          "source": "loaders.text",
+          "source": "rag_pipeline.loaders.text",
           "specifiers": [
             "TextLoader"
           ]
@@ -3668,7 +7990,7 @@
     },
     "tests/test_loaders/test_web_loader.py": {
       "filePath": "tests/test_loaders/test_web_loader.py",
-      "contentHash": "b9cca3d591ac963edf19a02b5048ff7807da0d753f749c14902507f7d25b24fa",
+      "contentHash": "2f94d369d36b6e6bb24e722ab2d0f465d23541202e95c91deb66d03fb0a53315",
       "functions": [],
       "classes": [
         {
@@ -3705,7 +8027,7 @@
           ]
         },
         {
-          "source": "loaders.web",
+          "source": "rag_pipeline.loaders.web",
           "specifiers": [
             "WebLoader"
           ]
@@ -3719,7 +8041,7 @@
     },
     "tests/test_pipeline.py": {
       "filePath": "tests/test_pipeline.py",
-      "contentHash": "e5c9b1dee66b94b7dfdd2f536dbb8eec7ad79a822016d35212abc768af28673a",
+      "contentHash": "4b824f6c4ddd3f3ae8dd05313e87e5cf3cfb1245274e857f7443bbed807487e1",
       "functions": [
         {
           "name": "mock_settings",
@@ -3914,6 +8236,17 @@
           "lineCount": 14
         },
         {
+          "name": "test_ingest_returns_zero_chunks_when_loader_yields_empty_text",
+          "params": [
+            "mock_store",
+            "mock_provider",
+            "mock_chunker",
+            "mock_settings"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
           "name": "test_ingest_json_document",
           "params": [
             "mock_store",
@@ -3981,15 +8314,14 @@
           ]
         },
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "Settings"
           ]
         },
         {
-          "source": "pipeline",
+          "source": "rag_pipeline.pipeline",
           "specifiers": [
-            "IngestionResult",
             "compute_document_id",
             "load_document",
             "ingest"
@@ -4019,17 +8351,18 @@
         "test_ingest_chunk_ids_are_prefixed_with_document_id",
         "test_ingest_metadata_includes_filename",
         "test_ingest_retries_embed_on_transient_failure",
+        "test_ingest_returns_zero_chunks_when_loader_yields_empty_text",
         "test_ingest_json_document",
         "test_ingest_markdown_document",
         "test_ingest_html_document",
         "test_ingest_jsonl_document"
       ],
-      "totalLines": 243,
+      "totalLines": 263,
       "hasStructuralAnalysis": true
     },
     "tests/test_providers.py": {
       "filePath": "tests/test_providers.py",
-      "contentHash": "0dcdc101ae97dc09e33e8f2597cf105e6a64e0453b001d252ca5229afe6b0680",
+      "contentHash": "ebe22bb417c648a4ddd8c789591b0c1e5f20c83df7f3afbcea26e98f654fbdd5",
       "functions": [
         {
           "name": "local_provider",
@@ -4226,12 +8559,6 @@
           ]
         },
         {
-          "source": "os",
-          "specifiers": [
-            "os"
-          ]
-        },
-        {
           "source": "unittest.mock",
           "specifiers": [
             "MagicMock",
@@ -4251,19 +8578,19 @@
           ]
         },
         {
-          "source": "embedding_providers.local_provider",
+          "source": "rag_pipeline.embedding_providers.local_provider",
           "specifiers": [
             "LocalProvider"
           ]
         },
         {
-          "source": "embedding_providers.openai_provider",
+          "source": "rag_pipeline.embedding_providers.openai_provider",
           "specifiers": [
             "OpenAIProvider"
           ]
         },
         {
-          "source": "embedding_providers.bedrock_provider",
+          "source": "rag_pipeline.embedding_providers.bedrock_provider",
           "specifiers": [
             "BedrockProvider"
           ]
@@ -4295,12 +8622,12 @@
         "test_bedrock_embed_calls_api_once_per_text",
         "test_bedrock_embed_sends_correct_model_id"
       ],
-      "totalLines": 201,
+      "totalLines": 200,
       "hasStructuralAnalysis": true
     },
     "tests/test_queue.py": {
       "filePath": "tests/test_queue.py",
-      "contentHash": "88c8de26162f903ea97762b62f1d8b762987fe0a4215997a14ca3f80d7388866",
+      "contentHash": "21cf54bcbf8eb219e09774a04631d99880c56235bca7a0e8c8ec412cb0b54846",
       "functions": [
         {
           "name": "mock_settings",
@@ -4417,13 +8744,13 @@
           ]
         },
         {
-          "source": "config",
+          "source": "rag_pipeline.config",
           "specifiers": [
             "Settings"
           ]
         },
         {
-          "source": "queue_",
+          "source": "rag_pipeline.queue",
           "specifiers": [
             "JobStatus",
             "LocalQueue"
@@ -4449,7 +8776,7 @@
     },
     "tests/test_rag.py": {
       "filePath": "tests/test_rag.py",
-      "contentHash": "a35fc122d87c0993d3fa494f2e7b0113e28218e87ff5ee6657e370eca3ad5e40",
+      "contentHash": "ee1d6c0fcb9307409f97420bca585b67c3ebe0d983a29a0c46b9dcb49bda6a55",
       "functions": [
         {
           "name": "mock_embedding_provider",
@@ -4467,7 +8794,7 @@
           "name": "mock_llm_provider",
           "params": [],
           "exported": true,
-          "lineCount": 6
+          "lineCount": 13
         },
         {
           "name": "orchestrator",
@@ -4486,6 +8813,23 @@
           ],
           "exported": true,
           "lineCount": 10
+        },
+        {
+          "name": "test_query_returns_usage_metadata",
+          "params": [
+            "orchestrator"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_query_returns_zero_usage_when_no_results",
+          "params": [
+            "orchestrator",
+            "mock_vector_store"
+          ],
+          "exported": true,
+          "lineCount": 9
         },
         {
           "name": "test_query_passes_k_to_vector_store",
@@ -4644,7 +8988,13 @@
           ]
         },
         {
-          "source": "rag",
+          "source": "rag_pipeline.llm_providers.base",
+          "specifiers": [
+            "LLMUsage"
+          ]
+        },
+        {
+          "source": "rag_pipeline.rag",
           "specifiers": [
             "NO_RESULTS_MESSAGE",
             "RAGOrchestrator",
@@ -4653,7 +9003,7 @@
           ]
         },
         {
-          "source": "vector_store",
+          "source": "rag_pipeline.vector_store",
           "specifiers": [
             "SearchResult"
           ]
@@ -4665,6 +9015,8 @@
         "mock_llm_provider",
         "orchestrator",
         "test_query_returns_rag_response_with_sources",
+        "test_query_returns_usage_metadata",
+        "test_query_returns_zero_usage_when_no_results",
         "test_query_passes_k_to_vector_store",
         "test_query_passes_max_tokens_to_llm",
         "test_query_prompt_contains_query_and_context",
@@ -4682,12 +9034,12 @@
         "test_stream_rejects_empty_query",
         "test_stream_rejects_invalid_k"
       ],
-      "totalLines": 256,
+      "totalLines": 285,
       "hasStructuralAnalysis": true
     },
     "tests/test_recursive_chunker.py": {
       "filePath": "tests/test_recursive_chunker.py",
-      "contentHash": "fb8090d623019f6bd3b8ca2fe84b52ce614c8c0c51722eb7cff894e995bf35f7",
+      "contentHash": "4d0945e542741830caa8fb6d88c39515d6ebaef6f00226b9a1fcf8c8211debcf",
       "functions": [],
       "classes": [
         {
@@ -4708,7 +9060,7 @@
       ],
       "imports": [
         {
-          "source": "chunkers.recursive",
+          "source": "rag_pipeline.chunkers.recursive",
           "specifiers": [
             "RecursiveChunker"
           ]
@@ -4722,7 +9074,7 @@
     },
     "tests/test_semantic_chunker.py": {
       "filePath": "tests/test_semantic_chunker.py",
-      "contentHash": "d662cbf3cb7e2d2089370faa1240d3f20b14ed4ebc8515e23099d07b99bc589b",
+      "contentHash": "6cfd4e1221d4ce56189705f3f5b2f9c80ee58775ca8b10437ce3277f350bc693",
       "functions": [
         {
           "name": "_make_provider",
@@ -4741,7 +9093,7 @@
           ],
           "returnType": "list[float]",
           "exported": true,
-          "lineCount": 6
+          "lineCount": 5
         }
       ],
       "classes": [
@@ -4781,13 +9133,13 @@
           ]
         },
         {
-          "source": "chunkers.semantic",
+          "source": "rag_pipeline.chunkers.semantic",
           "specifiers": [
             "SemanticChunker"
           ]
         },
         {
-          "source": "embedding_providers.base",
+          "source": "rag_pipeline.embedding_providers.base",
           "specifiers": [
             "EmbeddingProvider"
           ]
@@ -4798,12 +9150,12 @@
         "_unit_vector",
         "TestSemanticChunker"
       ],
-      "totalLines": 109,
+      "totalLines": 108,
       "hasStructuralAnalysis": true
     },
     "tests/test_sentence_chunker.py": {
       "filePath": "tests/test_sentence_chunker.py",
-      "contentHash": "bda11fef0413e7cfc4f1d16f70290bea8f2fdad2b1cef0ac3a14ebae19b83be6",
+      "contentHash": "0cb5b4a3063b875b06684fd4fd1dc12b67bf9f94812ca87da5062f3814864947",
       "functions": [],
       "classes": [
         {
@@ -4829,7 +9181,7 @@
           ]
         },
         {
-          "source": "chunkers.sentence",
+          "source": "rag_pipeline.chunkers.sentence",
           "specifiers": [
             "SentenceChunker"
           ]
@@ -4843,7 +9195,7 @@
     },
     "tests/test_structured_chunker.py": {
       "filePath": "tests/test_structured_chunker.py",
-      "contentHash": "3a2711f7e625adaf24cf91804bd786ba3a252672539a0533b02fd62bf1d083cc",
+      "contentHash": "552768355397ad6ae800158734f1c2981b0ef7cd9e7948f58f8b13a262a99091",
       "functions": [],
       "classes": [
         {
@@ -4873,7 +9225,7 @@
       ],
       "imports": [
         {
-          "source": "chunkers.structured",
+          "source": "rag_pipeline.chunkers.structured",
           "specifiers": [
             "StructuredChunker"
           ]
@@ -4888,13 +9240,13 @@
     },
     "tests/test_vector_store.py": {
       "filePath": "tests/test_vector_store.py",
-      "contentHash": "ee2878e501c83cfd532a362399266525a74e2b04b7713d2bfecda129f017b8b8",
+      "contentHash": "21dc3a8e5c1cad4df362c6d5a255cc42b8bb24bd2d1699bf5291cdd70c49f840",
       "functions": [
         {
           "name": "mock_client",
           "params": [],
           "exported": true,
-          "lineCount": 9
+          "lineCount": 10
         },
         {
           "name": "store",
@@ -5067,6 +9419,24 @@
           "lineCount": 3
         },
         {
+          "name": "test_count_documents_returns_count_from_response",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_count_documents_returns_zero_when_field_missing",
+          "params": [
+            "store",
+            "mock_client"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
           "name": "test_search_returns_results_ordered_by_score",
           "params": [
             "store",
@@ -5155,7 +9525,7 @@
           ]
         },
         {
-          "source": "vector_store",
+          "source": "rag_pipeline.vector_store",
           "specifiers": [
             "ChunkVector",
             "VectorStore"
@@ -5183,6 +9553,8 @@
         "test_bulk_upsert_raises_on_opensearch_errors",
         "test_health_returns_true_when_reachable",
         "test_health_returns_false_when_unreachable",
+        "test_count_documents_returns_count_from_response",
+        "test_count_documents_returns_zero_when_field_missing",
         "test_search_returns_results_ordered_by_score",
         "test_search_uses_knn_query",
         "test_search_returns_empty_list_when_no_results",
@@ -5192,82 +9564,75 @@
         "test_search_with_metadata_filter",
         "test_search_handles_missing_metadata_gracefully"
       ],
-      "totalLines": 331,
+      "totalLines": 347,
       "hasStructuralAnalysis": true
     },
-    "vector_store.py": {
-      "filePath": "vector_store.py",
-      "contentHash": "a41d8063eef3012610a1a5ea380d6eddeaa9625b6473073abdb159a957e16f9a",
+    "tools/__init__.py": {
+      "filePath": "tools/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "functions": [],
-      "classes": [
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "tools/compare_eval_runs.py": {
+      "filePath": "tools/compare_eval_runs.py",
+      "contentHash": "e617c4fb9e4ec28caf9ae7e77728a0c481217be4262a931c0ba0b5a633215611",
+      "functions": [
         {
-          "name": "ChunkVector",
-          "methods": [],
-          "properties": [
-            "chunk_id",
-            "document_id",
-            "text",
-            "vector",
-            "metadata"
+          "name": "build_markdown_diff",
+          "params": [
+            "before_path",
+            "after_path"
           ],
+          "returnType": "str",
           "exported": true,
-          "lineCount": 16
+          "lineCount": 33
         },
         {
-          "name": "SearchResult",
-          "methods": [],
-          "properties": [
-            "chunk_id",
-            "document_id",
-            "text",
-            "score",
-            "metadata"
+          "name": "main",
+          "params": [
+            "argv"
           ],
+          "returnType": "int",
           "exported": true,
-          "lineCount": 16
-        },
-        {
-          "name": "VectorStore",
-          "methods": [
-            "__init__",
-            "ensure_index",
-            "document_exists",
-            "bulk_upsert",
-            "search",
-            "health"
-          ],
-          "properties": [],
-          "exported": true,
-          "lineCount": 176
+          "lineCount": 14
         }
       ],
+      "classes": [],
       "imports": [
         {
-          "source": "dataclasses",
+          "source": "argparse",
           "specifiers": [
-            "dataclass",
-            "field"
+            "argparse"
           ]
         },
         {
-          "source": "typing",
+          "source": "json",
           "specifiers": [
-            "Any"
+            "json"
           ]
         },
         {
-          "source": "opensearchpy._async.client",
+          "source": "sys",
           "specifiers": [
-            "AsyncOpenSearch"
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
           ]
         }
       ],
       "exports": [
-        "ChunkVector",
-        "SearchResult",
-        "VectorStore"
+        "build_markdown_diff",
+        "main"
       ],
-      "totalLines": 228,
+      "totalLines": 74,
       "hasStructuralAnalysis": true
     }
   }

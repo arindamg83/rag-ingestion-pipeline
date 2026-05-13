@@ -3,182 +3,209 @@
   "project": {
     "name": "rag-ingestion-pipeline",
     "languages": [
-      "Python",
-      "Markdown",
-      "TOML",
-      "YAML",
-      "Shell",
-      "JSON"
+      "python",
+      "yaml",
+      "dockerfile",
+      "shell",
+      "markdown"
     ],
     "frameworks": [
       "FastAPI",
-      "Pydantic",
+      "LangGraph",
+      "LangChain",
       "OpenSearch",
-      "aiohttp",
-      "Uvicorn",
-      "pytest",
-      "Docker Compose",
-      "GitHub Actions"
+      "Anthropic SDK",
+      "OpenAI SDK",
+      "AWS SDK (boto3)",
+      "Sentence Transformers",
+      "OpenAI Whisper",
+      "spaCy",
+      "Pydantic",
+      "Tenacity",
+      "Arize Phoenix",
+      "DeepEval",
+      "Ragas"
     ],
-    "description": "Production-grade RAG system that ingests heterogeneous documents (PDF, text, JSON, Markdown, HTML, images, audio), chunks and embeds them, persists vectors in OpenSearch, and serves LLM-synthesized answers with source attribution from retrieved context.",
-    "analyzedAt": "2026-05-06T00:00:00Z",
-    "gitCommitHash": "0da6bc265f1220522bdc983cc61ca756498c5e43"
+    "description": "Production-grade RAG document ingestion pipeline with multi-provider embeddings and LLMs, an OpenSearch HNSW vector store, a query/streaming API, and a four-architecture LangGraph agent layer (ReAct, plan-and-execute, multi-agent, hierarchical) backed by a calibrated LLM-judge evaluation suite on an Apollo 11 multimodal corpus.",
+    "analyzedAt": "2026-05-13T09:06:49.411177+00:00",
+    "gitCommitHash": "db1101a289d8163e30e7763f37280c6bc13fc69e"
   },
   "nodes": [
     {
       "id": "domain:document-ingestion",
       "type": "domain",
       "name": "Document Ingestion",
-      "summary": "Owns the end-to-end pipeline that turns uploaded files into queryable vector records. Handles file intake, deduplication, content extraction, chunking, embedding, and durable persistence, plus job-status tracking for asynchronous processing.",
+      "summary": "Ingests bytes from heterogeneous sources (PDF, audio, images, HTML, markdown, JSON, text) through a linear load -> chunk -> embed -> store pipeline. SHA-256 content hashing dedupes documents; the OpenSearch index name is keyed on embedding model + dimensions to prevent vector-space mixing.",
       "tags": [
         "ingestion",
         "pipeline",
-        "etl",
-        "core"
+        "multimodal",
+        "embeddings",
+        "vector-store"
       ],
       "complexity": "complex",
       "domainMeta": {
         "entities": [
-          "IngestJob",
           "Document",
           "Chunk",
           "Embedding",
-          "JobStatus"
+          "Job",
+          "VectorRecord",
+          "LoaderRegistry"
         ],
         "businessRules": [
-          "document_id is the SHA-256 of the raw file bytes \u2014 identical content is deduplicated automatically",
-          "Unknown extensions silently fall back to TextLoader (binary files may produce garbage)",
-          "Switching embedding providers requires full re-ingestion because the index name encodes model + dimensions",
-          "Item-level upsert failures raise but successful items are still committed"
+          "SHA-256 of content is the dedup key \u2014 identical bytes are never re-ingested",
+          "Index name encodes model + dimensions; switching providers requires full re-ingestion",
+          "Unknown file extensions fall back to TextLoader (may produce garbage for binary files)",
+          "bulk_upsert raises on item-level OpenSearch errors so callers cannot silently drop chunks",
+          "Audio files >24 MB are split via pydub before Whisper transcription",
+          "SemanticChunker is async-only; calling chunk() raises NotImplementedError"
         ],
         "crossDomainInteractions": [
-          "Reads provider selection from Provider Configuration",
-          "Writes vectors via Vector Persistence",
-          "Status read by API consumers via job-status polling"
+          "Produces the corpus that Knowledge Query searches",
+          "Reused by Evaluation & Quality to ingest the Apollo 11 corpus into evals-apollo11-{sha}",
+          "Emits embedding cost events tracked by Cost & Observability"
         ]
       }
     },
     {
-      "id": "domain:rag-query",
+      "id": "domain:knowledge-query",
       "type": "domain",
-      "name": "RAG Query & Synthesis",
-      "summary": "Owns the retrieval-augmented question answering flow. Embeds user questions, performs k-NN search over the vector store, formats retrieved context, calls the configured LLM, and returns an answer with source attribution. Supports both single-shot and Server-Sent-Events streaming responses.",
+      "name": "Knowledge Query",
+      "summary": "Answers natural-language questions over the ingested corpus by embedding the query, running k-NN retrieval against OpenSearch, formatting cited context, and generating an answer through a configurable LLM provider (Anthropic, OpenAI, or Bedrock). Supports both blocking /query and streaming /query/stream.",
       "tags": [
         "rag",
-        "query",
-        "llm",
         "retrieval",
-        "core"
+        "llm",
+        "query",
+        "streaming"
       ],
       "complexity": "complex",
       "domainMeta": {
         "entities": [
           "Query",
           "RetrievedChunk",
+          "Citation",
           "Answer",
-          "SourceCitation",
-          "StreamEvent"
+          "LLMUsage"
         ],
         "businessRules": [
-          "If vector search returns zero hits, NO_RESULTS_MESSAGE is returned and the LLM is never called (cost + hallucination guard)",
-          "Embedding model used at query time MUST match the model used at ingestion (enforced by index name)",
-          "Synchronous embed() and generate() calls are wrapped in asyncio.to_thread to keep the event loop responsive"
+          "One LLM provider per deployment \u2014 switching requires a config change, never a runtime branch",
+          "Sources are returned alongside every answer for attribution",
+          "Token usage and cost are reported on every response",
+          "Sync embed/generate calls must be wrapped in asyncio.to_thread when invoked from async paths"
         ],
         "crossDomainInteractions": [
-          "Reads vectors from Vector Persistence via k-NN search",
-          "Reads provider selection from Provider Configuration",
-          "Depends on Document Ingestion having populated the index"
+          "Consumes the vector index produced by Document Ingestion",
+          "Exposed as an HTTP tool consumed by Agent Reasoning over httpx",
+          "Tier 2 metrics in Evaluation & Quality score its answers and faithfulness"
         ]
       }
     },
     {
-      "id": "domain:provider-configuration",
+      "id": "domain:agent-reasoning",
       "type": "domain",
-      "name": "Provider Configuration",
-      "summary": "Owns the selection and instantiation of pluggable embedding and LLM providers. Encapsulates factory dispatch, settings validation, model-to-dimension mapping, and credential surfacing so the rest of the system stays provider-agnostic.",
+      "name": "Agent Reasoning",
+      "summary": "Compares four LangGraph agent architectures (ReAct, Plan-and-Execute, Multi-Agent, Hierarchical) that each treat /query as a single shared tool. The /agent/query endpoint dispatches on architecture and accumulates per-call usage so architectures can be compared on answer quality, latency, and cost.",
       "tags": [
-        "configuration",
-        "factory",
-        "providers",
-        "settings"
+        "agent",
+        "langgraph",
+        "react",
+        "plan-execute",
+        "multi-agent",
+        "hierarchical"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": [
+          "ReActAgent",
+          "PlanExecuteAgent",
+          "MultiAgentSystem",
+          "HierarchicalAgent",
+          "RAGCallRecord",
+          "UsageTracker",
+          "Plan",
+          "CriticVerdict"
+        ],
+        "businessRules": [
+          "All architectures share the same RAG tool built by build_rag_tool \u2014 never bypass /query directly",
+          "Every agent run threads a single UsageTracker that records each downstream RAG call",
+          "Critic in MultiAgent may force one revision pass before synthesis",
+          "Manager in Hierarchical classifies questions as shallow / broad / deep and routes accordingly"
+        ],
+        "crossDomainInteractions": [
+          "Calls Knowledge Query over HTTP for every reasoning step",
+          "Emits per-call cost and latency metrics consumed by Cost & Observability"
+        ]
+      }
+    },
+    {
+      "id": "domain:evaluation-quality",
+      "type": "domain",
+      "name": "Evaluation & Quality",
+      "summary": "Validates retrieval and generation quality using a calibrated LLM-judge framework on an Apollo 11 multimodal corpus. Tier 1 covers deterministic retrieval metrics (hit_rate@k, recall@k, MRR, context_precision); Tier 2 runs LLM judges (faithfulness, answer_relevance, task_success) that must achieve >=0.90 agreement with humans before they can be used.",
+      "tags": [
+        "eval",
+        "judges",
+        "calibration",
+        "corpus",
+        "tier1",
+        "tier2"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": [
+          "QAPair",
+          "CalibrationExample",
+          "ManifestEntry",
+          "Judgment",
+          "BaseJudge",
+          "FaithfulnessJudge",
+          "AnswerRelevanceJudge",
+          "GoldenSet"
+        ],
+        "businessRules": [
+          "Judge calibration is a hard gate: agreement < 0.90 fails calibrate_judges.py",
+          "Eval indexes are namespaced as evals-apollo11-{git_sha} to prevent cross-run contamination",
+          "Phoenix tracing is observability-only \u2014 eval correctness must not depend on it",
+          "CI skips the 87 MB audio fixture via --skip-audio to avoid Whisper cost",
+          "Empty extracted text short-circuits to chunk_count=0 and is NOT recorded in OpenSearch (re-ingest happens next run)"
+        ],
+        "crossDomainInteractions": [
+          "Drives Document Ingestion to populate a versioned eval index",
+          "Calls Knowledge Query and Agent Reasoning to score answers",
+          "Reads cost/latency emitted by Cost & Observability for run comparison"
+        ]
+      }
+    },
+    {
+      "id": "domain:cost-observability",
+      "type": "domain",
+      "name": "Cost & Observability",
+      "summary": "Captures token counts, USD cost, and latency percentiles for every LLM and embedding call so query, agent, and eval runs can be compared on a like-for-like basis. compute_cost is the single source of truth for per-model pricing; summarise_latency produces p50/p95/p99 across agent step samples.",
+      "tags": [
+        "cost-tracking",
+        "observability",
+        "metrics",
+        "latency",
+        "pricing"
       ],
       "complexity": "moderate",
       "domainMeta": {
         "entities": [
-          "Settings",
-          "EmbeddingProviderFactory",
-          "LLMProviderFactory",
-          "ModelDimensions"
+          "LLMUsage",
+          "RAGCallRecord",
+          "EmbeddingCost",
+          "LatencySummary"
         ],
         "businessRules": [
-          "MODEL_DIMENSIONS in config.py is the single source of truth for vector dimensionality",
-          "One provider per deployment \u2014 runtime switching is not supported",
-          "Env vars MUST flow through Settings; modules never read os.environ directly",
-          "Typed SDK exceptions are caught \u2014 never string-match exception messages"
+          "compute_cost is the only place that knows per-model pricing \u2014 all callers route through it",
+          "Latency summary always reports p50, p95, p99 (linear interpolation)",
+          "Embedding costs are logged at ingest time, not on retrieval"
         ],
         "crossDomainInteractions": [
-          "Provides embedding/LLM clients to Document Ingestion and RAG Query",
-          "Drives index naming consumed by Vector Persistence"
-        ]
-      }
-    },
-    {
-      "id": "domain:vector-persistence",
-      "type": "domain",
-      "name": "Vector Persistence",
-      "summary": "Owns durable storage and retrieval of embeddings in OpenSearch. Manages HNSW index lifecycle, content-hash dedup keys, bulk upsert semantics, and k-NN similarity search used by the query flow.",
-      "tags": [
-        "opensearch",
-        "vectors",
-        "persistence",
-        "knn"
-      ],
-      "complexity": "moderate",
-      "domainMeta": {
-        "entities": [
-          "VectorIndex",
-          "VectorRecord",
-          "BulkUpsertResult",
-          "KnnSearchResult"
-        ],
-        "businessRules": [
-          "Index name is derived as embeddings-{model}-{dims} unless explicitly overridden (warning fires)",
-          "Dedup key is SHA-256 of content \u2014 upstream extraction changes will not re-ingest existing IDs",
-          "bulk_upsert raises RuntimeError on any item failure but commits successes"
-        ],
-        "crossDomainInteractions": [
-          "Receives writes from Document Ingestion",
-          "Serves reads to RAG Query via k-NN search",
-          "Index naming dictated by Provider Configuration"
-        ]
-      }
-    },
-    {
-      "id": "domain:job-lifecycle",
-      "type": "domain",
-      "name": "Ingestion Job Lifecycle",
-      "summary": "Owns the asynchronous job model surrounding ingestion: enqueueing, status transitions (pending -> processing -> completed/failed), and external visibility via the status endpoint. Decouples client-facing latency from pipeline work.",
-      "tags": [
-        "jobs",
-        "queue",
-        "lifecycle",
-        "api"
-      ],
-      "complexity": "simple",
-      "domainMeta": {
-        "entities": [
-          "Job",
-          "LocalQueue",
-          "JobStatus"
-        ],
-        "businessRules": [
-          "Status values are pending | processing | completed | failed",
-          "job_id is opaque to clients; document_id is the deterministic SHA-256",
-          "In Phase 2 the queue is in-process; Phase 4 plans to swap in SQS without changing the contract"
-        ],
-        "crossDomainInteractions": [
-          "Drives execution of Document Ingestion",
-          "Exposes status to API consumers"
+          "Instruments Document Ingestion (embedding cost), Knowledge Query (LLM usage), and Agent Reasoning (per-step usage + latency)",
+          "Surfaces totals consumed by Evaluation & Quality run comparisons"
         ]
       }
     },
@@ -186,7 +213,7 @@
       "id": "flow:ingest-document",
       "type": "flow",
       "name": "Ingest Document",
-      "summary": "Linear pipeline triggered by POST /ingest that hashes the upload, enqueues a job, then loads, chunks, embeds, and persists the document to OpenSearch.",
+      "summary": "End-to-end ingestion of an uploaded file: dedup check, load, chunk, embed, bulk upsert into OpenSearch.",
       "tags": [
         "ingestion",
         "pipeline",
@@ -199,122 +226,235 @@
       }
     },
     {
-      "id": "flow:answer-query",
+      "id": "flow:async-job-processing",
       "type": "flow",
-      "name": "Answer Query (single-shot)",
-      "summary": "Synchronous RAG flow: embeds the question, retrieves top-k chunks via k-NN, formats them into context, calls the LLM, and returns an answer with sources. Short-circuits to NO_RESULTS_MESSAGE on empty retrieval.",
+      "name": "Async Job Processing",
+      "summary": "LocalQueue background worker that pops enqueued ingestion jobs and runs the pipeline on an asyncio task, updating JobStatus from queued -> running -> complete/failed.",
+      "tags": [
+        "queue",
+        "async",
+        "job-runner"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "LocalQueue.enqueue",
+        "entryType": "event"
+      }
+    },
+    {
+      "id": "flow:answer-question",
+      "type": "flow",
+      "name": "Answer Question (blocking)",
+      "summary": "Embed the question, run k-NN search, format cited context, call the configured LLM provider, return answer + sources + usage.",
       "tags": [
         "rag",
         "query",
         "http"
       ],
-      "complexity": "complex",
+      "complexity": "moderate",
       "domainMeta": {
         "entryPoint": "POST /query",
         "entryType": "http"
       }
     },
     {
-      "id": "flow:stream-query",
+      "id": "flow:answer-question-stream",
       "type": "flow",
-      "name": "Stream Query (SSE)",
-      "summary": "Server-Sent-Events variant of the RAG flow that streams LLM tokens to the client as they are generated, then emits a final sources event.",
+      "name": "Answer Question (streaming)",
+      "summary": "Server-sent stream of answer tokens with citation payload, used for low-latency UX over the same retrieval pipeline.",
       "tags": [
         "rag",
-        "query",
         "streaming",
-        "sse"
+        "http"
       ],
-      "complexity": "complex",
+      "complexity": "moderate",
       "domainMeta": {
         "entryPoint": "POST /query/stream",
         "entryType": "http"
       }
     },
     {
-      "id": "flow:check-job-status",
+      "id": "flow:react-agent",
       "type": "flow",
-      "name": "Check Ingestion Job Status",
-      "summary": "Lookup endpoint that returns current state of an ingestion job (pending | processing | completed | failed) for client-side polling.",
+      "name": "ReAct Agent Loop",
+      "summary": "Tool-calling loop that interleaves LLM thoughts and /query tool invocations until a final answer is produced.",
       "tags": [
-        "jobs",
-        "status",
-        "http"
+        "agent",
+        "react",
+        "langgraph"
       ],
-      "complexity": "simple",
+      "complexity": "moderate",
       "domainMeta": {
-        "entryPoint": "GET /ingest/{job_id}",
+        "entryPoint": "POST /agent/query?architecture=react",
         "entryType": "http"
       }
     },
     {
-      "id": "flow:bootstrap-providers",
+      "id": "flow:plan-and-execute-agent",
       "type": "flow",
-      "name": "Bootstrap Providers",
-      "summary": "Application-startup flow that loads Settings, resolves model dimensions, and instantiates the configured embedding and LLM provider clients via factories.",
+      "name": "Plan-and-Execute Agent",
+      "summary": "Planner decomposes the question into a Plan, executor calls /query per step, replanner may extend the plan before finishing.",
       "tags": [
-        "configuration",
-        "startup",
-        "factory"
+        "agent",
+        "plan-execute",
+        "langgraph"
       ],
-      "complexity": "moderate",
+      "complexity": "complex",
       "domainMeta": {
-        "entryPoint": "FastAPI startup / create_app()",
-        "entryType": "manual"
+        "entryPoint": "POST /agent/query?architecture=plan-execute",
+        "entryType": "http"
       }
     },
     {
-      "id": "flow:bulk-upsert-vectors",
+      "id": "flow:multi-agent",
       "type": "flow",
-      "name": "Bulk Upsert Vectors",
-      "summary": "Persistence flow that ensures the embeddings index exists, builds OpenSearch bulk actions keyed by content hash, and executes the bulk request \u2014 surfacing item-level failures while keeping successful writes.",
+      "name": "Multi-Agent Researcher/Critic/Synthesizer",
+      "summary": "Researcher gathers evidence via /query, Critic judges sufficiency, Synthesizer composes a final answer (with one optional revision pass).",
       "tags": [
-        "opensearch",
-        "persistence",
-        "bulk"
+        "agent",
+        "multi-agent",
+        "langgraph"
       ],
-      "complexity": "moderate",
+      "complexity": "complex",
       "domainMeta": {
-        "entryPoint": "VectorStore.bulk_upsert()",
-        "entryType": "manual"
+        "entryPoint": "POST /agent/query?architecture=multi-agent",
+        "entryType": "http"
       }
     },
     {
-      "id": "flow:knn-search",
+      "id": "flow:hierarchical-agent",
       "type": "flow",
-      "name": "k-NN Vector Search",
-      "summary": "Retrieval flow that builds an OpenSearch k-NN query from a query embedding, executes the search, and maps hits back into chunk records consumed by the RAG flow.",
+      "name": "Hierarchical Manager/Worker Agent",
+      "summary": "Manager classifies the question as shallow/broad/deep, dispatches to the matching specialist worker, then synthesizes the worker outputs.",
       "tags": [
-        "opensearch",
-        "retrieval",
-        "knn"
+        "agent",
+        "hierarchical",
+        "langgraph"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "POST /agent/query?architecture=hierarchical",
+        "entryType": "http"
+      }
+    },
+    {
+      "id": "flow:calibrate-judges",
+      "type": "flow",
+      "name": "Calibrate LLM Judges",
+      "summary": "Run each judge against the human-labelled calibration set and fail the build if agreement < 0.90.",
+      "tags": [
+        "eval",
+        "calibration",
+        "judge"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "python -m tests.evals.scripts.calibrate_judges",
+        "entryType": "cli"
+      }
+    },
+    {
+      "id": "flow:prepare-eval-corpus",
+      "type": "flow",
+      "name": "Prepare Eval Corpus",
+      "summary": "Download the Apollo 11 multimodal corpus per MANIFEST, verify SHA-256 sums, and ingest into a git-SHA-namespaced index.",
+      "tags": [
+        "eval",
+        "corpus",
+        "ingestion"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "python -m tests.evals.scripts.fetch_corpus && python -m tests.evals.scripts.ingest_corpus",
+        "entryType": "cli"
+      }
+    },
+    {
+      "id": "flow:run-eval-tiers",
+      "type": "flow",
+      "name": "Run Tier 1 + Tier 2 Evals",
+      "summary": "Execute deterministic retrieval metrics (Tier 1) and LLM-judge metrics (Tier 2) against the ingested corpus, emit a JSON run report.",
+      "tags": [
+        "eval",
+        "tier1",
+        "tier2",
+        "metrics"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "pytest tests/evals/ -m 'eval_tier1 or eval_tier2'",
+        "entryType": "cli"
+      }
+    },
+    {
+      "id": "flow:compare-eval-runs",
+      "type": "flow",
+      "name": "Compare Eval Runs",
+      "summary": "Diff two eval run reports into a markdown delta so reviewers can spot regressions between commits.",
+      "tags": [
+        "eval",
+        "tooling",
+        "reporting"
       ],
       "complexity": "simple",
       "domainMeta": {
-        "entryPoint": "VectorStore.knn_search()",
+        "entryPoint": "python tools/compare_eval_runs.py a.json b.json",
+        "entryType": "cli"
+      }
+    },
+    {
+      "id": "flow:track-cost-usage",
+      "type": "flow",
+      "name": "Track Cost & Token Usage",
+      "summary": "Aggregate per-call token counts into LLMUsage and convert to USD via compute_cost for both RAG and agent runs.",
+      "tags": [
+        "cost-tracking",
+        "observability"
+      ],
+      "complexity": "simple",
+      "domainMeta": {
+        "entryPoint": "compute_cost / UsageTracker",
         "entryType": "manual"
       }
     },
     {
-      "id": "step:ingest-document:accept-upload",
+      "id": "flow:summarise-latency",
+      "type": "flow",
+      "name": "Summarise Latency Percentiles",
+      "summary": "Compute p50/p95/p99 latency over collected agent step samples and surface them on the agent response payload.",
+      "tags": [
+        "latency",
+        "metrics",
+        "observability"
+      ],
+      "complexity": "simple",
+      "domainMeta": {
+        "entryPoint": "summarise_latency",
+        "entryType": "manual"
+      }
+    },
+    {
+      "id": "step:ingest-document:receive-upload",
       "type": "step",
-      "name": "Accept Upload",
-      "summary": "FastAPI handler receives the multipart upload on POST /ingest and validates basic request shape.",
+      "name": "Receive upload & validate request",
+      "summary": "FastAPI endpoint /ingest accepts a multipart upload, validates the filename/content-type, and constructs a Pydantic request model.",
       "tags": [
         "http",
-        "api"
+        "validation",
+        "fastapi"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/app.py"
     },
     {
-      "id": "step:ingest-document:hash-and-dedup",
+      "id": "step:ingest-document:dedup-check",
       "type": "step",
-      "name": "Hash & Dedup",
-      "summary": "Computes SHA-256 over the raw bytes to derive document_id; identical content is deduplicated downstream by reusing the same id.",
+      "name": "Compute SHA-256 and dedup check",
+      "summary": "Hash the document bytes to produce the document_id and short-circuit if the vector store already has the document.",
       "tags": [
         "dedup",
-        "hashing"
+        "hashing",
+        "vector-store"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/pipeline.py"
@@ -322,23 +462,24 @@
     {
       "id": "step:ingest-document:enqueue-job",
       "type": "step",
-      "name": "Enqueue Job",
-      "summary": "Creates a Job record in pending state and pushes it onto the LocalQueue so the API can return immediately.",
+      "name": "Enqueue ingestion job",
+      "summary": "Hand the job off to LocalQueue and return a job_id immediately so the caller can poll status.",
       "tags": [
         "queue",
-        "jobs"
+        "async"
       ],
       "complexity": "simple",
-      "filePath": "src/rag_pipeline/app.py"
+      "filePath": "src/rag_pipeline/queue.py"
     },
     {
-      "id": "step:ingest-document:load-document",
+      "id": "step:ingest-document:load-by-extension",
       "type": "step",
-      "name": "Load Document",
-      "summary": "Dispatches to the appropriate BaseLoader subclass by extension (PDF, text, JSON, Markdown, HTML, image, audio) and extracts raw text.",
+      "name": "Load bytes via registered loader",
+      "summary": "LOADER_REGISTRY maps file extensions to a BaseLoader (PDF, Audio, Image, HTML, Markdown, JSON, Text); the loader returns extracted plain text.",
       "tags": [
-        "loaders",
-        "extraction"
+        "loader",
+        "multimodal",
+        "registry"
       ],
       "complexity": "moderate",
       "filePath": "src/rag_pipeline/loaders/__init__.py"
@@ -346,22 +487,24 @@
     {
       "id": "step:ingest-document:chunk-text",
       "type": "step",
-      "name": "Chunk Text",
-      "summary": "Applies the configured chunking strategy (fixed, sentence, semantic, recursive, markdown) to split extracted text into embeddable units.",
+      "name": "Chunk text with selected strategy",
+      "summary": "Settings.chunker_type picks one of fixed / recursive / sentence / semantic / structured; SemanticChunker is awaited because it embeds-while-chunking.",
       "tags": [
-        "chunkers"
+        "chunker",
+        "strategy"
       ],
       "complexity": "moderate",
-      "filePath": "src/rag_pipeline/chunkers/__init__.py"
+      "filePath": "src/rag_pipeline/pipeline.py"
     },
     {
-      "id": "step:ingest-document:embed-chunks",
+      "id": "step:ingest-document:embed-with-retry",
       "type": "step",
-      "name": "Embed Chunks",
-      "summary": "Calls the configured embedding provider to convert chunk text into vectors; sync embed() is wrapped in asyncio.to_thread to avoid blocking the event loop.",
+      "name": "Embed chunks with retry",
+      "summary": "_embed_with_retry wraps the provider call in tenacity exponential backoff \u2014 the single place handling provider rate limits.",
       "tags": [
-        "embeddings",
-        "providers"
+        "embedding",
+        "retry",
+        "resilience"
       ],
       "complexity": "moderate",
       "filePath": "src/rag_pipeline/pipeline.py"
@@ -369,288 +512,621 @@
     {
       "id": "step:ingest-document:bulk-upsert",
       "type": "step",
-      "name": "Bulk Upsert to OpenSearch",
-      "summary": "Writes the embedded chunks into the embeddings-{model}-{dims} index using bulk upsert keyed by content hash for idempotency.",
+      "name": "Bulk upsert into OpenSearch",
+      "summary": "VectorStore.bulk_upsert sends chunks + embeddings + metadata to the HNSW index; raises RuntimeError on any item-level failure so chunks cannot silently drop.",
       "tags": [
+        "vector-store",
         "opensearch",
-        "persistence"
+        "upsert"
       ],
       "complexity": "moderate",
       "filePath": "src/rag_pipeline/vector_store.py"
     },
     {
-      "id": "step:ingest-document:mark-job-complete",
+      "id": "step:ingest-document:record-completion",
       "type": "step",
-      "name": "Mark Job Complete",
-      "summary": "Transitions the job record to completed (or failed on exception) so polling clients see the terminal state.",
+      "name": "Record job completion",
+      "summary": "Update JobStatus to COMPLETE with chunk_count and document_id so the caller can confirm ingestion and dedupe on retry.",
       "tags": [
-        "jobs",
-        "lifecycle"
+        "queue",
+        "status"
       ],
       "complexity": "simple",
-      "filePath": "src/rag_pipeline/pipeline.py"
+      "filePath": "src/rag_pipeline/queue.py"
     },
     {
-      "id": "step:answer-query:receive-question",
+      "id": "step:async-job-processing:dequeue",
       "type": "step",
-      "name": "Receive Question",
-      "summary": "FastAPI handler accepts the JSON query payload at POST /query and validates with Pydantic.",
+      "name": "Pop job from queue",
+      "summary": "Background asyncio task awaits the next job from LocalQueue._queue.",
       "tags": [
-        "http",
-        "api"
+        "queue",
+        "async"
+      ],
+      "complexity": "simple",
+      "filePath": "src/rag_pipeline/queue.py"
+    },
+    {
+      "id": "step:async-job-processing:run-pipeline",
+      "type": "step",
+      "name": "Invoke ingestion pipeline",
+      "summary": "_process() calls pipeline.ingest with the job payload and the configured loader/chunker/embedder/store.",
+      "tags": [
+        "pipeline",
+        "orchestration"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/queue.py"
+    },
+    {
+      "id": "step:async-job-processing:update-status",
+      "type": "step",
+      "name": "Transition job status",
+      "summary": "Move the job through RUNNING -> COMPLETE/FAILED and persist the result (document_id, chunk_count, or error).",
+      "tags": [
+        "status",
+        "queue"
+      ],
+      "complexity": "simple",
+      "filePath": "src/rag_pipeline/queue.py"
+    },
+    {
+      "id": "step:answer-question:validate-request",
+      "type": "step",
+      "name": "Validate query request",
+      "summary": "/query parses the Pydantic request, enforcing presence of the question and optional top_k.",
+      "tags": [
+        "validation",
+        "fastapi"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/app.py"
     },
     {
-      "id": "step:answer-query:embed-question",
+      "id": "step:answer-question:embed-query",
       "type": "step",
-      "name": "Embed Question",
-      "summary": "Generates a query embedding using the same provider/model used at ingestion time (enforced via index name).",
+      "name": "Embed the question",
+      "summary": "RAGOrchestrator embeds the question using the same provider that ingested the corpus (required for compatible vector space).",
       "tags": [
-        "embeddings"
+        "embedding",
+        "retrieval"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/rag.py"
     },
     {
-      "id": "step:answer-query:knn-search",
+      "id": "step:answer-question:knn-search",
       "type": "step",
-      "name": "k-NN Search",
-      "summary": "Runs an OpenSearch k-NN query with the question embedding to retrieve the top-k most similar chunks.",
+      "name": "k-NN search against OpenSearch",
+      "summary": "VectorStore.search returns top-k chunks ordered by descending HNSW score with metadata preserved for citations.",
       "tags": [
         "retrieval",
+        "knn",
         "opensearch"
       ],
-      "complexity": "simple",
+      "complexity": "moderate",
       "filePath": "src/rag_pipeline/vector_store.py"
     },
     {
-      "id": "step:answer-query:short-circuit-empty",
+      "id": "step:answer-question:format-context",
       "type": "step",
-      "name": "Short-circuit on Empty Results",
-      "summary": "If retrieval returns zero hits, return NO_RESULTS_MESSAGE immediately and skip the LLM call to avoid hallucination and unnecessary cost.",
+      "name": "Build cited prompt context",
+      "summary": "RAGOrchestrator formats retrieved chunks with source-attribution markers so the LLM can cite them in the answer.",
       "tags": [
-        "guardrail",
-        "cost"
+        "rag",
+        "prompt"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/rag.py"
     },
     {
-      "id": "step:answer-query:format-context",
+      "id": "step:answer-question:llm-generate",
       "type": "step",
-      "name": "Format Context",
-      "summary": "Concatenates retrieved chunks into a prompt-ready context block alongside the user's question.",
-      "tags": [
-        "prompt",
-        "context"
-      ],
-      "complexity": "simple",
-      "filePath": "src/rag_pipeline/rag.py"
-    },
-    {
-      "id": "step:answer-query:llm-generate",
-      "type": "step",
-      "name": "LLM Generate",
-      "summary": "Calls the configured LLM provider's generate() to synthesize an answer from the formatted context.",
+      "name": "Generate answer via LLM provider",
+      "summary": "BaseLLMProvider.generate is invoked through asyncio.to_thread; returns the answer text together with input/output token counts.",
       "tags": [
         "llm",
-        "generation"
+        "generate"
       ],
       "complexity": "moderate",
       "filePath": "src/rag_pipeline/rag.py"
     },
     {
-      "id": "step:answer-query:return-answer-with-sources",
+      "id": "step:answer-question:return-with-usage",
       "type": "step",
-      "name": "Return Answer with Sources",
-      "summary": "Packages the LLM answer plus citations of the retrieved chunks (document_id + score) into the response.",
+      "name": "Return answer + sources + usage",
+      "summary": "Compose the response payload with answer text, source list, and LLMUsage (tokens + USD cost).",
       "tags": [
-        "api",
-        "sources"
+        "response",
+        "cost-tracking"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/app.py"
     },
     {
-      "id": "step:stream-query:open-sse",
+      "id": "step:answer-question-stream:validate-request",
       "type": "step",
-      "name": "Open SSE Stream",
-      "summary": "Establishes the Server-Sent-Events response on POST /query/stream and prepares the event generator.",
+      "name": "Validate streaming request",
+      "summary": "/query/stream parses the same Pydantic request as /query and opens an SSE response.",
       "tags": [
-        "sse",
+        "validation",
         "streaming"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/app.py"
     },
     {
-      "id": "step:stream-query:retrieve-context",
+      "id": "step:answer-question-stream:retrieve",
       "type": "step",
-      "name": "Retrieve Context",
-      "summary": "Embeds the question and runs k-NN search before token streaming begins, applying the same empty-result short-circuit.",
+      "name": "Embed + retrieve",
+      "summary": "Same embed + k-NN path as /query before tokens start streaming.",
       "tags": [
         "retrieval"
       ],
-      "complexity": "simple",
+      "complexity": "moderate",
       "filePath": "src/rag_pipeline/rag.py"
     },
     {
-      "id": "step:stream-query:stream-tokens",
+      "id": "step:answer-question-stream:stream-tokens",
       "type": "step",
-      "name": "Stream LLM Tokens",
-      "summary": "Iterates the LLM provider's async stream() and emits each token as an SSE data event to the client.",
+      "name": "Stream tokens from LLM",
+      "summary": "BaseLLMProvider.stream yields tokens as an async iterator so the FastAPI handler can flush them to the client incrementally.",
       "tags": [
         "llm",
+        "streaming"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/llm_providers/base.py"
+    },
+    {
+      "id": "step:answer-question-stream:emit-usage-event",
+      "type": "step",
+      "name": "Emit final usage event",
+      "summary": "Send a terminal SSE event with token counts and cost once the stream completes.",
+      "tags": [
         "streaming",
-        "sse"
-      ],
-      "complexity": "moderate",
-      "filePath": "src/rag_pipeline/rag.py"
-    },
-    {
-      "id": "step:stream-query:emit-sources-event",
-      "type": "step",
-      "name": "Emit Sources Event",
-      "summary": "After the token stream completes, emits a final SSE event containing the source citations for the answer.",
-      "tags": [
-        "sse",
-        "sources"
+        "cost-tracking"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/app.py"
     },
     {
-      "id": "step:check-job-status:lookup-job",
+      "id": "step:react-agent:dispatch-to-react",
       "type": "step",
-      "name": "Lookup Job",
-      "summary": "Reads the Job record by job_id from the queue/store backing the lifecycle.",
+      "name": "Dispatch to ReAct architecture",
+      "summary": "_run_agent maps architecture=react to ReActAgent, binds the chat model and RAG tool.",
       "tags": [
-        "jobs"
+        "dispatch",
+        "agent"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/app.py"
     },
     {
-      "id": "step:check-job-status:return-status",
+      "id": "step:react-agent:thought-loop",
       "type": "step",
-      "name": "Return Status",
-      "summary": "Serializes and returns {pending|processing|completed|failed} along with any failure detail.",
+      "name": "LLM thought + tool-call loop",
+      "summary": "create_react_agent alternates AIMessage thoughts with /query tool calls until a final answer is produced.",
       "tags": [
-        "jobs",
-        "api"
+        "react",
+        "langgraph"
+      ],
+      "complexity": "complex",
+      "filePath": "src/rag_pipeline/agents/react.py"
+    },
+    {
+      "id": "step:react-agent:invoke-rag-tool",
+      "type": "step",
+      "name": "Invoke RAG tool",
+      "summary": "Each tool call hits POST /query via httpx; UsageTracker records the RAGCallRecord with tokens, cost, and latency.",
+      "tags": [
+        "tool",
+        "http",
+        "cost-tracking"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/tools/rag_tool.py"
+    },
+    {
+      "id": "step:react-agent:emit-result",
+      "type": "step",
+      "name": "Emit ReActResult",
+      "summary": "Return ReActResult dataclass with answer, per-call records, aggregated usage, and total cost.",
+      "tags": [
+        "result",
+        "data-model"
+      ],
+      "complexity": "simple",
+      "filePath": "src/rag_pipeline/agents/react.py"
+    },
+    {
+      "id": "step:plan-and-execute-agent:plan",
+      "type": "step",
+      "name": "Plan question into steps",
+      "summary": "Planner LLM with_structured_output returns a Plan listing ordered sub-questions to investigate.",
+      "tags": [
+        "plan-execute",
+        "structured-output"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/plan_and_execute.py"
+    },
+    {
+      "id": "step:plan-and-execute-agent:execute-step",
+      "type": "step",
+      "name": "Execute next plan step",
+      "summary": "For each step, call the RAG tool to gather evidence; record the call against the UsageTracker.",
+      "tags": [
+        "plan-execute",
+        "tool"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/plan_and_execute.py"
+    },
+    {
+      "id": "step:plan-and-execute-agent:replan",
+      "type": "step",
+      "name": "Replan or finish",
+      "summary": "Replanner LLM decides whether to extend the Plan with follow-up steps or produce the final answer.",
+      "tags": [
+        "plan-execute",
+        "control-flow"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/plan_and_execute.py"
+    },
+    {
+      "id": "step:plan-and-execute-agent:emit-result",
+      "type": "step",
+      "name": "Emit PlanExecuteResult",
+      "summary": "Return PlanExecuteResult with answer, plan steps, calls, aggregate usage, and total cost.",
+      "tags": [
+        "result",
+        "data-model"
+      ],
+      "complexity": "simple",
+      "filePath": "src/rag_pipeline/agents/plan_and_execute.py"
+    },
+    {
+      "id": "step:multi-agent:research",
+      "type": "step",
+      "name": "Researcher gathers evidence",
+      "summary": "Researcher LLM issues one or more /query tool calls and produces a draft answer.",
+      "tags": [
+        "multi-agent",
+        "researcher"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/multi_agent.py"
+    },
+    {
+      "id": "step:multi-agent:critique",
+      "type": "step",
+      "name": "Critic verdict",
+      "summary": "Critic LLM with_structured_output emits a CriticVerdict (sufficient / needs_revision) gating one optional revision pass.",
+      "tags": [
+        "multi-agent",
+        "critic",
+        "structured-output"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/multi_agent.py"
+    },
+    {
+      "id": "step:multi-agent:revise-or-synthesize",
+      "type": "step",
+      "name": "Revise or synthesize",
+      "summary": "If revision is required, loop back to research; otherwise hand off to the Synthesizer for the final answer.",
+      "tags": [
+        "multi-agent",
+        "control-flow"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/multi_agent.py"
+    },
+    {
+      "id": "step:multi-agent:emit-result",
+      "type": "step",
+      "name": "Emit MultiAgentResult",
+      "summary": "Return MultiAgentResult with answer, per-agent usage, total cost, and call trace.",
+      "tags": [
+        "result",
+        "data-model"
+      ],
+      "complexity": "simple",
+      "filePath": "src/rag_pipeline/agents/multi_agent.py"
+    },
+    {
+      "id": "step:hierarchical-agent:classify",
+      "type": "step",
+      "name": "Manager classifies question",
+      "summary": "Manager LLM with_structured_output classifies the question as shallow, broad, or deep.",
+      "tags": [
+        "hierarchical",
+        "manager",
+        "structured-output"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/hierarchical.py"
+    },
+    {
+      "id": "step:hierarchical-agent:dispatch-worker",
+      "type": "step",
+      "name": "Dispatch to worker",
+      "summary": "Route to the shallow / broad / deep specialist worker, each of which has its own /query budget and prompt.",
+      "tags": [
+        "hierarchical",
+        "worker",
+        "dispatch"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/hierarchical.py"
+    },
+    {
+      "id": "step:hierarchical-agent:synthesize",
+      "type": "step",
+      "name": "Synthesize worker output",
+      "summary": "Synthesizer LLM composes a final answer from the worker outputs and citations.",
+      "tags": [
+        "hierarchical",
+        "synthesizer"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/rag_pipeline/agents/hierarchical.py"
+    },
+    {
+      "id": "step:hierarchical-agent:emit-result",
+      "type": "step",
+      "name": "Emit HierarchicalResult",
+      "summary": "Return HierarchicalResult with answer, per-step calls, aggregate usage, and total cost.",
+      "tags": [
+        "result",
+        "data-model"
+      ],
+      "complexity": "simple",
+      "filePath": "src/rag_pipeline/agents/hierarchical.py"
+    },
+    {
+      "id": "step:calibrate-judges:load-calibration-set",
+      "type": "step",
+      "name": "Load human-labelled calibration set",
+      "summary": "load_calibration reads JSONL into CalibrationExample objects, rejecting malformed rows.",
+      "tags": [
+        "calibration",
+        "schema"
+      ],
+      "complexity": "simple",
+      "filePath": "tests/evals/golden/_schema.py"
+    },
+    {
+      "id": "step:calibrate-judges:run-judges",
+      "type": "step",
+      "name": "Run each judge over examples",
+      "summary": "FaithfulnessJudge and AnswerRelevanceJudge call OpenAI for each example, cached by system_version + content hash.",
+      "tags": [
+        "judge",
+        "llm-as-judge"
+      ],
+      "complexity": "moderate",
+      "filePath": "tests/evals/judges/base.py"
+    },
+    {
+      "id": "step:calibrate-judges:check-agreement",
+      "type": "step",
+      "name": "Compute agreement vs humans",
+      "summary": "Compute pairwise agreement between judge verdict and human label; flag any judge below 0.90.",
+      "tags": [
+        "calibration",
+        "metrics"
+      ],
+      "complexity": "moderate",
+      "filePath": "tests/evals/scripts/calibrate_judges.py"
+    },
+    {
+      "id": "step:calibrate-judges:hard-gate",
+      "type": "step",
+      "name": "Hard-fail if agreement < 0.90",
+      "summary": "Exit non-zero so the calibration step blocks downstream tier-2 evals; persist calibration_report.json on success.",
+      "tags": [
+        "calibration",
+        "ci-gate"
+      ],
+      "complexity": "simple",
+      "filePath": "tests/evals/scripts/calibrate_judges.py"
+    },
+    {
+      "id": "step:prepare-eval-corpus:parse-manifest",
+      "type": "step",
+      "name": "Parse corpus MANIFEST",
+      "summary": "parse_manifest reads MANIFEST.md into ManifestEntry rows with URLs and expected SHA-256 sums.",
+      "tags": [
+        "corpus",
+        "manifest"
+      ],
+      "complexity": "simple",
+      "filePath": "tests/evals/scripts/fetch_corpus.py"
+    },
+    {
+      "id": "step:prepare-eval-corpus:download-verify",
+      "type": "step",
+      "name": "Download & verify SHA-256",
+      "summary": "Download each artifact and verify against the manifest checksum; fail fast on mismatch to prevent silent corpus drift.",
+      "tags": [
+        "corpus",
+        "download",
+        "validation"
+      ],
+      "complexity": "moderate",
+      "filePath": "tests/evals/scripts/fetch_corpus.py"
+    },
+    {
+      "id": "step:prepare-eval-corpus:ingest-into-namespaced-index",
+      "type": "step",
+      "name": "Ingest into evals-apollo11-{sha}",
+      "summary": "Run the ingestion pipeline against the corpus with the index keyed on git SHA so each commit has its own eval surface.",
+      "tags": [
+        "corpus",
+        "ingestion",
+        "namespacing"
+      ],
+      "complexity": "moderate",
+      "filePath": "tests/evals/scripts/ingest_corpus.py"
+    },
+    {
+      "id": "step:run-eval-tiers:load-golden-set",
+      "type": "step",
+      "name": "Load golden Q/A set",
+      "summary": "load_qa_pairs loads the human-authored QAPair fixtures used by both retrieval and generation tests.",
+      "tags": [
+        "golden-set",
+        "schema"
+      ],
+      "complexity": "simple",
+      "filePath": "tests/evals/golden/_schema.py"
+    },
+    {
+      "id": "step:run-eval-tiers:tier1-retrieval",
+      "type": "step",
+      "name": "Run Tier 1 retrieval metrics",
+      "summary": "Compute hit_rate@k, recall@k, MRR, and context_precision against the golden set \u2014 deterministic, no LLM.",
+      "tags": [
+        "tier1",
+        "retrieval",
+        "metrics"
+      ],
+      "complexity": "moderate",
+      "filePath": "tests/evals/_metrics.py"
+    },
+    {
+      "id": "step:run-eval-tiers:tier2-judges",
+      "type": "step",
+      "name": "Run Tier 2 LLM-judge metrics",
+      "summary": "Invoke calibrated judges on generated answers to score faithfulness, answer_relevance, and task_success.",
+      "tags": [
+        "tier2",
+        "judge",
+        "llm-as-judge"
+      ],
+      "complexity": "complex",
+      "filePath": "tests/evals/test_generation.py"
+    },
+    {
+      "id": "step:run-eval-tiers:emit-run-report",
+      "type": "step",
+      "name": "Emit run report JSON",
+      "summary": "Serialise per-question metrics, aggregates, and run metadata (git SHA, config) for downstream comparison.",
+      "tags": [
+        "reporting",
+        "eval"
+      ],
+      "complexity": "simple",
+      "filePath": "tests/evals/conftest.py"
+    },
+    {
+      "id": "step:compare-eval-runs:load-runs",
+      "type": "step",
+      "name": "Load two eval run reports",
+      "summary": "Read run-A and run-B JSON reports and align them by question id.",
+      "tags": [
+        "eval",
+        "tooling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "step:compare-eval-runs:diff-metrics",
+      "type": "step",
+      "name": "Diff metrics deterministically",
+      "summary": "Compute per-metric deltas with a stable ordering so the markdown output is reviewable.",
+      "tags": [
+        "eval",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "step:compare-eval-runs:render-markdown",
+      "type": "step",
+      "name": "Render markdown delta",
+      "summary": "Output a markdown table highlighting regressions, improvements, and unchanged metrics.",
+      "tags": [
+        "eval",
+        "reporting",
+        "markdown"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "step:track-cost-usage:capture-tokens",
+      "type": "step",
+      "name": "Capture per-call token usage",
+      "summary": "Each LLM provider returns LLMUsage (input_tokens, output_tokens, model); agents propagate it through UsageTracker.",
+      "tags": [
+        "cost-tracking",
+        "tokens"
+      ],
+      "complexity": "simple",
+      "filePath": "src/rag_pipeline/llm_providers/base.py"
+    },
+    {
+      "id": "step:track-cost-usage:compute-usd",
+      "type": "step",
+      "name": "Convert tokens to USD via compute_cost",
+      "summary": "compute_cost reads a per-model pricing table and returns USD; the single source of truth for pricing math.",
+      "tags": [
+        "cost-tracking",
+        "pricing"
+      ],
+      "complexity": "simple",
+      "filePath": "src/rag_pipeline/agents/cost.py"
+    },
+    {
+      "id": "step:track-cost-usage:attach-to-response",
+      "type": "step",
+      "name": "Attach total cost to response",
+      "summary": "Aggregate usage across calls and attach it to the /query or /agent/query response so callers can audit cost.",
+      "tags": [
+        "cost-tracking",
+        "response"
       ],
       "complexity": "simple",
       "filePath": "src/rag_pipeline/app.py"
     },
     {
-      "id": "step:bootstrap-providers:load-settings",
+      "id": "step:summarise-latency:collect-samples",
       "type": "step",
-      "name": "Load Settings",
-      "summary": "Pydantic Settings reads env vars and validates provider selection, credentials, and model names.",
+      "name": "Collect per-step latency samples",
+      "summary": "Agents record elapsed seconds per RAG tool call; samples accumulate in a list for later summarisation.",
       "tags": [
-        "settings",
-        "pydantic"
+        "latency",
+        "metrics"
       ],
       "complexity": "simple",
-      "filePath": "src/rag_pipeline/config.py"
+      "filePath": "src/rag_pipeline/agents/latency.py"
     },
     {
-      "id": "step:bootstrap-providers:resolve-dimensions",
+      "id": "step:summarise-latency:compute-percentiles",
       "type": "step",
-      "name": "Resolve Model Dimensions",
-      "summary": "Looks up the embedding model in MODEL_DIMENSIONS to derive vector dimensionality and the OpenSearch index name.",
+      "name": "Compute p50/p95/p99 percentiles",
+      "summary": "percentile applies linear interpolation across the sample list to produce reproducible percentiles.",
       "tags": [
-        "dimensions",
-        "configuration"
+        "latency",
+        "metrics"
       ],
       "complexity": "simple",
-      "filePath": "src/rag_pipeline/config.py"
+      "filePath": "src/rag_pipeline/agents/latency.py"
     },
     {
-      "id": "step:bootstrap-providers:instantiate-clients",
+      "id": "step:summarise-latency:attach-to-response",
       "type": "step",
-      "name": "Instantiate Provider Clients",
-      "summary": "EmbeddingProviderFactory and LLMProviderFactory dispatch on the configured provider name to construct concrete clients.",
+      "name": "Attach latency summary to response",
+      "summary": "summarise_latency returns a p50/p95/p99 dict that is attached to the /agent/query response payload.",
       "tags": [
-        "factory",
-        "providers"
-      ],
-      "complexity": "moderate",
-      "filePath": "src/rag_pipeline/embedding_providers/__init__.py"
-    },
-    {
-      "id": "step:bulk-upsert-vectors:ensure-index",
-      "type": "step",
-      "name": "Ensure Index",
-      "summary": "Creates the embeddings-{model}-{dims} index with HNSW mapping if it does not already exist.",
-      "tags": [
-        "opensearch",
-        "index"
+        "latency",
+        "response"
       ],
       "complexity": "simple",
-      "filePath": "src/rag_pipeline/vector_store.py"
-    },
-    {
-      "id": "step:bulk-upsert-vectors:build-actions",
-      "type": "step",
-      "name": "Build Bulk Actions",
-      "summary": "Translates chunk + embedding records into OpenSearch bulk upsert actions keyed by SHA-256 content hash.",
-      "tags": [
-        "opensearch",
-        "bulk"
-      ],
-      "complexity": "simple",
-      "filePath": "src/rag_pipeline/vector_store.py"
-    },
-    {
-      "id": "step:bulk-upsert-vectors:execute-bulk",
-      "type": "step",
-      "name": "Execute Bulk Request",
-      "summary": "Issues the OpenSearch _bulk request; raises RuntimeError on any item failure while keeping successful writes committed.",
-      "tags": [
-        "opensearch",
-        "persistence"
-      ],
-      "complexity": "moderate",
-      "filePath": "src/rag_pipeline/vector_store.py"
-    },
-    {
-      "id": "step:knn-search:build-query",
-      "type": "step",
-      "name": "Build k-NN Query",
-      "summary": "Constructs the OpenSearch k-NN query body from a query embedding and the configured top-k.",
-      "tags": [
-        "opensearch",
-        "knn"
-      ],
-      "complexity": "simple",
-      "filePath": "src/rag_pipeline/vector_store.py"
-    },
-    {
-      "id": "step:knn-search:execute-search",
-      "type": "step",
-      "name": "Execute Search",
-      "summary": "Sends the k-NN search to OpenSearch and receives ranked hits with similarity scores.",
-      "tags": [
-        "opensearch",
-        "retrieval"
-      ],
-      "complexity": "simple",
-      "filePath": "src/rag_pipeline/vector_store.py"
-    },
-    {
-      "id": "step:knn-search:map-hits-to-chunks",
-      "type": "step",
-      "name": "Map Hits to Chunks",
-      "summary": "Transforms OpenSearch hits into chunk records (text, document_id, score) consumed by the RAG flow.",
-      "tags": [
-        "mapping",
-        "retrieval"
-      ],
-      "complexity": "simple",
-      "filePath": "src/rag_pipeline/vector_store.py"
+      "filePath": "src/rag_pipeline/agents/latency.py"
     }
   ],
   "edges": [
@@ -662,57 +1138,106 @@
       "weight": 1.0
     },
     {
-      "source": "domain:rag-query",
-      "target": "flow:answer-query",
+      "source": "domain:document-ingestion",
+      "target": "flow:async-job-processing",
       "type": "contains_flow",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "domain:rag-query",
-      "target": "flow:stream-query",
+      "source": "domain:knowledge-query",
+      "target": "flow:answer-question",
       "type": "contains_flow",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "domain:job-lifecycle",
-      "target": "flow:check-job-status",
+      "source": "domain:knowledge-query",
+      "target": "flow:answer-question-stream",
       "type": "contains_flow",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "domain:provider-configuration",
-      "target": "flow:bootstrap-providers",
+      "source": "domain:agent-reasoning",
+      "target": "flow:react-agent",
       "type": "contains_flow",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "domain:vector-persistence",
-      "target": "flow:bulk-upsert-vectors",
+      "source": "domain:agent-reasoning",
+      "target": "flow:plan-and-execute-agent",
       "type": "contains_flow",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "domain:vector-persistence",
-      "target": "flow:knn-search",
+      "source": "domain:agent-reasoning",
+      "target": "flow:multi-agent",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:agent-reasoning",
+      "target": "flow:hierarchical-agent",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:evaluation-quality",
+      "target": "flow:calibrate-judges",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:evaluation-quality",
+      "target": "flow:prepare-eval-corpus",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:evaluation-quality",
+      "target": "flow:run-eval-tiers",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:evaluation-quality",
+      "target": "flow:compare-eval-runs",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:cost-observability",
+      "target": "flow:track-cost-usage",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:cost-observability",
+      "target": "flow:summarise-latency",
       "type": "contains_flow",
       "direction": "forward",
       "weight": 1.0
     },
     {
       "source": "flow:ingest-document",
-      "target": "step:ingest-document:accept-upload",
+      "target": "step:ingest-document:receive-upload",
       "type": "flow_step",
       "direction": "forward",
       "weight": 0.1
     },
     {
       "source": "flow:ingest-document",
-      "target": "step:ingest-document:hash-and-dedup",
+      "target": "step:ingest-document:dedup-check",
       "type": "flow_step",
       "direction": "forward",
       "weight": 0.2
@@ -726,7 +1251,7 @@
     },
     {
       "source": "flow:ingest-document",
-      "target": "step:ingest-document:load-document",
+      "target": "step:ingest-document:load-by-extension",
       "type": "flow_step",
       "direction": "forward",
       "weight": 0.4
@@ -740,226 +1265,431 @@
     },
     {
       "source": "flow:ingest-document",
-      "target": "step:ingest-document:embed-chunks",
+      "target": "step:ingest-document:embed-with-retry",
       "type": "flow_step",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 0.6
     },
     {
       "source": "flow:ingest-document",
       "target": "step:ingest-document:bulk-upsert",
       "type": "flow_step",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 0.7
     },
     {
       "source": "flow:ingest-document",
-      "target": "step:ingest-document:mark-job-complete",
+      "target": "step:ingest-document:record-completion",
       "type": "flow_step",
       "direction": "forward",
-      "weight": 1.0
+      "weight": 0.8
     },
     {
-      "source": "flow:answer-query",
-      "target": "step:answer-query:receive-question",
+      "source": "flow:async-job-processing",
+      "target": "step:async-job-processing:dequeue",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:async-job-processing",
+      "target": "step:async-job-processing:run-pipeline",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:async-job-processing",
+      "target": "step:async-job-processing:update-status",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "flow:answer-question",
+      "target": "step:answer-question:validate-request",
       "type": "flow_step",
       "direction": "forward",
       "weight": 0.1
     },
     {
-      "source": "flow:answer-query",
-      "target": "step:answer-query:embed-question",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.3
-    },
-    {
-      "source": "flow:answer-query",
-      "target": "step:answer-query:knn-search",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "flow:answer-query",
-      "target": "step:answer-query:short-circuit-empty",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "flow:answer-query",
-      "target": "step:answer-query:format-context",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "flow:answer-query",
-      "target": "step:answer-query:llm-generate",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.9
-    },
-    {
-      "source": "flow:answer-query",
-      "target": "step:answer-query:return-answer-with-sources",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 1.0
-    },
-    {
-      "source": "flow:stream-query",
-      "target": "step:stream-query:open-sse",
+      "source": "flow:answer-question",
+      "target": "step:answer-question:embed-query",
       "type": "flow_step",
       "direction": "forward",
       "weight": 0.2
     },
     {
-      "source": "flow:stream-query",
-      "target": "step:stream-query:retrieve-context",
+      "source": "flow:answer-question",
+      "target": "step:answer-question:knn-search",
       "type": "flow_step",
       "direction": "forward",
       "weight": 0.4
     },
     {
-      "source": "flow:stream-query",
-      "target": "step:stream-query:stream-tokens",
+      "source": "flow:answer-question",
+      "target": "step:answer-question:format-context",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:answer-question",
+      "target": "step:answer-question:llm-generate",
       "type": "flow_step",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "flow:stream-query",
-      "target": "step:stream-query:emit-sources-event",
+      "source": "flow:answer-question",
+      "target": "step:answer-question:return-with-usage",
       "type": "flow_step",
       "direction": "forward",
       "weight": 1.0
     },
     {
-      "source": "flow:check-job-status",
-      "target": "step:check-job-status:lookup-job",
+      "source": "flow:answer-question-stream",
+      "target": "step:answer-question-stream:validate-request",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:answer-question-stream",
+      "target": "step:answer-question-stream:retrieve",
       "type": "flow_step",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "flow:check-job-status",
-      "target": "step:check-job-status:return-status",
+      "source": "flow:answer-question-stream",
+      "target": "step:answer-question-stream:stream-tokens",
       "type": "flow_step",
       "direction": "forward",
-      "weight": 1.0
-    },
-    {
-      "source": "flow:bootstrap-providers",
-      "target": "step:bootstrap-providers:load-settings",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.3
-    },
-    {
-      "source": "flow:bootstrap-providers",
-      "target": "step:bootstrap-providers:resolve-dimensions",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "flow:bootstrap-providers",
-      "target": "step:bootstrap-providers:instantiate-clients",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 1.0
-    },
-    {
-      "source": "flow:bulk-upsert-vectors",
-      "target": "step:bulk-upsert-vectors:ensure-index",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.3
-    },
-    {
-      "source": "flow:bulk-upsert-vectors",
-      "target": "step:bulk-upsert-vectors:build-actions",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "flow:bulk-upsert-vectors",
-      "target": "step:bulk-upsert-vectors:execute-bulk",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 1.0
-    },
-    {
-      "source": "flow:knn-search",
-      "target": "step:knn-search:build-query",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.3
-    },
-    {
-      "source": "flow:knn-search",
-      "target": "step:knn-search:execute-search",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "flow:knn-search",
-      "target": "step:knn-search:map-hits-to-chunks",
-      "type": "flow_step",
-      "direction": "forward",
-      "weight": 1.0
-    },
-    {
-      "source": "domain:document-ingestion",
-      "target": "domain:provider-configuration",
-      "type": "cross_domain",
-      "direction": "forward",
-      "description": "Pulls embedding provider + model config to embed chunks",
-      "weight": 0.7
-    },
-    {
-      "source": "domain:document-ingestion",
-      "target": "domain:vector-persistence",
-      "type": "cross_domain",
-      "direction": "forward",
-      "description": "Writes embedded chunks via bulk_upsert",
-      "weight": 0.9
-    },
-    {
-      "source": "domain:job-lifecycle",
-      "target": "domain:document-ingestion",
-      "type": "cross_domain",
-      "direction": "forward",
-      "description": "Drains queued jobs and runs the ingestion pipeline",
-      "weight": 0.9
-    },
-    {
-      "source": "domain:rag-query",
-      "target": "domain:provider-configuration",
-      "type": "cross_domain",
-      "direction": "forward",
-      "description": "Resolves embedding + LLM clients per request",
-      "weight": 0.7
-    },
-    {
-      "source": "domain:rag-query",
-      "target": "domain:vector-persistence",
-      "type": "cross_domain",
-      "direction": "forward",
-      "description": "Performs k-NN retrieval over the embeddings index",
       "weight": 0.8
     },
     {
-      "source": "domain:provider-configuration",
-      "target": "domain:vector-persistence",
+      "source": "flow:answer-question-stream",
+      "target": "step:answer-question-stream:emit-usage-event",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:react-agent",
+      "target": "step:react-agent:dispatch-to-react",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:react-agent",
+      "target": "step:react-agent:thought-loop",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:react-agent",
+      "target": "step:react-agent:invoke-rag-tool",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "flow:react-agent",
+      "target": "step:react-agent:emit-result",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:plan-and-execute-agent",
+      "target": "step:plan-and-execute-agent:plan",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:plan-and-execute-agent",
+      "target": "step:plan-and-execute-agent:execute-step",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:plan-and-execute-agent",
+      "target": "step:plan-and-execute-agent:replan",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "flow:plan-and-execute-agent",
+      "target": "step:plan-and-execute-agent:emit-result",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:multi-agent",
+      "target": "step:multi-agent:research",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:multi-agent",
+      "target": "step:multi-agent:critique",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:multi-agent",
+      "target": "step:multi-agent:revise-or-synthesize",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "flow:multi-agent",
+      "target": "step:multi-agent:emit-result",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:hierarchical-agent",
+      "target": "step:hierarchical-agent:classify",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:hierarchical-agent",
+      "target": "step:hierarchical-agent:dispatch-worker",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:hierarchical-agent",
+      "target": "step:hierarchical-agent:synthesize",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "flow:hierarchical-agent",
+      "target": "step:hierarchical-agent:emit-result",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:calibrate-judges",
+      "target": "step:calibrate-judges:load-calibration-set",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:calibrate-judges",
+      "target": "step:calibrate-judges:run-judges",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:calibrate-judges",
+      "target": "step:calibrate-judges:check-agreement",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "flow:calibrate-judges",
+      "target": "step:calibrate-judges:hard-gate",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:prepare-eval-corpus",
+      "target": "step:prepare-eval-corpus:parse-manifest",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:prepare-eval-corpus",
+      "target": "step:prepare-eval-corpus:download-verify",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:prepare-eval-corpus",
+      "target": "step:prepare-eval-corpus:ingest-into-namespaced-index",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:run-eval-tiers",
+      "target": "step:run-eval-tiers:load-golden-set",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.2
+    },
+    {
+      "source": "flow:run-eval-tiers",
+      "target": "step:run-eval-tiers:tier1-retrieval",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:run-eval-tiers",
+      "target": "step:run-eval-tiers:tier2-judges",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "flow:run-eval-tiers",
+      "target": "step:run-eval-tiers:emit-run-report",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:compare-eval-runs",
+      "target": "step:compare-eval-runs:load-runs",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:compare-eval-runs",
+      "target": "step:compare-eval-runs:diff-metrics",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:compare-eval-runs",
+      "target": "step:compare-eval-runs:render-markdown",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:track-cost-usage",
+      "target": "step:track-cost-usage:capture-tokens",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:track-cost-usage",
+      "target": "step:track-cost-usage:compute-usd",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:track-cost-usage",
+      "target": "step:track-cost-usage:attach-to-response",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "flow:summarise-latency",
+      "target": "step:summarise-latency:collect-samples",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.3
+    },
+    {
+      "source": "flow:summarise-latency",
+      "target": "step:summarise-latency:compute-percentiles",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "flow:summarise-latency",
+      "target": "step:summarise-latency:attach-to-response",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "domain:document-ingestion",
+      "target": "domain:knowledge-query",
       "type": "cross_domain",
       "direction": "forward",
-      "description": "Model + dimensions determine the OpenSearch index name",
+      "description": "Ingestion populates the OpenSearch HNSW index that Knowledge Query searches; both must use the same embedding model + dimensions.",
+      "weight": 0.9
+    },
+    {
+      "source": "domain:agent-reasoning",
+      "target": "domain:knowledge-query",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Every agent architecture calls /query over httpx as its single shared retrieval tool.",
+      "weight": 0.9
+    },
+    {
+      "source": "domain:evaluation-quality",
+      "target": "domain:document-ingestion",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Eval framework re-runs the ingestion pipeline against the Apollo 11 corpus into evals-apollo11-{git_sha}.",
+      "weight": 0.7
+    },
+    {
+      "source": "domain:evaluation-quality",
+      "target": "domain:knowledge-query",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Tier 1/Tier 2 evals exercise /query and grade retrieval + generation quality.",
+      "weight": 0.8
+    },
+    {
+      "source": "domain:evaluation-quality",
+      "target": "domain:agent-reasoning",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Agent results can be scored by the same judge framework (faithfulness, answer relevance, task success).",
+      "weight": 0.5
+    },
+    {
+      "source": "domain:cost-observability",
+      "target": "domain:knowledge-query",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "LLMUsage and cost totals are attached to every /query response.",
       "weight": 0.6
+    },
+    {
+      "source": "domain:cost-observability",
+      "target": "domain:agent-reasoning",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "UsageTracker and summarise_latency thread per-step cost + latency through agent results.",
+      "weight": 0.8
+    },
+    {
+      "source": "domain:cost-observability",
+      "target": "domain:document-ingestion",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Embedding cost is captured per-batch at ingest time and logged for offline analysis.",
+      "weight": 0.5
     }
   ],
   "layers": [],
