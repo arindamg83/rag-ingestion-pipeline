@@ -107,23 +107,29 @@ async def _run_agent(
     architecture: AgentArchitecture,
     base_url: str,
     model: str,
+    api_key: str | None = None,
 ):
     """Dispatch to the requested agent architecture.
 
     Defined at module scope so tests can monkeypatch architectures without
     touching the FastAPI app construction.
+
+    `api_key` is plumbed through to `ChatAnthropic` because pydantic-settings
+    loads .env values into `Settings`, NOT into `os.environ` — so the SDK's
+    automatic env var detection misses them. Pass the key explicitly to keep
+    the agents working regardless of how the API key was supplied.
     """
     if architecture == "react":
-        agent = ReActAgent(base_url=base_url, model=model)
+        agent = ReActAgent(base_url=base_url, model=model, api_key=api_key)
         return await agent.run(question)
     if architecture == "plan_execute":
-        agent = PlanExecuteAgent(base_url=base_url, model=model)
+        agent = PlanExecuteAgent(base_url=base_url, model=model, api_key=api_key)
         return await agent.run(question)
     if architecture == "multi_agent":
-        agent = MultiAgentSystem(base_url=base_url, model=model)
+        agent = MultiAgentSystem(base_url=base_url, model=model, api_key=api_key)
         return await agent.run(question)
     if architecture == "hierarchical":
-        agent = HierarchicalAgent(base_url=base_url, model=model)
+        agent = HierarchicalAgent(base_url=base_url, model=model, api_key=api_key)
         return await agent.run(question)
     raise ValueError(f"Unknown agent architecture: {architecture}")
 
@@ -377,6 +383,7 @@ def create_app(
                 architecture=request.architecture,
                 base_url=cfg.agent_rag_url,
                 model=cfg.llm_model,
+                api_key=cfg.anthropic_api_key,
             )
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e)) from e

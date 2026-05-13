@@ -93,6 +93,7 @@ class ReActAgent:
         model: str = "claude-sonnet-4-5",
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
         max_iterations: int = 5,
+        api_key: str | None = None,
     ):
         """Initialize the ReAct agent.
 
@@ -104,12 +105,20 @@ class ReActAgent:
                 runaway tool-calling on degenerate inputs. The LangGraph
                 recursion_limit is set to ~2x this (one LLM call + one tool
                 call per iteration).
+            api_key: Anthropic API key. If None, langchain-anthropic falls back
+                to `os.environ['ANTHROPIC_API_KEY']`. Pass this explicitly when
+                the key only lives in pydantic settings (i.e., a `.env` file
+                that wasn't exported into the shell environment).
         """
         self.base_url = base_url
         self.model = model
         self.system_prompt = system_prompt
         self.max_iterations = max_iterations
-        self._llm = ChatAnthropic(model=model)
+        # Only pass api_key when provided — `None` would override env detection.
+        llm_kwargs: dict = {"model": model}
+        if api_key is not None:
+            llm_kwargs["api_key"] = api_key
+        self._llm = ChatAnthropic(**llm_kwargs)
 
     async def run(self, question: str) -> ReActResult:
         """Run the agent end-to-end on one question.
