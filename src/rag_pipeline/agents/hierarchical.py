@@ -37,7 +37,7 @@ import time
 from dataclasses import dataclass
 from typing import Annotated, TypedDict
 
-from langchain_anthropic import ChatAnthropic
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langgraph.graph import END, StateGraph
 from pydantic import BaseModel, Field
@@ -171,27 +171,24 @@ class HierarchicalAgent:
 
     def __init__(
         self,
+        llm: BaseChatModel,
+        model: str,
         base_url: str = "http://localhost:8000",
-        model: str = "claude-sonnet-4-5",
-        api_key: str | None = None,
     ):
         """Initialize the hierarchical agent.
 
         Args:
+            llm: A pre-configured LangChain chat model. Caller wires auth.
+                In production you could inject a cheaper model for the manager
+                (classification is easy) by splitting the constructor into
+                separate `manager_llm` / `worker_llm` / `synthesizer_llm` args.
+            model: Model identifier for cost attribution (must be a key in
+                `agents.cost.PRICING`).
             base_url: Root URL of the RAG API.
-            model: Anthropic Claude model identifier. In production you might
-                use a cheaper model for the manager (classification is easy)
-                and a stronger one for synthesis.
-            api_key: Anthropic API key. If None, langchain-anthropic falls back
-                to `os.environ['ANTHROPIC_API_KEY']`. Pass this explicitly when
-                the key is in pydantic Settings but not exported to the shell.
         """
-        self.base_url = base_url
+        self._llm = llm
         self.model = model
-        llm_kwargs: dict = {"model": model}
-        if api_key is not None:
-            llm_kwargs["api_key"] = api_key
-        self._llm = ChatAnthropic(**llm_kwargs)
+        self.base_url = base_url
         # Exposed for test override.
         self._manager_llm = self._llm.with_structured_output(
             ManagerDecision, include_raw=True

@@ -24,7 +24,7 @@ import time
 from dataclasses import dataclass
 from typing import Annotated, TypedDict
 
-from langchain_anthropic import ChatAnthropic
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langgraph.graph import END, StateGraph
 from pydantic import BaseModel, Field
@@ -156,29 +156,26 @@ class PlanExecuteAgent:
 
     def __init__(
         self,
+        llm: BaseChatModel,
+        model: str,
         base_url: str = "http://localhost:8000",
-        model: str = "claude-sonnet-4-5",
         max_replans: int = DEFAULT_MAX_REPLANS,
-        api_key: str | None = None,
     ):
         """Initialize the agent.
 
         Args:
+            llm: A pre-configured LangChain chat model. Caller wires auth.
+            model: Model identifier for cost attribution (must be a key in
+                `agents.cost.PRICING`). Must match the provider/model the
+                `llm` was built with.
             base_url: Root URL of the RAG API.
-            model: Anthropic Claude model identifier.
             max_replans: Hard cap on replan iterations. The graph terminates
                 once exceeded, using whatever was gathered so far.
-            api_key: Anthropic API key. If None, langchain-anthropic falls back
-                to `os.environ['ANTHROPIC_API_KEY']`. Pass this explicitly when
-                the key is in pydantic Settings but not exported to the shell.
         """
-        self.base_url = base_url
+        self._llm = llm
         self.model = model
+        self.base_url = base_url
         self.max_replans = max_replans
-        llm_kwargs: dict = {"model": model}
-        if api_key is not None:
-            llm_kwargs["api_key"] = api_key
-        self._llm = ChatAnthropic(**llm_kwargs)
         # Built at init so tests can override these attributes directly with a
         # fake whose `ainvoke` returns a preprogrammed {"parsed", "raw"} dict.
         self._planner_llm = self._llm.with_structured_output(Plan, include_raw=True)
