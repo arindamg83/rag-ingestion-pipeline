@@ -7,9 +7,14 @@ from __future__ import annotations
 
 import asyncio
 import os
+import socket
+import subprocess
+import sys
+import time
 import warnings
 from pathlib import Path
 
+import httpx
 import pytest
 from openai import OpenAI
 from opensearchpy._async.client import AsyncOpenSearch
@@ -99,3 +104,87 @@ def golden_set():
 def judge_client() -> OpenAI:
     """OpenAI client used by LLM-as-judge graders. API key comes from .env via config."""
     return OpenAI()
+
+
+def _wait_for_health(url: str, timeout_seconds: float = 30.0) -> None:
+    """Poll {url} until it returns 200 or we hit timeout. Fails loudly on timeout."""
+    deadline = time.time() + timeout_seconds
+    last_err: Exception | None = None
+    while time.time() < deadline:
+        try:
+            if httpx.get(url, timeout=1.0).status_code == 200:
+                return
+        except httpx.RequestError as e:
+            last_err = e
+        time.sleep(0.5)
+    raise RuntimeError(
+        f"uvicorn at {url} did not become healthy within {timeout_seconds}s ({last_err})"
+    )
+
+
+@pytest.fixture(scope="session")
+def agent_uvicorn(ingested_corpus):
+    """Start a uvicorn subprocess on port 8765 for agent comparison tests.
+
+    Agent comparison evals (test_agent_comparison.py) need real HTTP because
+    the agents' RAGTool uses httpx.AsyncClient to call /query. The standard
+    TestClient(eval_app) pattern from test_retrieval.py / test_generation.py
+    is in-process and binds no port, so agents can't reach it.
+
+    We spin up uvicorn in a subprocess on port 8765 (not 8000 — avoids
+    collision with developer's local server) with two env vars injected:
+      - OPENSEARCH_INDEX: pins to the eval index, so /query searches the
+        same corpus the other Tier 2 tests use
+      - AGENT_RAG_URL: the same subprocess URL, so the route handler builds
+        agents whose tools loop back into this same server
+    """
+    port = 8765
+    base_url = f"http://localhost:{port}"
+
+    # Refuse to start if the port is busy — could be a stale uvicorn pointed
+    # at the wrong index. Better to fail loudly than to silently talk to the
+    # wrong server and produce bogus eval numbers.
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        sock.bind(("127.0.0.1", port))
+    except OSError as e:
+        pytest.fail(
+            f"Port {port} is busy ({e}). Stop the process holding it and retry. "
+            f"Common culprit: a stale uvicorn from an earlier eval run, or your "
+            f"local developer server started on this port."
+        )
+    finally:
+        sock.close()
+
+    env = os.environ.copy()
+    env["OPENSEARCH_INDEX"] = ingested_corpus
+    env["AGENT_RAG_URL"] = base_url
+
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "rag_pipeline.app:app",
+         "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+
+    try:
+        _wait_for_health(f"{base_url}/health", timeout_seconds=30.0)
+    except RuntimeError:
+        proc.terminate()
+        stderr_output = (
+            proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
+        )
+        raise RuntimeError(
+            f"uvicorn subprocess failed to become healthy on {base_url}. "
+            f"Stderr (last 2KB):\n{stderr_output[-2000:]}"
+        ) from None
+
+    yield base_url
+
+    proc.terminate()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=5)

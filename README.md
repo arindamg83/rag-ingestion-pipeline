@@ -2,6 +2,8 @@
 
 A production-grade RAG system with document ingestion, vector storage, and query APIs. Ingest documents (PDF, text, JSON, Markdown, HTML, images, audio), chunk intelligently, generate embeddings, store in OpenSearch, and query with LLM-powered synthesis from retrieved context.
 
+**Plus a four-architecture LangGraph agent comparison study** evaluated against a calibrated 30-pair LLM-judge benchmark. Headline finding from `n=30`: **Hierarchical wins ROI** at $0.0169 per correct answer (1.5× cheaper than the next architecture) — but ReAct wins p50 latency at 10.4s and task success at 0.800. **Plan-and-Execute's tail latency is brutal** (p95 = 102s). **Multi-Agent's Critic doesn't measurably improve grounding** on this corpus, refuting one of the study's early hypotheses. Full leaderboard, methodology, and architecture decision framework in [`docs/AGENTS.md`](docs/AGENTS.md).
+
 ## Architecture
 
 ### Ingestion Flow
@@ -116,13 +118,19 @@ rag-ingestion-pipeline/
 │           ├── cost.py           # LLM pricing table + compute_cost
 │           ├── latency.py        # p50/p95/p99 helpers
 │           └── tools/rag_tool.py # LangChain tool wrapping /query over HTTP
-├── tests/                        # 434 unit tests (pytest + pytest-asyncio)
+├── tests/                        # 446 unit tests (pytest + pytest-asyncio)
 │   ├── test_agents/              # Per-architecture unit tests
-│   └── evals/                    # Eval framework — corpus, golden set, judges, Tier 1/2 metrics
+│   ├── test_compare_agent_runs.py        # Tests for the leaderboard renderer
+│   ├── test_evals_conftest_helpers.py    # Tests for the eval subprocess fixture helpers
+│   └── evals/                    # Eval framework: corpus, golden set, judges, Tier 1/2 metrics
+│       ├── test_agent_comparison.py      # n=30 agent comparison harness (4 arch × 30 Q&A)
+│       └── reports/SAMPLE_*.json         # Committed sample report (schema reference)
 ├── scripts/                      # One-off dev scripts (smoke tests, embedding comparison)
 ├── docs/                         # Architecture, eval methodology, agent comparison study
+├── notebooks/                    # Interactive pipeline walkthrough
 └── tools/
-    └── compare_eval_runs.py      # Diff two eval reports as a markdown delta table
+    ├── compare_eval_runs.py      # Diff two /query eval reports as a markdown delta
+    └── agent_comparison_report.py    # Render the n=30 agent leaderboard as markdown
 ```
 
 ## Quickstart

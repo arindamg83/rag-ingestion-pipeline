@@ -93,6 +93,12 @@ addopts = "-m 'not integration and not eval_smoke and not eval_tier1 and not eva
 line-length = 100
 target-version = "py311"
 
+[tool.ruff.lint.per-file-ignores]
+# Notebooks legitimately need sys.path manipulation before imports to make
+# from-repo-root imports work without installing the package.
+"notebooks/*.ipynb" = ["E402"]
+"**/*.ipynb" = ["E402"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["rag_pipeline*"]

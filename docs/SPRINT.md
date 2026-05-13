@@ -7,9 +7,19 @@ This file is allowed to go stale once the sprint ends. CLAUDE.md is not.
 
 ---
 
-## Sprint: 2026-05-05 → 2026-05-15
+## Sprint: 2026-05-05 → 2026-05-15 — ✓ Build phase complete
 
-**Goal:** Ship RAG query layer + multi-agent LangGraph for portfolio demo.
+> **Status (2026-05-13):** Engineering build phase ended. All architecture work shipped (RAG core + four-architecture LangGraph comparison study + calibrated n=30 LLM-judge eval harness). Remaining sprint items (cloud deploy, Streamlit, Loom recordings, LinkedIn) are portfolio activities, not build work — tracked in `CLAUDE.md` "Explicit Deferrals" and being handled separately. See `docs/AGENTS.md` for the comparison-study writeup that became the centerpiece deliverable.
+
+**Goal (original):** Ship RAG query layer + multi-agent LangGraph for portfolio demo.
+
+**What actually shipped (exceeded original scope):**
+- Four production agent architectures (not two as planned)
+- `/agent/query` endpoint with provider-agnostic dependency injection
+- Calibrated n=30 LLM-judge eval harness on Apollo 11 corpus
+- Src/ layout refactor (out-of-scope but necessary for maintainability)
+- 446 unit tests, ruff-clean across the entire repo
+- Regenerated knowledge graph + domain graph + ONBOARDING.md
 
 ### Schedule
 
@@ -22,10 +32,11 @@ This file is allowed to go stale once the sprint ends. CLAUDE.md is not.
 | 5–6 | 2026-05-09 → 2026-05-10 | Light work / DDIA reading | — |
 | 7 | 2026-05-11 | Phase 3 — Multi-stage Dockerfile + docker-compose | ✓ Done |
 | 7 | 2026-05-11 | **Eval framework v1** (unplanned interrupt) | ✓ Done |
-| 8 | 2026-05-12 | Phase 3 — Cloud deploy (App Runner / Fly.io) + Loom #1 | — (shifted) |
-| 9 | 2026-05-13 | LangGraph — 2-agent graph (Researcher + Synthesizer) | — |
-| 10 | 2026-05-14 | LangGraph — Critic agent + routing + LangSmith review | — |
-| 11 | 2026-05-15 | LangGraph — Streamlit demo + Loom #2 + LinkedIn #3 | — |
+| 8 | 2026-05-12 | Phase 3 — Cloud deploy (App Runner / Fly.io) + Loom #1 | Deferred to portfolio phase |
+| 9 | 2026-05-13 | LangGraph — 2-agent graph (Researcher + Synthesizer) | ✓ Done — **scope expanded to 4 architectures** |
+| 10 | 2026-05-13 | LangGraph — Critic agent + routing | ✓ Done — **Critic is part of Multi-Agent** |
+| 10 | 2026-05-13 | **Agent eval harness (n=30 study)** — unplanned, capstone | ✓ Done |
+| 11 | 2026-05-13 | LangGraph — Streamlit demo + Loom #2 + LinkedIn #3 | Deferred to portfolio phase |
 
 ### Phase 2.1 Hardening (interrupt — done before Phase 3)
 
@@ -92,13 +103,17 @@ Diagnostic: retrieval is the weakest link (hit_rate 0.567); generation stays gro
 - [ ] Add AWS SigV4 auth path to VectorStore (managed cluster requires it)
 - [ ] Record Loom #1: 2-min demo of `/ingest` + `/query`
 
-### Days 9–11 (LangGraph)
+### Days 9–11 (LangGraph) — ✓ Done, scope expanded
 
-- [ ] Day 9: 2-agent graph — Researcher (calls `/query`) + Synthesizer
-- [ ] Day 9: LangSmith tracing setup
-- [ ] Day 10: Add Critic agent or Router (RAG vs Tavily/Exa web search)
-- [ ] Day 11: Streamlit demo UI + Mermaid architecture diagram
-- [ ] Day 11: Record Loom #2; pin GitHub repo
+> **What actually shipped vs the plan below:** the LangGraph delivery grew well past the originally-planned 2-agent graph. We built **four production architectures** (ReAct, Plan-and-Execute, Multi-Agent Collaboration, Hierarchical Manager-Worker) plus a calibrated **n=30 LLM-judge comparison study**. See `docs/AGENTS.md` for the writeup, the leaderboard, and the predictions-calibrated-against-data table. The Loom demos and Streamlit UI remain as portfolio follow-ups; the engineering deliverable exceeded the original sprint scope.
+
+Original plan (kept for historical record):
+
+- [x] Day 9: 2-agent graph — Researcher (calls `/query`) + Synthesizer → **superseded** by 4-architecture study
+- [ ] Day 9: LangSmith tracing setup → deferred (Phoenix tracing wired through eval framework instead)
+- [x] Day 10: Add Critic agent or Router (RAG vs Tavily/Exa web search) → **Critic is part of Multi-Agent**; no Tavily/Exa, the comparison study became the deliverable instead
+- [ ] Day 11: Streamlit demo UI + Mermaid architecture diagram → deferred to portfolio phase
+- [ ] Day 11: Record Loom #2; pin GitHub repo → deferred to portfolio phase
 
 ### Risks & Fallbacks
 

@@ -96,13 +96,27 @@ python -m tests.evals.scripts.calibrate_judges   # confirm judge↔human agreeme
 # Run evals (skipped by default; opt in via markers)
 pytest tests/evals/ -v -m eval_smoke             # ~30s; 3 Q&A sanity check
 pytest tests/evals/ -v -m eval_tier1             # ~2min; deterministic retrieval metrics (hit_rate, MRR, recall@k, context_precision)
-pytest tests/evals/ -v -m eval_tier2             # ~5min; LLM-judge metrics (faithfulness, answer_relevance, task_success); ~$1.50
+pytest tests/evals/ -v -m eval_tier2             # ~5min for /query baseline + ~40min for agent comparison study (4 arch × 30 Q&A, ~$2)
 
-# Compare two eval runs
+# Compare two eval runs (/query baseline)
 python tools/compare_eval_runs.py tests/evals/reports/before.json tests/evals/reports/after.json
+
+# Render the agent comparison leaderboard
+python tools/agent_comparison_report.py tests/evals/reports/agent-*.json
 ```
 
 Eval suite is reporting-only in v1 (no hard thresholds yet); see [`docs/EVAL_BASELINE.md`](docs/EVAL_BASELINE.md) for current numbers and how to interpret them.
+
+#### Agent comparison study (Tier 2 extension)
+
+`tests/evals/test_agent_comparison.py` adds a separate harness that compares the four agent architectures (ReAct, Plan-and-Execute, Multi-Agent, Hierarchical). It spins up a `uvicorn` subprocess on port 8765 (`agent_uvicorn` fixture) so agent HTTP tool calls work — the agents make real HTTP calls back into the same server. Reports go to `tests/evals/reports/agent-{architecture}-{timestamp}.json` (a sample is committed at `tests/evals/reports/SAMPLE_agent-hierarchical.json` so reviewers can inspect the schema without running the suite).
+
+Env vars to know:
+
+- `AGENT_COMPARISON_LIMIT=N` — limit to the first N pairs (use for smoke runs)
+- `AGENT_COMPARISON_ALL=1` — run on all 200 Q&A (default: the 30 human-curated)
+
+See [`docs/AGENTS.md`](AGENTS.md) for the n=30 leaderboard + methodology + limitations.
 
 ### Option 5: Manual Testing
 

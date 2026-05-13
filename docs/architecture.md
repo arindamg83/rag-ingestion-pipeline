@@ -592,14 +592,15 @@ classDiagram
 
 ```mermaid
 graph LR
-    app["app.py\nFastAPI entry"] --> queue_["queue.py"]
+    app["app.py\nFastAPI entry"] --> queue["queue.py"]
     app --> config["config.py\nSettings"]
     app --> vector_store["vector_store.py"]
+    app --> agents["agents/\n4 LangGraph architectures"]
 
-    queue_ --> pipeline["pipeline.py"]
+    queue --> pipeline["pipeline.py"]
 
     pipeline --> vector_store
-    pipeline --> cost_estimation["embedding_costs.py"]
+    pipeline --> embedding_costs["embedding_costs.py"]
     pipeline --> chunkers_base["chunkers/base.py"]
     pipeline --> providers_base["embedding_providers/base.py"]
 
@@ -610,11 +611,11 @@ graph LR
     chunkers_structured --> chunkers_recursive
     chunkers_semantic["chunkers/semantic.py"] --> chunkers_base
     chunkers_semantic --> chunkers_recursive
-    chunkers_semantic --> cost_estimation
+    chunkers_semantic --> embedding_costs
 
-    providers_local["embedding_providers/local.py"] --> providers_base
-    providers_openai["embedding_providers/openai.py"] --> providers_base
-    providers_bedrock["embedding_providers/bedrock.py"] --> providers_base
+    providers_local["embedding_providers/local_provider.py"] --> providers_base
+    providers_openai["embedding_providers/openai_provider.py"] --> providers_base
+    providers_bedrock["embedding_providers/bedrock_provider.py"] --> providers_base
 
     config -.->|MODEL_DIMENSIONS| vector_store
     config -.->|settings singleton| app

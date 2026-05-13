@@ -82,6 +82,19 @@ Calibrated LLM judges (faithfulness, answer relevance, task success — gpt-4o-m
 - `tests/evals/golden/` — JSONL Q&A schema + golden set methodology
 - `tests/evals/scripts/` — `fetch_corpus`, `ingest_corpus` (namespaces by git SHA), `calibrate_judges`, `generate_synthetic`
 - `tests/evals/corpus/` — Apollo 11 PDF + transcripts + manifest with SHA-256 verification
+- **`tests/evals/test_agent_comparison.py`** — Tier 2 comparison harness: 4 architectures × 30 human Q&A. Spins up a uvicorn subprocess (`agent_uvicorn` fixture, port 8765) so agent HTTP tool calls work in-process. Reports land in `tests/evals/reports/agent-{arch}-{timestamp}.json`.
+- **`tools/agent_comparison_report.py`** — CLI that renders the 4 per-architecture JSONs as a markdown leaderboard. See `docs/AGENTS.md` for the n=30 results.
+
+To run the agent comparison locally:
+```bash
+pip install -e ".[dev,evals]"
+docker-compose up -d opensearch
+python -m tests.evals.scripts.ingest_corpus   # only if eval index is empty
+pytest tests/evals/test_agent_comparison.py -m eval_tier2 -v   # 4 arch × 30 Q&A, ~$2, ~40 min
+python tools/agent_comparison_report.py tests/evals/reports/agent-*.json
+# Smoke run on a 3-pair subset: AGENT_COMPARISON_LIMIT=3 pytest ... -k "react"
+# Full 200-pair run: AGENT_COMPARISON_ALL=1 pytest ...
+```
 
 ### 10. Documentation, Infrastructure & CI (27 files)
 - **Docs**: `README.md`, `CLAUDE.md`, `docs/AGENTS.md` (agent comparison study, n=5 preliminary results), `docs/architecture.md`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md`, `docs/TESTING.md`, `docs/SPRINT.md`, `docs/PHASE-4-DESIGN.md`, `docs/ONBOARDING.md` (this file)

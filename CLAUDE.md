@@ -10,29 +10,37 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Status
 
-**Phase 2.1 (Hardening) — Complete.** RAG query layer with 3 LLM providers
-(Anthropic, OpenAI, Bedrock), streaming, factory pattern, typed exceptions.
-
-**Up next:** Phase 3 — Docker + cloud deploy. See `docs/SPRINT.md` for the
-day-by-day execution calendar; this section tracks state, not schedule.
+**Build phase: complete.** The engineering portion of the portfolio piece
+landed: production RAG pipeline + four-architecture LangGraph agent comparison
+study, calibrated against an n=30 LLM-judge benchmark on the Apollo 11
+corpus, documented end-to-end. Next steps are portfolio activities (Loom
+recordings, LinkedIn write-up, GitHub repo polish) — not build work.
+See `docs/SPRINT.md` for the day-by-day execution record;
+`docs/AGENTS.md` for the comparison study writeup + leaderboard.
 
 ### Completed Phases
 
 | Phase | Description | Notable artifacts |
 |------:|-------------|-------------------|
-| 0 | Core pipeline (FastAPI, LocalQueue, OpenSearch) | `app.py`, `pipeline.py`, `vector_store.py` |
+| 0 | Core pipeline (FastAPI, LocalQueue, OpenSearch) | `src/rag_pipeline/{app,pipeline,vector_store}.py` |
 | 1 | Content expansion (7 loaders / 21 file extensions, 5 chunkers, 3 embedding providers) | `loaders/`, `chunkers/`, `embedding_providers/` |
 | 2 | RAG query layer (3 LLM providers, `/query`, `/query/stream`, source attribution) | `rag.py`, `llm_providers/`, `app.py:/query` |
 | 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; 335 unit tests + 5 integration tests |
 | 3 (Day 7 AM) | Multi-stage Dockerfile + extended docker-compose stack | `Dockerfile`, `docker-compose.yml` |
 | Eval framework | Calibrated LLM judges + Apollo 11 multimodal corpus + Tier 1/2 metrics + Phoenix tracing; 371 unit tests total (was 335) | `tests/evals/`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md` |
-| Agents (4 architectures) | Multi-architecture comparison study, all production-grade. ReAct: prebuilt `create_agent` + thought→act→observe. Plan-and-Execute: planner→executor→replanner with `with_structured_output(Plan)`. Multi-Agent: Researcher→Critic→Synthesizer with critic-driven revision loop. Hierarchical: Manager classifies and dispatches to shallow/broad/deep workers. All call `/query` over HTTP, attribute end-to-end cost, and route via `/agent/query?architecture=...`. 434 unit tests total. | `agents/react.py`, `agents/plan_and_execute.py`, `agents/multi_agent.py`, `agents/hierarchical.py`, `app.py:/agent/query` |
+| Agents (4 architectures) | Multi-architecture comparison study, all production-grade. ReAct: prebuilt `create_agent` + thought→act→observe. Plan-and-Execute: planner→executor→replanner with `with_structured_output(Plan)`. Multi-Agent: Researcher→Critic→Synthesizer with critic-driven revision loop. Hierarchical: Manager classifies and dispatches to shallow/broad/deep workers. All call `/query` over HTTP, attribute end-to-end cost, and route via `/agent/query?architecture=...`. | `agents/react.py`, `agents/plan_and_execute.py`, `agents/multi_agent.py`, `agents/hierarchical.py`, `app.py:/agent/query` |
+| **Agent eval harness (n=30 study)** | Statistical comparison study run via `pytest tests/evals/test_agent_comparison.py -m eval_tier2`. Subprocess `uvicorn` fixture for real-HTTP agent dispatch, parametrized across 4 architectures × 30 human Q&A, judged with answer_relevance + task_success. Hierarchical wins ROI at $0.0169/correct (1.5× cheaper than next). 446 unit tests total. | `tests/evals/test_agent_comparison.py`, `tests/evals/conftest.py:agent_uvicorn`, `tools/agent_comparison_report.py`, `docs/AGENTS.md` "Eval Suite Results (n=30)" |
+| Src/ layout refactor | All production code moved under `src/rag_pipeline/`. `queue_.py`→`queue.py`, `cost_estimation.py`→`embedding_costs.py`. Dockerfile + pyproject.toml updated; `from rag_pipeline.X` imports throughout. | `src/rag_pipeline/`, `pyproject.toml`, `Dockerfile` |
+| Documentation | `docs/AGENTS.md` (study writeup), `docs/EVAL.md` (methodology), `docs/EVAL_BASELINE.md` (baseline numbers), `docs/ONBOARDING.md` (regenerated from knowledge graph), `docs/architecture.md` (component diagrams), `docs/SPRINT.md` (historical). Knowledge graph + domain graph in `.understand-anything/`. | `docs/*.md`, `.understand-anything/*.json`, `README.md` |
 
-### Open Phases
+### Explicit Deferrals (documented as "not now", not "in progress")
 
-- **Phase 3** — Docker + cloud deploy (App Runner / Fly.io + OpenSearch Serverless)
-- **Agent comparison study** — All 4 production architectures shipped (ReAct, Plan-and-Execute, Multi-Agent, Hierarchical). Remaining: write up `docs/AGENTS.md` with the comparison narrative + recommendation, run an eval-set comparison across architectures to populate the cost/quality/latency table.
-- **Phase 4 (deferred)** — Async workers, SQS, DynamoDB. Theory only — see `docs/PHASE-4-DESIGN.md`. Revisit when scaling beyond 100s of docs/day.
+- **Faithfulness judge on agent answers** — `/agent/query` response would need to retain retrieved chunk text. Documented in `docs/AGENTS.md` Methodology section. ~2-3h + ~$3 re-run when ready.
+- **Bedrock chat models for agents** — `app.py:_build_chat_model` raises `NotImplementedError` for `cfg.llm_provider == "bedrock"` with the migration path inline. Needs `langchain-aws` dep + a `ChatBedrock` branch. ~30 min.
+- **Per-role model selection** — Hierarchical's manager and Multi-Agent's critic could use cheaper models (e.g. Haiku) while the synthesizer stays on Sonnet. Docstrings on those agents call this out as the natural extension. ~2-3h.
+- **Cloud deployment** — App Runner / Fly.io + OpenSearch Serverless + AWS SigV4 auth. Listed in `docs/SPRINT.md` Day 8 as deferred. ~1 day.
+- **Streamlit demo UI** — useful for screen recording, not for code quality. ~4-8h.
+- **Phase 4** — Async workers, SQS, DynamoDB. Theory only; see `docs/PHASE-4-DESIGN.md`. Revisit when scaling beyond 100s of docs/day.
 
 ## Commands
 
@@ -191,6 +199,9 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 - **Judge calibration is non-negotiable**: `calibrate_judges.py` hard-fails if any judge < 0.90 agreement with humans. Don't lower the threshold — re-prompt the judge or relabel ambiguous calibration examples instead.
 - **Eval index is namespaced by git SHA**: `evals-apollo11-{sha}`. Stale indexes from old commits accumulate in OpenSearch; clean periodically with `curl -X DELETE "localhost:9200/evals-apollo11-*"` or use `--sha <pinned>` to reuse one.
 - **`EVAL_INDEX_SHA` env var** lets `conftest.py` decouple from `git rev-parse HEAD` — used in CI to point at the freshly-ingested CI index.
+- **Agent comparison harness** (`test_agent_comparison.py`) needs the `agent_uvicorn` subprocess fixture — agents make real HTTP calls (not in-process TestClient) because they use `httpx.AsyncClient`. The fixture binds port 8765 (not 8000, to avoid colliding with developer's local server) and refuses to start if the port is busy. Env-injects `OPENSEARCH_INDEX` + `AGENT_RAG_URL`. Both env vars together let the route handler build agents whose tools loop back to the same subprocess.
+- **`AGENT_COMPARISON_LIMIT=N`** lets smoke runs target a small prefix (e.g. `AGENT_COMPARISON_LIMIT=3 pytest tests/evals/test_agent_comparison.py -k react`). **`AGENT_COMPARISON_ALL=1`** switches from the 30 human-curated pairs to the full 200-pair set (still mostly Ragas-synthetic).
+- **Faithfulness judge is intentionally not applied to agent answers** — `/agent/query` returns `rag_calls` summaries (counts only), not the retrieved chunk text. Re-enabling needs the `AgentRAGCall` + `RAGCallRecord` schemas to retain source chunks, which is a separate piece of work documented in `docs/AGENTS.md`.
 - **Pipeline short-circuits on empty extracted text**: photos with no OCR text, silent audio, image-only PDFs return `chunk_count=0` instead of raising. Document is NOT recorded in OpenSearch (`document_exists` returns False on rerun) — re-OCR/re-transcribe happens on next ingest. Costly for Whisper but cheap for Tesseract.
 - **v1 reports without thresholds**: Tier 1 tests pass even with bad numbers. After baseline is captured in `docs/EVAL_BASELINE.md`, thresholds will be added in a follow-up PR at `baseline × 0.95`.
 - **Phoenix is OBSERVABILITY ONLY**: if Phoenix is unreachable, evals still run (soft fail). Don't depend on traces for correctness checks.

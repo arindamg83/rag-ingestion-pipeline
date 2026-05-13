@@ -1,4 +1,4 @@
-"""Tests for cost_estimation module."""
+"""Tests for the embedding_costs module (renamed from cost_estimation during the src/ refactor)."""
 
 from rag_pipeline.embedding_costs import (
     estimate_cost,
