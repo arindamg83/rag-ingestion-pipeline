@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from loaders.web import WebLoader
+from rag_pipeline.loaders.web import WebLoader
 
 
 class TestWebLoader:
@@ -32,7 +32,7 @@ class TestWebLoader:
         </body></html>
         """
 
-        with patch("loaders.web.trafilatura") as mock_traf:
+        with patch("rag_pipeline.loaders.web.trafilatura") as mock_traf:
             mock_traf.extract.return_value = "Main Title\nThis is the main content."
             result = loader.load(sample_html, "page.html")
 
@@ -44,7 +44,7 @@ class TestWebLoader:
         loader = WebLoader()
         html = b"<html><body>Content</body></html>"
 
-        with patch("loaders.web.trafilatura") as mock_traf:
+        with patch("rag_pipeline.loaders.web.trafilatura") as mock_traf:
             mock_traf.extract.return_value = "Content"
             loader.load(html, "page.html")
 
@@ -58,11 +58,11 @@ class TestWebLoader:
         loader = WebLoader()
         html = b"<html><body><p>Fallback content</p></body></html>"
 
-        with patch("loaders.web.trafilatura") as mock_traf:
+        with patch("rag_pipeline.loaders.web.trafilatura") as mock_traf:
             # Simulate trafilatura extraction failing (returns None)
             mock_traf.extract.return_value = None
 
-            with patch("loaders.web.BeautifulSoup") as mock_bs:
+            with patch("rag_pipeline.loaders.web.BeautifulSoup") as mock_bs:
                 mock_soup = MagicMock()
                 mock_soup.get_text.return_value = "Fallback content"
                 mock_bs.return_value = mock_soup
@@ -76,7 +76,7 @@ class TestWebLoader:
         loader = WebLoader()
         content = b"<html><body><p>Unclosed tag"
 
-        with patch("loaders.web.trafilatura") as mock_traf:
+        with patch("rag_pipeline.loaders.web.trafilatura") as mock_traf:
             mock_traf.extract.return_value = "Unclosed tag"
             result = loader.load(content, "page.html")
 
@@ -86,7 +86,7 @@ class TestWebLoader:
         loader = WebLoader()
         content = b"<html></html>"
 
-        with patch("loaders.web.trafilatura") as mock_traf:
+        with patch("rag_pipeline.loaders.web.trafilatura") as mock_traf:
             mock_traf.extract.return_value = ""
             result = loader.load(content, "empty.html")
 
@@ -99,7 +99,7 @@ class TestWebLoader:
             <tr><td>Alice</td><td>30</td></tr>
         </table>"""
 
-        with patch("loaders.web.trafilatura") as mock_traf:
+        with patch("rag_pipeline.loaders.web.trafilatura") as mock_traf:
             mock_traf.extract.return_value = "Name Age\nAlice 30"
             result = loader.load(html, "table.html")
 
@@ -109,16 +109,16 @@ class TestWebLoader:
     def test_load_requires_trafilatura(self):
         loader = WebLoader()
 
-        with patch("loaders.web.trafilatura", None):
+        with patch("rag_pipeline.loaders.web.trafilatura", None):
             with pytest.raises(RuntimeError, match="trafilatura is required"):
                 loader.load(b"<html></html>", "page.html")
 
     def test_load_requires_beautifulsoup_for_fallback(self):
         loader = WebLoader()
 
-        with patch("loaders.web.trafilatura") as mock_traf:
+        with patch("rag_pipeline.loaders.web.trafilatura") as mock_traf:
             mock_traf.extract.return_value = None  # Trigger fallback
 
-            with patch("loaders.web.BeautifulSoup", None):
+            with patch("rag_pipeline.loaders.web.BeautifulSoup", None):
                 with pytest.raises(RuntimeError, match="BeautifulSoup is required"):
                     loader.load(b"<html></html>", "page.html")

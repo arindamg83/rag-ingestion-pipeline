@@ -2,7 +2,7 @@
 
 import pytest
 
-from chunkers.fixed import FixedSizeChunker
+from rag_pipeline.chunkers.fixed import FixedSizeChunker
 
 
 class TestFixedSizeChunker:

@@ -1,6 +1,6 @@
 """Tests for cost_estimation module."""
 
-from cost_estimation import (
+from rag_pipeline.embedding_costs import (
     estimate_cost,
     estimate_tokens,
     get_provider_key,

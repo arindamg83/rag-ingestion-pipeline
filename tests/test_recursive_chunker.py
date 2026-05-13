@@ -1,6 +1,6 @@
 """Tests for RecursiveChunker."""
 
-from chunkers.recursive import RecursiveChunker
+from rag_pipeline.chunkers.recursive import RecursiveChunker
 
 
 class TestRecursiveChunker:

@@ -1,6 +1,6 @@
 """Tests for JsonLoader."""
 
-from loaders.json_loader import JsonLoader
+from rag_pipeline.loaders.json_loader import JsonLoader
 
 
 class TestJsonLoader:

@@ -26,11 +26,12 @@ day-by-day execution calendar; this section tracks state, not schedule.
 | 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; 335 unit tests + 5 integration tests |
 | 3 (Day 7 AM) | Multi-stage Dockerfile + extended docker-compose stack | `Dockerfile`, `docker-compose.yml` |
 | Eval framework | Calibrated LLM judges + Apollo 11 multimodal corpus + Tier 1/2 metrics + Phoenix tracing; 371 unit tests total (was 335) | `tests/evals/`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md` |
+| Agents (4 architectures) | Multi-architecture comparison study, all production-grade. ReAct: prebuilt `create_agent` + thought→act→observe. Plan-and-Execute: planner→executor→replanner with `with_structured_output(Plan)`. Multi-Agent: Researcher→Critic→Synthesizer with critic-driven revision loop. Hierarchical: Manager classifies and dispatches to shallow/broad/deep workers. All call `/query` over HTTP, attribute end-to-end cost, and route via `/agent/query?architecture=...`. 434 unit tests total. | `agents/react.py`, `agents/plan_and_execute.py`, `agents/multi_agent.py`, `agents/hierarchical.py`, `app.py:/agent/query` |
 
 ### Open Phases
 
 - **Phase 3** — Docker + cloud deploy (App Runner / Fly.io + OpenSearch Serverless)
-- **LangGraph layer** — 2-3 agent graph using `/query` as a tool
+- **Agent comparison study** — All 4 production architectures shipped (ReAct, Plan-and-Execute, Multi-Agent, Hierarchical). Remaining: write up `docs/AGENTS.md` with the comparison narrative + recommendation, run an eval-set comparison across architectures to populate the cost/quality/latency table.
 - **Phase 4 (deferred)** — Async workers, SQS, DynamoDB. Theory only — see `docs/PHASE-4-DESIGN.md`. Revisit when scaling beyond 100s of docs/day.
 
 ## Commands
@@ -58,7 +59,12 @@ ruff check .
 docker-compose up -d
 
 # Run the API
-uvicorn app:app --reload
+uvicorn rag_pipeline.app:app --reload
+
+# Call the ReAct agent (server must be running)
+curl -sX POST http://localhost:8000/agent/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What happened during the Apollo 11 lunar landing?"}' | jq
 
 # Pin/upgrade dependencies (source of truth is pyproject.toml, not requirements.in)
 pip-compile requirements.in --output-file requirements.txt
@@ -89,13 +95,37 @@ For Phase 1 loaders specifically:
 - `AudioLoader` (API mode) requires `OPENAI_API_KEY` set
 - `AudioLoader` (local mode) requires `pip install openai-whisper` and model download on first use
 
+### CI-vs-local gap check (run before pushing changes that add imports OR call new providers)
+
+CI installs `[dev]` only — no `[evals]` extras, no `.env`, no API keys. Local environments accumulate transitive deps and ambient secrets that mask real bugs. Two real failures from this in PR #3 alone:
+
+1. **Missing direct dep**: `from langchain.agents import create_agent` worked locally because `ragas` (in `[evals]`) transitively installed `langchain`. CI had no `langchain` → `ModuleNotFoundError`.
+2. **API-key-requiring construction outside the mock boundary**: `_build_chat_model(cfg)` in a route handler before the mocked `_run_agent` runs → `ChatAnthropic(api_key=None)` raises locally only when `.env` is absent. CI hit it, local didn't.
+
+Two cheap local checks to catch these before they reach CI:
+
+```bash
+# (a) Fresh-resolve check: confirm pyproject.toml deps are actually sufficient.
+# Force pip to redo resolution from pyproject without touching site-packages
+# state. If you added an import, it must be a declared dep (not a transitive).
+pip install -e ".[dev]" --force-reinstall --no-deps --quiet
+
+# (b) Secret-free check: run tests with API keys unset, to mimic CI auth state.
+# Catches anything that calls a real provider before tests can mock it.
+env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u AWS_ACCESS_KEY_ID pytest tests/ -q
+```
+
+If you changed `pyproject.toml`, `Dockerfile`, or any code path that constructs LLM/embedding providers, **run both** before pushing.
+
 **Documentation sync rule**: if you add/change a loader, chunker, embedding provider, or config field, update the matching section in this file in the same commit.
 
 ## Architecture Overview
 
 The pipeline follows a strict linear flow: **load → chunk → embed → store**
 
-**Core modules:** `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings)
+**Source layout:** All production code lives under `src/rag_pipeline/`. Tests live in `tests/`. One-off dev scripts live in `scripts/`. The package is installed in editable mode via `pip install -e .` and imports use the `rag_pipeline.*` prefix (e.g., `from rag_pipeline.rag import RAGOrchestrator`).
+
+**Core modules** (all under `src/rag_pipeline/`): `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings), `agents/` (4 LangGraph agent architectures), `embedding_costs.py` (pre-flight cost estimation for embeddings; distinct from `agents/cost.py` which handles LLM token cost accounting).
 
 For detailed architecture, component diagrams, and design decisions, see [docs/architecture.md](docs/architecture.md).
 
@@ -107,14 +137,17 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 
 **Adding an embedding provider**: subclass `EmbeddingProvider` in `embedding_providers/`, implement `embed()`, `provider_name`, and `dimensions`. Add the model name(s) and dimension counts to `MODEL_DIMENSIONS` in `config.py`. Add a dispatch branch to `EmbeddingProviderFactory.create()` in `embedding_providers/__init__.py`.
 
-**Adding an LLM provider**: subclass `BaseLLMProvider` in `llm_providers/`, implement sync `generate(prompt, max_tokens) -> str`, async `stream(prompt, max_tokens) -> AsyncIterator[str]`, and the `provider_name`/`model` properties. Add a dispatch branch to `LLMProviderFactory.create()` in `llm_providers/__init__.py`. Catch the SDK's typed connection/API exceptions — never string-match on exception messages. Add a `Literal` value to `Settings.llm_provider` in `config.py`.
+**Adding an LLM provider**: subclass `BaseLLMProvider` in `llm_providers/`, implement sync `generate(prompt, max_tokens) -> str`, async `stream(prompt, max_tokens) -> AsyncIterator[str]`, sync `generate_with_usage(prompt, max_tokens) -> tuple[str, LLMUsage]` (used by `/query` to surface token costs to agents), and the `provider_name`/`model` properties. Add a dispatch branch to `LLMProviderFactory.create()` in `llm_providers/__init__.py`. Catch the SDK's typed connection/API exceptions — never string-match on exception messages. Add a `Literal` value to `Settings.llm_provider` in `config.py`. Also add the model + per-1M-token pricing to `agents/cost.py:PRICING` so the comparison study can attribute costs accurately.
+
+**Adding an agent architecture**: create `agents/<name>.py` exposing a class with `async run(question: str) -> <name>Result`. The Result must expose `answer`, `iterations`, `rag_calls`, `agent_usage`, `cost_usd`, and `latency_seconds` (see `ReActResult` for the shape). Wire it into the `_run_agent` dispatch in `app.py` and add the name to the `AgentArchitecture` Literal. Reuse `build_rag_tool` from `agents/tools/rag_tool.py` for HTTP calls into `/query` — never bypass the service boundary by importing `RAGOrchestrator` directly. Use the tool-aware scripted fake LLM (see `tests/test_agents/test_react.py`) to write deterministic tests.
 
 ### Key design constraints
 
 - **One provider per deployment** — switching providers requires full re-ingestion (vector spaces are model-specific, and the index name encodes dimensions).
 - **`SemanticChunker` is async-only** — call via `await chunker.achunk(text)`, never `chunk()`. Calling `chunk()` raises `NotImplementedError`.
-- **`embed()` and LLM `generate()` are synchronous** — async callers must wrap them in `asyncio.to_thread` (see `pipeline.py` and `rag.py` for the pattern). Calling sync functions directly from async code blocks the event loop.
+- **`embed()` and LLM `generate()`/`generate_with_usage()` are synchronous** — async callers must wrap them in `asyncio.to_thread` (see `pipeline.py` and `rag.py` for the pattern). Calling sync functions directly from async code blocks the event loop.
 - **`AudioLoader`/`ImageLoader` require Settings injection** — `get_loader_for_file()` must receive `settings` or these loaders fall back to defaults (no API key, no tesseract path).
+- **Agents call `/query` over HTTP, never import `RAGOrchestrator` directly** — this is the production service boundary (matches LangGraph Cloud / Bedrock Agents / OpenAI Assistants). Configured via `Settings.agent_rag_url`. The `/query` response carries token usage so agents can attribute costs end-to-end without bypassing the boundary.
 
 ## Fragile Areas — Handle With Care
 
@@ -144,6 +177,15 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 ### Config
 - `opensearch_index` is derived from model name + dimensions when not set — a startup warning fires if you override it explicitly, bypassing the safety naming
 - `MODEL_DIMENSIONS` in config.py is the single source of truth — new models must be registered here or dimension derivation silently uses wrong values
+
+### Agents (`agents/`)
+- **Agents call `/query` via HTTP — never `RAGOrchestrator` directly.** This is the production service boundary; bypassing it would also bypass the token-usage tracking that flows through the `usage` field in the `/query` response. `Settings.agent_rag_url` configures the URL (defaults to `http://localhost:8000`).
+- **Cost is summed from two sources**: the agent's own LLM calls (extracted from `AIMessage.usage_metadata` in the message trace) AND each `/query` invocation's `usage` field (accumulated in `UsageTracker`). Missing either side silently undercounts in the comparison study.
+- **`agents/cost.py:PRICING` is the single source of truth for model prices.** `compute_cost()` raises `KeyError` on unknown models — that's intentional. Silent zero-cost rows would corrupt the leaderboard.
+- **Test pattern for tool-calling agents (ReAct)**: `FakeChatWithTools` in `tests/test_agents/test_react.py` subclasses LangChain's `FakeMessagesListChatModel` to make `bind_tools()` a no-op. Preprogram `AIMessage(tool_calls=...)` + `AIMessage(content=...)` sequences.
+- **Test pattern for structured-output agents (Plan-and-Execute)**: `ScriptedStructuredLLM` in `tests/test_agents/test_plan_and_execute.py` mimics the shape returned by `llm.with_structured_output(Schema, include_raw=True)`. Tests override `agent._planner_llm` / `agent._replanner_llm` directly with this fake. Reuse this pattern for any agent using `with_structured_output`.
+- **State accumulation in raw StateGraphs**: when nodes contribute to a list field across multiple invocations (e.g., `agent_messages` in Plan-and-Execute), the field MUST be `Annotated[list[T], operator.add]` — the default reducer is "replace" and you'll silently lose data. Conditional-edge functions also cannot mutate state; safety fallbacks like cap-enforcement must live in nodes.
+- **`/agent/query` recursively calls `/query` on the same process** when running standalone (`uvicorn rag_pipeline.app:app`). This works but is suboptimal in real production — split into two services with `agent_rag_url` pointing at the RAG host.
 
 ### Eval suite (`tests/evals/`)
 - **Judge calibration is non-negotiable**: `calibrate_judges.py` hard-fails if any judge < 0.90 agreement with humans. Don't lower the threshold — re-prompt the judge or relabel ambiguous calibration examples instead.

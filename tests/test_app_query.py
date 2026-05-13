@@ -4,9 +4,10 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from unittest.mock import AsyncMock
 
-from app import create_app
-from rag import RAGResponse
-from vector_store import SearchResult
+from rag_pipeline.app import create_app
+from rag_pipeline.llm_providers.base import LLMUsage
+from rag_pipeline.rag import RAGResponse
+from rag_pipeline.vector_store import SearchResult
 
 
 # ---------------------------------------------------------------------------
@@ -37,6 +38,7 @@ def mock_rag_orchestrator():
             ),
         ],
         model="claude-sonnet-4-5",
+        usage=LLMUsage(tokens_input=200, tokens_output=30, model="claude-sonnet-4-5"),
     )
     return rag
 
@@ -113,6 +115,20 @@ async def test_query_returns_model_field(client):
     )
     data = response.json()
     assert data["model"] == "claude-sonnet-4-5"
+
+
+async def test_query_returns_usage_field(client):
+    """Response should include token usage so agents can track cost without
+    bypassing the service boundary."""
+    response = await client.post(
+        "/query",
+        json={"query": "What is Paris?"},
+    )
+    data = response.json()
+    assert "usage" in data
+    assert data["usage"]["tokens_input"] == 200
+    assert data["usage"]["tokens_output"] == 30
+    assert data["usage"]["model"] == "claude-sonnet-4-5"
 
 
 async def test_query_returns_sources_list(client):
@@ -293,6 +309,7 @@ async def test_query_with_no_results(client, mock_rag_orchestrator):
         answer="No relevant documents found in the knowledge base.",
         sources=[],
         model="claude-sonnet-4-5",
+        usage=LLMUsage(tokens_input=0, tokens_output=0, model="claude-sonnet-4-5"),
     )
 
     response = await client.post(
@@ -343,6 +360,7 @@ async def test_query_integration_with_multiple_sources(client, mock_rag_orchestr
             ),
         ],
         model="claude-sonnet-4-5",
+        usage=LLMUsage(tokens_input=350, tokens_output=80, model="claude-sonnet-4-5"),
     )
 
     response = await client.post(

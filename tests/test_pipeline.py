@@ -4,8 +4,8 @@ import hashlib
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from config import Settings
-from pipeline import compute_document_id, load_document, ingest
+from rag_pipeline.config import Settings
+from rag_pipeline.pipeline import compute_document_id, load_document, ingest
 
 
 # ---------------------------------------------------------------------------
@@ -85,7 +85,7 @@ def test_load_document_defaults_to_text_for_unknown_extension(mock_settings):
 
 def test_load_document_pdf_uses_pdf_loader(mock_settings):
     pdf_bytes = b"%PDF fake"
-    with patch("loaders.pdf.pypdf.PdfReader") as mock_reader:
+    with patch("rag_pipeline.loaders.pdf.pypdf.PdfReader") as mock_reader:
         mock_reader.return_value.pages = [MagicMock(extract_text=lambda: "page one")]
         result = load_document(pdf_bytes, "doc.pdf", mock_settings)
     assert result == "page one"
@@ -180,7 +180,7 @@ async def test_ingest_returns_zero_chunks_when_loader_yields_empty_text(
 
     # Use a .txt filename so load_document doesn't try to decode bytes as image/audio;
     # what matters for this test is the empty-chunks path, not the loader's output.
-    with patch("pipeline.load_document", return_value=""):
+    with patch("rag_pipeline.pipeline.load_document", return_value=""):
         result = await ingest(b"raw bytes", "photo.txt", mock_store, mock_provider, mock_chunker, mock_settings)
 
     assert result.chunk_count == 0
@@ -233,7 +233,7 @@ More content here.
 
 async def test_ingest_html_document(mock_store, mock_provider, mock_chunker, mock_settings):
     """Test full pipeline with HTML document."""
-    with patch("loaders.web.trafilatura") as mock_traf:
+    with patch("rag_pipeline.loaders.web.trafilatura") as mock_traf:
         mock_traf.extract.return_value = "Main page content extracted by trafilatura"
 
         html_content = b"<html><body><h1>Title</h1><p>Content</p></body></html>"
