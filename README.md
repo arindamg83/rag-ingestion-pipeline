@@ -57,7 +57,8 @@ Two complementary paths, depending on whether you want to **read** or **explore*
 | [`docs/ONBOARDING.md`](docs/ONBOARDING.md) | New-contributor walkthrough — layers, key concepts, complexity hotspots |
 | [`docs/architecture.md`](docs/architecture.md) | Component diagrams, design decisions, phase evolution |
 | [`CLAUDE.md`](CLAUDE.md) | Project status, fragile areas, extension points (also primes Claude Code) |
-| [`TESTING.md`](TESTING.md) | How to run unit / integration / end-to-end tests |
+| [`docs/TESTING.md`](docs/TESTING.md) | How to run unit / integration / end-to-end tests |
+| [`docs/AGENTS.md`](docs/AGENTS.md) | Agent comparison study: ReAct, Plan-and-Execute, Multi-Agent, Hierarchical |
 | [`docs/SPRINT.md`](docs/SPRINT.md) | Day-by-day execution log of the build sprints |
 | [`docs/PHASE-4-DESIGN.md`](docs/PHASE-4-DESIGN.md) | Future-state production architecture (theory only) |
 | [`docs/EVAL.md`](docs/EVAL.md) | RAG evaluation methodology: 6-metric taxonomy, judge calibration, two-tier CI |
