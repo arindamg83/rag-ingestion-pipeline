@@ -173,6 +173,7 @@ class HierarchicalAgent:
         self,
         base_url: str = "http://localhost:8000",
         model: str = "claude-sonnet-4-5",
+        api_key: str | None = None,
     ):
         """Initialize the hierarchical agent.
 
@@ -181,10 +182,16 @@ class HierarchicalAgent:
             model: Anthropic Claude model identifier. In production you might
                 use a cheaper model for the manager (classification is easy)
                 and a stronger one for synthesis.
+            api_key: Anthropic API key. If None, langchain-anthropic falls back
+                to `os.environ['ANTHROPIC_API_KEY']`. Pass this explicitly when
+                the key is in pydantic Settings but not exported to the shell.
         """
         self.base_url = base_url
         self.model = model
-        self._llm = ChatAnthropic(model=model)
+        llm_kwargs: dict = {"model": model}
+        if api_key is not None:
+            llm_kwargs["api_key"] = api_key
+        self._llm = ChatAnthropic(**llm_kwargs)
         # Exposed for test override.
         self._manager_llm = self._llm.with_structured_output(
             ManagerDecision, include_raw=True
