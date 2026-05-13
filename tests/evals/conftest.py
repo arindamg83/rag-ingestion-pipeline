@@ -14,8 +14,8 @@ import pytest
 from openai import OpenAI
 from opensearchpy._async.client import AsyncOpenSearch
 
-from app import create_app
-from config import Settings
+from rag_pipeline.app import create_app
+from rag_pipeline.config import Settings
 from tests.evals.golden._schema import load_qa_pairs
 
 GOLDEN_DIR = Path(__file__).parent / "golden"

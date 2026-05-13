@@ -52,7 +52,7 @@ def _require_opensearch(opensearch_available):
 @pytest.fixture(scope="module")
 def embedding_provider():
     """Real local embedding provider — no API key needed."""
-    from embedding_providers.local_provider import LocalProvider
+    from rag_pipeline.embedding_providers.local_provider import LocalProvider
 
     return LocalProvider(model_name="all-MiniLM-L6-v2", expected_dimensions=384)
 
@@ -62,7 +62,7 @@ async def vector_store(embedding_provider):
     """Real VectorStore against local OpenSearch. Uses a unique index per test."""
     from opensearchpy._async.client import AsyncOpenSearch
 
-    from vector_store import VectorStore
+    from rag_pipeline.vector_store import VectorStore
 
     index_name = f"test-integration-{uuid.uuid4().hex[:8]}"
     client = AsyncOpenSearch(hosts=["http://localhost:9200"])
@@ -86,7 +86,7 @@ async def test_search_finds_semantically_similar_chunks(vector_store, embedding_
     This catches embedding/vector-store dimension mismatches and HNSW config bugs
     that mocked unit tests cannot detect.
     """
-    from vector_store import ChunkVector
+    from rag_pipeline.vector_store import ChunkVector
 
     docs = [
         ("paris", "The Eiffel Tower is located in Paris, France. It is a famous landmark."),
@@ -133,8 +133,8 @@ async def test_rag_orchestrator_end_to_end(vector_store, embedding_provider):
     - Retrieved sources are passed correctly to the prompt
     - RAGResponse contains the source attribution
     """
-    from rag import RAGOrchestrator
-    from vector_store import ChunkVector
+    from rag_pipeline.rag import RAGOrchestrator
+    from rag_pipeline.vector_store import ChunkVector
 
     # Ingest a single fact.
     text = "The boiling point of water at sea level is 100 degrees Celsius."
@@ -182,7 +182,7 @@ async def test_rag_query_returns_no_results_message_for_empty_index(
 ):
     """When the index is empty, the orchestrator should short-circuit with a
     friendly message and never call the LLM (saves cost and avoids hallucinations)."""
-    from rag import NO_RESULTS_MESSAGE, RAGOrchestrator
+    from rag_pipeline.rag import NO_RESULTS_MESSAGE, RAGOrchestrator
 
     llm = MagicMock()
     llm.model = "test-llm"
@@ -206,7 +206,7 @@ async def test_rag_query_returns_no_results_message_for_empty_index(
 
 async def test_bulk_upsert_overwrites_same_chunk_id(vector_store, embedding_provider):
     """Re-upserting with the same chunk_id should overwrite, not duplicate."""
-    from vector_store import ChunkVector
+    from rag_pipeline.vector_store import ChunkVector
 
     vec = embedding_provider.embed(["hello world"])[0]
     chunk_v1 = ChunkVector(
@@ -243,8 +243,8 @@ async def test_rag_stream_yields_prelude_then_content(vector_store, embedding_pr
     Uses a stub LLM whose stream() yields known chunks — verifies the orchestrator
     composes prelude + chunks correctly with real retrieval underneath.
     """
-    from rag import RAGOrchestrator, RAGStreamPrelude
-    from vector_store import ChunkVector
+    from rag_pipeline.rag import RAGOrchestrator, RAGStreamPrelude
+    from rag_pipeline.vector_store import ChunkVector
 
     text = "Mount Everest is the tallest mountain on Earth at 8,849 meters."
     vec = embedding_provider.embed([text])[0]

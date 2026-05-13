@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from config import Settings
+from rag_pipeline.config import Settings
 
 
 _ENV_VARS = [

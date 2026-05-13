@@ -1,13 +1,13 @@
 """Tests for loader factory (get_loader_for_file)."""
 
-from loaders import get_loader_for_file
-from loaders.audio import AudioLoader
-from loaders.image import ImageLoader
-from loaders.json_loader import JsonLoader
-from loaders.markdown import MarkdownLoader
-from loaders.pdf import PdfLoader
-from loaders.text import TextLoader
-from loaders.web import WebLoader
+from rag_pipeline.loaders import get_loader_for_file
+from rag_pipeline.loaders.audio import AudioLoader
+from rag_pipeline.loaders.image import ImageLoader
+from rag_pipeline.loaders.json_loader import JsonLoader
+from rag_pipeline.loaders.markdown import MarkdownLoader
+from rag_pipeline.loaders.pdf import PdfLoader
+from rag_pipeline.loaders.text import TextLoader
+from rag_pipeline.loaders.web import WebLoader
 
 
 class TestGetLoaderForFile:
@@ -26,7 +26,7 @@ class TestGetLoaderForFile:
         assert isinstance(loader, TextLoader)
 
     def test_log_extension_returns_text_loader(self):
-        loader = get_loader_for_file("app.log")
+        loader = get_loader_for_file("rag_pipeline.app.log")
         assert isinstance(loader, TextLoader)
 
     def test_case_insensitive_extension(self):

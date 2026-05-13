@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
 
-from loaders.audio import AudioLoader
+from rag_pipeline.loaders.audio import AudioLoader
 
 
 class TestAudioLoader:
@@ -24,9 +24,9 @@ class TestAudioLoader:
         assert loader.loader_name == "Audio Loader (Local Whisper small)"
 
     @patch("builtins.open", new_callable=mock_open, read_data=b"fake audio")
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.OpenAI")
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.OpenAI")
     def test_load_with_api_provider(self, mock_openai_class, mock_path, mock_tempfile, mock_file):
         loader = AudioLoader(provider="api", api_key="test-key")
 
@@ -51,9 +51,9 @@ class TestAudioLoader:
         assert result == "Transcribed text from API"
         mock_openai_class.assert_called_once_with(api_key="test-key")
 
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.whisper")
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.whisper")
     def test_load_with_local_provider(self, mock_whisper, mock_path, mock_tempfile):
         loader = AudioLoader(provider="local", model="base")
 
@@ -75,10 +75,10 @@ class TestAudioLoader:
         mock_whisper.load_model.assert_called_once_with("base", device="cpu")
 
     @patch("builtins.open", new_callable=mock_open, read_data=b"fake audio")
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.AudioSegment")
-    @patch("loaders.audio.OpenAI")
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.AudioSegment")
+    @patch("rag_pipeline.loaders.audio.OpenAI")
     def test_load_warns_on_long_audio(
         self, mock_openai_class, mock_audio_segment, mock_path, mock_tempfile, mock_file, caplog
     ):
@@ -112,9 +112,9 @@ class TestAudioLoader:
         assert "15.0 minutes" in caplog.text
         assert "$0.09" in caplog.text  # 15 * 0.006
 
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.OpenAI")
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.OpenAI")
     def test_load_requires_api_key_for_api_provider(self, mock_openai_class, mock_path, mock_tempfile):
         loader = AudioLoader(provider="api", api_key=None)
 
@@ -128,9 +128,9 @@ class TestAudioLoader:
         with pytest.raises(RuntimeError, match="OpenAI API key required"):
             loader.load(b"audio", "audio.mp3")
 
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.whisper", None)
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.whisper", None)
     def test_load_requires_whisper_for_local_provider(self, mock_path, mock_tempfile):
         loader = AudioLoader(provider="local")
 
@@ -144,10 +144,10 @@ class TestAudioLoader:
         with pytest.raises(RuntimeError, match="openai-whisper library required"):
             loader.load(b"audio", "audio.mp3")
 
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.OpenAI")
-    @patch("loaders.audio.whisper")
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.OpenAI")
+    @patch("rag_pipeline.loaders.audio.whisper")
     def test_load_falls_back_to_local_on_api_failure(
         self, mock_whisper, mock_openai_class, mock_path, mock_tempfile
     ):
@@ -174,9 +174,9 @@ class TestAudioLoader:
 
         assert result == "Fallback transcription"
 
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.whisper")
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.whisper")
     def test_load_handles_multiple_formats(self, mock_whisper, mock_path, mock_tempfile):
         loader = AudioLoader(provider="local")
         formats = ["test.mp3", "test.wav", "test.m4a", "test.flac"]
@@ -198,10 +198,10 @@ class TestAudioLoader:
             assert filename in result or "Text from" in result
 
     @patch("builtins.open", new_callable=mock_open, read_data=b"fake audio")
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.AudioSegment", None)
-    @patch("loaders.audio.OpenAI")
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.AudioSegment", None)
+    @patch("rag_pipeline.loaders.audio.OpenAI")
     def test_load_handles_missing_pydub_gracefully(
         self, mock_openai_class, mock_path, mock_tempfile, mock_file
     ):
@@ -227,9 +227,9 @@ class TestAudioLoader:
         # Should still work, just without duration estimation
         assert result == "Transcription without duration check"
 
-    @patch("loaders.audio.tempfile.NamedTemporaryFile")
-    @patch("loaders.audio.Path")
-    @patch("loaders.audio.whisper")
+    @patch("rag_pipeline.loaders.audio.tempfile.NamedTemporaryFile")
+    @patch("rag_pipeline.loaders.audio.Path")
+    @patch("rag_pipeline.loaders.audio.whisper")
     def test_load_reuses_local_model(self, mock_whisper, mock_path, mock_tempfile):
         """Test that local whisper model is loaded once and reused."""
         loader = AudioLoader(provider="local")
@@ -259,7 +259,7 @@ class TestAudioLoader:
         small_audio = tmp_path / "small.mp3"
         small_audio.write_bytes(b"\x00" * 1024)  # 1 KB
         loader = AudioLoader(provider="api", api_key="sk-test")
-        with patch("loaders.audio.OpenAI") as mock_openai:
+        with patch("rag_pipeline.loaders.audio.OpenAI") as mock_openai:
             mock_client = MagicMock()
             mock_client.audio.transcriptions.create.return_value = MagicMock(
                 text="hello world"
@@ -282,9 +282,9 @@ class TestAudioLoader:
         fake_segment.__getitem__.return_value = fake_segment  # slicing returns same mock
         fake_segment.export = MagicMock()
 
-        with patch("loaders.audio.AudioSegment") as mock_audio_segment:
+        with patch("rag_pipeline.loaders.audio.AudioSegment") as mock_audio_segment:
             mock_audio_segment.from_file.return_value = fake_segment
-            with patch("loaders.audio.OpenAI") as mock_openai:
+            with patch("rag_pipeline.loaders.audio.OpenAI") as mock_openai:
                 mock_client = MagicMock()
                 # Return chunk-specific texts so we can verify concatenation
                 mock_client.audio.transcriptions.create.side_effect = [
@@ -305,8 +305,8 @@ class TestAudioLoader:
         large_audio = tmp_path / "large.mp3"
         large_audio.write_bytes(b"\x00" * (25 * 1024 * 1024 + 1))
         loader = AudioLoader(provider="api", api_key="sk-test")
-        with patch("loaders.audio.AudioSegment", None):
-            with patch("loaders.audio.OpenAI") as mock_openai:
+        with patch("rag_pipeline.loaders.audio.AudioSegment", None):
+            with patch("rag_pipeline.loaders.audio.OpenAI") as mock_openai:
                 mock_openai.return_value = MagicMock()
                 with pytest.raises(RuntimeError, match="pydub"):
                     loader._transcribe_with_api(str(large_audio))

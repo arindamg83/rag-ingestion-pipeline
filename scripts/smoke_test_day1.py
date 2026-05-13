@@ -12,11 +12,11 @@ import os
 
 from opensearchpy._async.client import AsyncOpenSearch
 
-from chunkers import ChunkerFactory
-from config import Settings
-from embedding_providers import EmbeddingProviderFactory
-from llm_providers import AnthropicProvider
-from vector_store import ChunkVector, VectorStore
+from rag_pipeline.chunkers import ChunkerFactory
+from rag_pipeline.config import Settings
+from rag_pipeline.embedding_providers import EmbeddingProviderFactory
+from rag_pipeline.llm_providers import AnthropicProvider
+from rag_pipeline.vector_store import ChunkVector, VectorStore
 
 
 async def main():

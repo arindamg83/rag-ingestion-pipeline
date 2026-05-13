@@ -14,7 +14,7 @@ import pytest
 import respx
 from langchain_core.messages import AIMessage
 
-from agents.hierarchical import BroadQueries, HierarchicalAgent, ManagerDecision
+from rag_pipeline.agents.hierarchical import BroadQueries, HierarchicalAgent, ManagerDecision
 
 
 # ---------------------------------------------------------------------------

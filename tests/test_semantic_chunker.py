@@ -5,8 +5,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from chunkers.semantic import SemanticChunker
-from embedding_providers.base import EmbeddingProvider
+from rag_pipeline.chunkers.semantic import SemanticChunker
+from rag_pipeline.embedding_providers.base import EmbeddingProvider
 
 
 def _make_provider(vectors: list[list[float]]) -> EmbeddingProvider:

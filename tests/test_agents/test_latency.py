@@ -2,7 +2,7 @@
 
 import pytest
 
-from agents.latency import percentile, summarise_latency
+from rag_pipeline.agents.latency import percentile, summarise_latency
 
 
 def test_percentile_p50_of_sorted_values():

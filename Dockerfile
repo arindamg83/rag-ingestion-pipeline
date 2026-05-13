@@ -43,11 +43,7 @@ RUN pip install --upgrade pip && \
 RUN python -m spacy download en_core_web_sm
 
 # Now copy source and install the package itself
-COPY app.py config.py cost_estimation.py pipeline.py queue_.py rag.py vector_store.py ./
-COPY chunkers ./chunkers
-COPY embedding_providers ./embedding_providers
-COPY llm_providers ./llm_providers
-COPY loaders ./loaders
+COPY src ./src
 RUN pip install --no-deps -e .
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -74,11 +70,7 @@ RUN useradd --create-home --shell /bin/bash --uid 1000 app
 COPY --from=builder /opt/venv /opt/venv
 
 WORKDIR /app
-COPY --chown=app:app app.py config.py cost_estimation.py pipeline.py queue_.py rag.py vector_store.py ./
-COPY --chown=app:app chunkers ./chunkers
-COPY --chown=app:app embedding_providers ./embedding_providers
-COPY --chown=app:app llm_providers ./llm_providers
-COPY --chown=app:app loaders ./loaders
+COPY --chown=app:app src ./src
 
 USER app
 
@@ -88,4 +80,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -fsS http://localhost:8000/health || exit 1
 
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "rag_pipeline.app:app", "--host", "0.0.0.0", "--port", "8000"]

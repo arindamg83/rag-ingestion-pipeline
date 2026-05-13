@@ -14,7 +14,7 @@ import pytest
 import respx
 from langchain_core.messages import AIMessage
 
-from agents.plan_and_execute import (
+from rag_pipeline.agents.plan_and_execute import (
     Plan,
     PlanExecuteAgent,
     ReplanDecision,

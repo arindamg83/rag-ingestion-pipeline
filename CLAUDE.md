@@ -59,7 +59,7 @@ ruff check .
 docker-compose up -d
 
 # Run the API
-uvicorn app:app --reload
+uvicorn rag_pipeline.app:app --reload
 
 # Call the ReAct agent (server must be running)
 curl -sX POST http://localhost:8000/agent/query \
@@ -101,7 +101,9 @@ For Phase 1 loaders specifically:
 
 The pipeline follows a strict linear flow: **load → chunk → embed → store**
 
-**Core modules:** `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings), `agents/` (LangGraph agent architectures — currently ReAct)
+**Source layout:** All production code lives under `src/rag_pipeline/`. Tests live in `tests/`. One-off dev scripts live in `scripts/`. The package is installed in editable mode via `pip install -e .` and imports use the `rag_pipeline.*` prefix (e.g., `from rag_pipeline.rag import RAGOrchestrator`).
+
+**Core modules** (all under `src/rag_pipeline/`): `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings), `agents/` (4 LangGraph agent architectures), `embedding_costs.py` (pre-flight cost estimation for embeddings; distinct from `agents/cost.py` which handles LLM token cost accounting).
 
 For detailed architecture, component diagrams, and design decisions, see [docs/architecture.md](docs/architecture.md).
 
@@ -161,7 +163,7 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 - **Test pattern for tool-calling agents (ReAct)**: `FakeChatWithTools` in `tests/test_agents/test_react.py` subclasses LangChain's `FakeMessagesListChatModel` to make `bind_tools()` a no-op. Preprogram `AIMessage(tool_calls=...)` + `AIMessage(content=...)` sequences.
 - **Test pattern for structured-output agents (Plan-and-Execute)**: `ScriptedStructuredLLM` in `tests/test_agents/test_plan_and_execute.py` mimics the shape returned by `llm.with_structured_output(Schema, include_raw=True)`. Tests override `agent._planner_llm` / `agent._replanner_llm` directly with this fake. Reuse this pattern for any agent using `with_structured_output`.
 - **State accumulation in raw StateGraphs**: when nodes contribute to a list field across multiple invocations (e.g., `agent_messages` in Plan-and-Execute), the field MUST be `Annotated[list[T], operator.add]` — the default reducer is "replace" and you'll silently lose data. Conditional-edge functions also cannot mutate state; safety fallbacks like cap-enforcement must live in nodes.
-- **`/agent/query` recursively calls `/query` on the same process** when running standalone (`uvicorn app:app`). This works but is suboptimal in real production — split into two services with `agent_rag_url` pointing at the RAG host.
+- **`/agent/query` recursively calls `/query` on the same process** when running standalone (`uvicorn rag_pipeline.app:app`). This works but is suboptimal in real production — split into two services with `agent_rag_url` pointing at the RAG host.
 
 ### Eval suite (`tests/evals/`)
 - **Judge calibration is non-negotiable**: `calibrate_judges.py` hard-fails if any judge < 0.90 agreement with humans. Don't lower the threshold — re-prompt the judge or relabel ambiguous calibration examples instead.

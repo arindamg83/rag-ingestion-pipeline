@@ -4,8 +4,8 @@ import asyncio
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from config import Settings
-from queue_ import JobStatus, LocalQueue
+from rag_pipeline.config import Settings
+from rag_pipeline.queue import JobStatus, LocalQueue
 
 
 # ---------------------------------------------------------------------------
@@ -65,21 +65,21 @@ async def test_get_status_returns_queued_immediately_after_enqueue(queue):
     async def slow_ingest(*_args, **_kwargs):
         await asyncio.sleep(10)
 
-    with patch("queue_.ingest", new=slow_ingest):
+    with patch("rag_pipeline.queue.ingest", new=slow_ingest):
         job_id = await queue.enqueue(b"content", "doc.txt")
         result = await queue.get_status(job_id)
     assert result.status in (JobStatus.QUEUED, JobStatus.PROCESSING)
 
 
 async def test_get_status_returns_complete_after_successful_processing(queue):
-    from pipeline import IngestionResult
+    from rag_pipeline.pipeline import IngestionResult
     mock_result = IngestionResult(
         document_id="abc123",
         chunk_count=3,
         provider="Local all-MiniLM-L6-v2",
         already_existed=False,
     )
-    with patch("queue_.ingest", new=AsyncMock(return_value=mock_result)):
+    with patch("rag_pipeline.queue.ingest", new=AsyncMock(return_value=mock_result)):
         job_id = await queue.enqueue(b"content", "doc.txt")
         await asyncio.sleep(0.05)  # let the background task run
         result = await queue.get_status(job_id)
@@ -89,7 +89,7 @@ async def test_get_status_returns_complete_after_successful_processing(queue):
 
 
 async def test_get_status_returns_failed_when_pipeline_raises(queue):
-    with patch("queue_.ingest", new=AsyncMock(side_effect=RuntimeError("disk full"))):
+    with patch("rag_pipeline.queue.ingest", new=AsyncMock(side_effect=RuntimeError("disk full"))):
         job_id = await queue.enqueue(b"content", "doc.txt")
         await asyncio.sleep(0.05)
         result = await queue.get_status(job_id)
@@ -98,14 +98,14 @@ async def test_get_status_returns_failed_when_pipeline_raises(queue):
 
 
 async def test_complete_result_includes_document_id(queue):
-    from pipeline import IngestionResult
+    from rag_pipeline.pipeline import IngestionResult
     mock_result = IngestionResult(
         document_id="deadbeef",
         chunk_count=1,
         provider="OpenAI",
         already_existed=False,
     )
-    with patch("queue_.ingest", new=AsyncMock(return_value=mock_result)):
+    with patch("rag_pipeline.queue.ingest", new=AsyncMock(return_value=mock_result)):
         job_id = await queue.enqueue(b"content", "doc.txt")
         await asyncio.sleep(0.05)
         result = await queue.get_status(job_id)
