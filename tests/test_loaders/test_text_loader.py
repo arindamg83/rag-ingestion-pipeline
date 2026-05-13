@@ -1,6 +1,6 @@
 """Tests for TextLoader."""
 
-from loaders.text import TextLoader
+from rag_pipeline.loaders.text import TextLoader
 
 
 class TestTextLoader:

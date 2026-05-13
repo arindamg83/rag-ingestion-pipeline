@@ -12,7 +12,7 @@ import openai
 import pytest
 from botocore.exceptions import ClientError
 
-from llm_providers import (
+from rag_pipeline.llm_providers import (
     AnthropicProvider,
     BaseLLMProvider,
     BedrockProvider,
@@ -45,7 +45,7 @@ def build_openai():
 
 def build_bedrock():
     # boto3 client is created in __init__; patch botocore Session lookups.
-    with patch("llm_providers.bedrock.boto3.client") as mock_client:
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client") as mock_client:
         mock_client.return_value = MagicMock()
         return BedrockProvider(model="anthropic.claude-3-sonnet-20240229-v1:0", region="us-east-1")
 
@@ -99,14 +99,14 @@ def test_openai_raises_when_no_api_key():
 # ---------------------------------------------------------------------------
 
 def test_bedrock_uses_provided_region():
-    with patch("llm_providers.bedrock.boto3.client") as mock_client:
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client") as mock_client:
         BedrockProvider(model="anthropic.claude-3-sonnet-20240229-v1:0", region="us-west-2")
         _, kwargs = mock_client.call_args
         assert kwargs["region_name"] == "us-west-2"
 
 
 def test_bedrock_provider_name_includes_model():
-    with patch("llm_providers.bedrock.boto3.client"):
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client"):
         provider = BedrockProvider(model="anthropic.claude-3-opus-20240229-v1:0")
         assert "anthropic.claude-3-opus-20240229-v1:0" in provider.provider_name
 
@@ -274,7 +274,7 @@ def _bedrock_response(text: str):
 
 
 def test_bedrock_generate_returns_text():
-    with patch("llm_providers.bedrock.boto3.client") as mock_boto_client:
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client") as mock_boto_client:
         mock_client = MagicMock()
         mock_boto_client.return_value = mock_client
         mock_client.invoke_model.return_value = _bedrock_response("Bedrock answer")
@@ -285,7 +285,7 @@ def test_bedrock_generate_returns_text():
 
 
 def test_bedrock_generate_raises_on_empty_content():
-    with patch("llm_providers.bedrock.boto3.client") as mock_boto_client:
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client") as mock_boto_client:
         mock_client = MagicMock()
         mock_boto_client.return_value = mock_client
         body = json.dumps({"content": []}).encode()
@@ -298,7 +298,7 @@ def test_bedrock_generate_raises_on_empty_content():
 
 
 def test_bedrock_generate_wraps_networking_error_as_connection_error():
-    with patch("llm_providers.bedrock.boto3.client") as mock_boto_client:
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client") as mock_boto_client:
         mock_client = MagicMock()
         mock_boto_client.return_value = mock_client
         mock_client.invoke_model.side_effect = ClientError(
@@ -313,7 +313,7 @@ def test_bedrock_generate_wraps_networking_error_as_connection_error():
 
 
 def test_bedrock_generate_wraps_other_client_errors_as_runtime_error():
-    with patch("llm_providers.bedrock.boto3.client") as mock_boto_client:
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client") as mock_boto_client:
         mock_client = MagicMock()
         mock_boto_client.return_value = mock_client
         mock_client.invoke_model.side_effect = ClientError(
@@ -370,7 +370,7 @@ async def test_openai_stream_yields_chunks():
 
 
 async def test_bedrock_stream_yields_text_deltas():
-    with patch("llm_providers.bedrock.boto3.client") as mock_boto_client:
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client") as mock_boto_client:
         mock_client = MagicMock()
         mock_boto_client.return_value = mock_client
 
@@ -425,7 +425,7 @@ def test_factory_creates_bedrock_provider():
     settings.llm_model = "anthropic.claude-3-sonnet-20240229-v1:0"
     settings.aws_region = "us-east-1"
 
-    with patch("llm_providers.bedrock.boto3.client"):
+    with patch("rag_pipeline.llm_providers.bedrock.boto3.client"):
         provider = LLMProviderFactory.create(settings)
 
     assert isinstance(provider, BedrockProvider)

@@ -95,36 +95,34 @@ Use the **structural view** when you want to see *which test exercises which cla
 
 ```
 rag-ingestion-pipeline/
-├── app.py                    # FastAPI: /ingest, /query, /query/stream, /health
-├── pipeline.py               # Ingestion: load → chunk → embed → store
-├── rag.py                    # RAG orchestrator: query → search → synthesize
-├── config.py                 # All env var parsing via pydantic-settings
-├── vector_store.py           # OpenSearch client: index mgmt, upsert, k-NN search
-├── queue_.py                 # LocalQueue (dev) / SQSQueue (prod)
-├── loaders/                  # 7 document loaders (PDF, text, JSON, Markdown, HTML, image, audio)
-├── chunkers/
-│   ├── base.py               # BaseChunker ABC
-│   ├── fixed.py              # Fixed character windows
-│   ├── recursive.py          # Paragraph/sentence/word boundaries (default)
-│   ├── sentence.py           # Strict sentence integrity via spaCy
-│   ├── structured.py         # Markdown headers / HTML blocks
-│   └── semantic.py           # Embedding similarity boundaries (async)
-├── embedding_providers/      # Constructed via EmbeddingProviderFactory
-│   ├── __init__.py           # EmbeddingProviderFactory.create(settings)
-│   ├── base.py               # EmbeddingProvider ABC
-│   ├── openai_provider.py    # text-embedding-3-small / 3-large
-│   ├── bedrock_provider.py   # Titan / Cohere via AWS Bedrock
-│   └── local_provider.py     # all-MiniLM-L6-v2 (no API cost)
-├── llm_providers/            # Constructed via LLMProviderFactory
-│   ├── __init__.py           # LLMProviderFactory.create(settings)
-│   ├── base.py               # BaseLLMProvider ABC
-│   ├── anthropic.py          # Claude 3.5 Sonnet / Opus / Haiku (streaming)
-│   ├── openai.py             # GPT-4 / GPT-3.5 (streaming)
-│   └── bedrock.py            # Claude via AWS Bedrock (streaming)
-├── tests/                    # 371 unit tests + 5 integration tests (pytest + pytest-asyncio)
-│   └── evals/                # Eval framework — corpus, golden set, judges, Tier 1/2 metrics
+├── src/
+│   └── rag_pipeline/             # The installable package
+│       ├── app.py                # FastAPI: /ingest, /query, /query/stream, /agent/query, /health
+│       ├── pipeline.py           # Ingestion: load → chunk → embed → store
+│       ├── rag.py                # RAG orchestrator: query → search → synthesize
+│       ├── config.py             # All env var parsing via pydantic-settings
+│       ├── vector_store.py       # OpenSearch client: index mgmt, upsert, k-NN search
+│       ├── queue.py              # LocalQueue (dev) / SQSQueue (prod)
+│       ├── embedding_costs.py    # Embedding pre-flight cost estimation
+│       ├── loaders/              # 7 document loaders (PDF, text, JSON, Markdown, HTML, image, audio)
+│       ├── chunkers/             # 5 chunking strategies (fixed, recursive, sentence, structured, semantic)
+│       ├── embedding_providers/  # Constructed via EmbeddingProviderFactory (OpenAI / Bedrock / Local)
+│       ├── llm_providers/        # Constructed via LLMProviderFactory (Anthropic / OpenAI / Bedrock)
+│       └── agents/               # 4 production agent architectures + shared cost/latency utilities
+│           ├── react.py          # ReAct (LangChain create_agent)
+│           ├── plan_and_execute.py  # Plan-and-Execute (raw StateGraph)
+│           ├── multi_agent.py    # Researcher → Critic → Synthesizer
+│           ├── hierarchical.py   # Manager → shallow/broad/deep workers
+│           ├── cost.py           # LLM pricing table + compute_cost
+│           ├── latency.py        # p50/p95/p99 helpers
+│           └── tools/rag_tool.py # LangChain tool wrapping /query over HTTP
+├── tests/                        # 434 unit tests (pytest + pytest-asyncio)
+│   ├── test_agents/              # Per-architecture unit tests
+│   └── evals/                    # Eval framework — corpus, golden set, judges, Tier 1/2 metrics
+├── scripts/                      # One-off dev scripts (smoke tests, embedding comparison)
+├── docs/                         # Architecture, eval methodology, agent comparison study
 └── tools/
-    └── compare_eval_runs.py  # Diff two eval reports as a markdown delta table
+    └── compare_eval_runs.py      # Diff two eval reports as a markdown delta table
 ```
 
 ## Quickstart
@@ -164,7 +162,7 @@ cp .env.example .env
 docker-compose up -d opensearch
 
 # Run the API on the host (auto-reloads on code changes)
-uvicorn app:app --reload
+uvicorn rag_pipeline.app:app --reload
 ```
 
 ### Run the full stack in Docker

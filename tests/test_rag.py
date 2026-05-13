@@ -8,9 +8,9 @@ not tested directly — their behaviour is covered through the public methods.
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 
-from llm_providers.base import LLMUsage
-from rag import NO_RESULTS_MESSAGE, RAGOrchestrator, RAGResponse, RAGStreamPrelude
-from vector_store import SearchResult
+from rag_pipeline.llm_providers.base import LLMUsage
+from rag_pipeline.rag import NO_RESULTS_MESSAGE, RAGOrchestrator, RAGResponse, RAGStreamPrelude
+from rag_pipeline.vector_store import SearchResult
 
 
 # ---------------------------------------------------------------------------

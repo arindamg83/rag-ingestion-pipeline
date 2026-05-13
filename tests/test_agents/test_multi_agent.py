@@ -17,7 +17,7 @@ import pytest
 import respx
 from langchain_core.messages import AIMessage
 
-from agents.multi_agent import CriticVerdict, MultiAgentSystem
+from rag_pipeline.agents.multi_agent import CriticVerdict, MultiAgentSystem
 
 
 # ---------------------------------------------------------------------------

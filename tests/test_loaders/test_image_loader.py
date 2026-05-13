@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from loaders.image import ImageLoader
+from rag_pipeline.loaders.image import ImageLoader
 
 
 class TestImageLoader:
@@ -23,8 +23,8 @@ class TestImageLoader:
         loader = ImageLoader(preprocess=False)
 
         # Mock the pytesseract and PIL
-        with patch("loaders.image.Image") as mock_image_class:
-            with patch("loaders.image.pytesseract") as mock_tess:
+        with patch("rag_pipeline.loaders.image.Image") as mock_image_class:
+            with patch("rag_pipeline.loaders.image.pytesseract") as mock_tess:
                 mock_img = MagicMock()
                 mock_image_class.open.return_value = mock_img
                 mock_tess.image_to_string.return_value = "  Extracted text from image  "
@@ -37,10 +37,10 @@ class TestImageLoader:
     def test_load_with_preprocessing(self):
         loader = ImageLoader(preprocess=True)
 
-        with patch("loaders.image.Image") as mock_image_class:
-            with patch("loaders.image.ImageEnhance") as mock_enhance_class:
-                with patch("loaders.image.ImageFilter"):
-                    with patch("loaders.image.pytesseract") as mock_tess:
+        with patch("rag_pipeline.loaders.image.Image") as mock_image_class:
+            with patch("rag_pipeline.loaders.image.ImageEnhance") as mock_enhance_class:
+                with patch("rag_pipeline.loaders.image.ImageFilter"):
+                    with patch("rag_pipeline.loaders.image.pytesseract") as mock_tess:
                         # Setup mock chain
                         mock_img = MagicMock()
                         mock_img.mode = "RGB"
@@ -69,8 +69,8 @@ class TestImageLoader:
     def test_load_without_preprocessing(self):
         loader = ImageLoader(preprocess=False)
 
-        with patch("loaders.image.Image") as mock_image_class:
-            with patch("loaders.image.pytesseract") as mock_tess:
+        with patch("rag_pipeline.loaders.image.Image") as mock_image_class:
+            with patch("rag_pipeline.loaders.image.pytesseract") as mock_tess:
                 mock_img = MagicMock()
                 mock_image_class.open.return_value = mock_img
                 mock_tess.image_to_string.return_value = "Direct OCR"
@@ -83,7 +83,7 @@ class TestImageLoader:
 
     def test_load_custom_tesseract_path(self):
         """Test that custom tesseract path is set during initialization."""
-        with patch("loaders.image.pytesseract") as mock_tess:
+        with patch("rag_pipeline.loaders.image.pytesseract") as mock_tess:
             # Create loader with custom path
             loader = ImageLoader(preprocess=False, tesseract_cmd="/custom/path/tesseract")
 
@@ -93,7 +93,7 @@ class TestImageLoader:
             assert loader.preprocess is False
 
             # Now test loading works
-            with patch("loaders.image.Image") as mock_image_class:
+            with patch("rag_pipeline.loaders.image.Image") as mock_image_class:
                 mock_img = MagicMock()
                 mock_image_class.open.return_value = mock_img
                 mock_tess.image_to_string.return_value = "text"
@@ -104,8 +104,8 @@ class TestImageLoader:
     def test_load_handles_empty_ocr_result(self):
         loader = ImageLoader(preprocess=False)
 
-        with patch("loaders.image.Image") as mock_image_class:
-            with patch("loaders.image.pytesseract") as mock_tess:
+        with patch("rag_pipeline.loaders.image.Image") as mock_image_class:
+            with patch("rag_pipeline.loaders.image.pytesseract") as mock_tess:
                 mock_img = MagicMock()
                 mock_image_class.open.return_value = mock_img
                 mock_tess.image_to_string.return_value = "   \n\n   "  # Whitespace only
@@ -115,7 +115,7 @@ class TestImageLoader:
         assert result == ""
 
     def test_load_requires_pytesseract(self):
-        with patch("loaders.image.pytesseract", None):
+        with patch("rag_pipeline.loaders.image.pytesseract", None):
             loader = ImageLoader()
             with pytest.raises(RuntimeError, match="pytesseract is required"):
                 loader.load(b"bytes", "img.png")
@@ -125,7 +125,7 @@ class TestImageLoader:
         # passes and execution reaches the Pillow check (which we want to test).
         # Without this, when pytesseract is not installed in the dev env it is
         # already None at module level and the wrong RuntimeError fires first.
-        with patch("loaders.image.pytesseract", MagicMock()), patch("loaders.image.Image", None):
+        with patch("rag_pipeline.loaders.image.pytesseract", MagicMock()), patch("rag_pipeline.loaders.image.Image", None):
             loader = ImageLoader()
             with pytest.raises(RuntimeError, match="Pillow is required"):
                 loader.load(b"bytes", "img.png")
@@ -133,9 +133,9 @@ class TestImageLoader:
     def test_load_handles_tesseract_not_found(self):
         loader = ImageLoader(preprocess=False)
 
-        with patch("loaders.image.Image") as mock_image_class:
-            with patch("loaders.image.pytesseract") as mock_tess:
-                with patch("loaders.image.TesseractNotFoundError", Exception) as mock_exc:
+        with patch("rag_pipeline.loaders.image.Image") as mock_image_class:
+            with patch("rag_pipeline.loaders.image.pytesseract") as mock_tess:
+                with patch("rag_pipeline.loaders.image.TesseractNotFoundError", Exception) as mock_exc:
                     mock_img = MagicMock()
                     mock_image_class.open.return_value = mock_img
                     mock_tess.image_to_string.side_effect = mock_exc()
@@ -149,8 +149,8 @@ class TestImageLoader:
         formats = ["test.png", "test.jpg", "test.jpeg", "test.tiff", "test.bmp"]
 
         for filename in formats:
-            with patch("loaders.image.Image") as mock_image_class:
-                with patch("loaders.image.pytesseract") as mock_tess:
+            with patch("rag_pipeline.loaders.image.Image") as mock_image_class:
+                with patch("rag_pipeline.loaders.image.pytesseract") as mock_tess:
                     mock_img = MagicMock()
                     mock_image_class.open.return_value = mock_img
                     mock_tess.image_to_string.return_value = f"Text from {filename}"

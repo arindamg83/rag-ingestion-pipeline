@@ -88,12 +88,9 @@ addopts = "-m 'not integration and not eval_smoke and not eval_tier1 and not eva
 line-length = 100
 target-version = "py311"
 
-[tool.setuptools]
-py-modules = ["app", "pipeline", "queue_", "config", "vector_store", "embedding_comparison", "rag"]
-
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["chunkers*", "embedding_providers*", "llm_providers*"]
+where = ["src"]
+include = ["rag_pipeline*"]
 
 [build-system]
 requires = ["setuptools>=68"]

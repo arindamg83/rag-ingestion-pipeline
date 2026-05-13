@@ -7,10 +7,10 @@ and ranks by cosine similarity to compare quality across providers.
 import numpy as np
 from dotenv import load_dotenv
 
-from embedding_providers.base import EmbeddingProvider
-from embedding_providers.bedrock_provider import BedrockProvider
-from embedding_providers.local_provider import LocalProvider
-from embedding_providers.openai_provider import OpenAIProvider
+from rag_pipeline.embedding_providers.base import EmbeddingProvider
+from rag_pipeline.embedding_providers.bedrock_provider import BedrockProvider
+from rag_pipeline.embedding_providers.local_provider import LocalProvider
+from rag_pipeline.embedding_providers.openai_provider import OpenAIProvider
 
 
 load_dotenv()

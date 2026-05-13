@@ -17,7 +17,7 @@ import respx
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage
 
-from agents.react import ReActAgent
+from rag_pipeline.agents.react import ReActAgent
 
 
 # ---------------------------------------------------------------------------

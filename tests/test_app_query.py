@@ -4,10 +4,10 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from unittest.mock import AsyncMock
 
-from app import create_app
-from llm_providers.base import LLMUsage
-from rag import RAGResponse
-from vector_store import SearchResult
+from rag_pipeline.app import create_app
+from rag_pipeline.llm_providers.base import LLMUsage
+from rag_pipeline.rag import RAGResponse
+from rag_pipeline.vector_store import SearchResult
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 """Tests for MarkdownLoader."""
 
-from loaders.markdown import MarkdownLoader
+from rag_pipeline.loaders.markdown import MarkdownLoader
 
 
 class TestMarkdownLoader:

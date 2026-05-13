@@ -2,7 +2,7 @@
 
 import pytest
 
-from agents.cost import PRICING, compute_cost
+from rag_pipeline.agents.cost import PRICING, compute_cost
 
 
 def test_compute_cost_sonnet():

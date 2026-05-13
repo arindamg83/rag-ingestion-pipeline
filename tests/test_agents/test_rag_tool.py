@@ -7,7 +7,7 @@ import httpx
 import pytest
 import respx
 
-from agents.tools.rag_tool import UsageTracker, build_rag_tool
+from rag_pipeline.agents.tools.rag_tool import UsageTracker, build_rag_tool
 
 
 def _mock_query_response(answer: str = "Paris is the capital of France.", **overrides):

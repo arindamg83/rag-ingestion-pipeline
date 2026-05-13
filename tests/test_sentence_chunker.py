@@ -6,7 +6,7 @@ Requires spaCy and the en_core_web_sm model:
 
 import pytest
 
-from chunkers.sentence import SentenceChunker
+from rag_pipeline.chunkers.sentence import SentenceChunker
 
 
 class TestSentenceChunker:

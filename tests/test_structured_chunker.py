@@ -1,6 +1,6 @@
 """Tests for StructuredChunker."""
 
-from chunkers.structured import StructuredChunker
+from rag_pipeline.chunkers.structured import StructuredChunker
 
 
 class TestStructuredChunkerMarkdown:
