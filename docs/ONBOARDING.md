@@ -61,7 +61,7 @@ Two parallel provider trees with factory dispatch.
 ### 7. Configuration & Utilities
 - **`config.py`** — pydantic-settings, single source of truth. `MODEL_DIMENSIONS` registry.
 - `cost_estimation.py` — token cost logging per provider/model
-- `embedding_comparison.py`, `smoke_test_day1.py` — demo / sanity scripts
+- `scripts/embedding_comparison.py`, `scripts/smoke_test_day1.py`, `scripts/test_phase2.sh` — demo / sanity scripts
 - Project manifests: `pyproject.toml`, `.env.example`, `requirements.in/.txt`
 
 ### 8. Test Suite
@@ -70,7 +70,7 @@ As of 2026-05-11: ~30 pytest files: 371 unit tests + 5 integration tests + 6 eva
 ### 9. Documentation
 - `README.md` (you started here)
 - `CLAUDE.md` — project status, fragile areas, extension points (also primes Claude Code)
-- `TESTING.md` — test running guide
+- `docs/TESTING.md` — test running guide
 - `docs/architecture.md` — full design reference
 - `docs/SPRINT.md` — day-by-day execution log
 - `docs/PHASE-4-DESIGN.md` — future-state production architecture (theory only)

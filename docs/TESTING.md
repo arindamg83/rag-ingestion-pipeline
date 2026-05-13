@@ -68,7 +68,7 @@ end-to-end RAG flow with the LLM mocked but everything else live.
 
 2. **Run the test script** (in another terminal):
    ```bash
-   ./test_phase2.sh
+   ./scripts/test_phase2.sh
    ```
 
    **What it tests:**
