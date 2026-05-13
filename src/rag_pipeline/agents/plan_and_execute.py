@@ -159,6 +159,7 @@ class PlanExecuteAgent:
         base_url: str = "http://localhost:8000",
         model: str = "claude-sonnet-4-5",
         max_replans: int = DEFAULT_MAX_REPLANS,
+        api_key: str | None = None,
     ):
         """Initialize the agent.
 
@@ -167,11 +168,17 @@ class PlanExecuteAgent:
             model: Anthropic Claude model identifier.
             max_replans: Hard cap on replan iterations. The graph terminates
                 once exceeded, using whatever was gathered so far.
+            api_key: Anthropic API key. If None, langchain-anthropic falls back
+                to `os.environ['ANTHROPIC_API_KEY']`. Pass this explicitly when
+                the key is in pydantic Settings but not exported to the shell.
         """
         self.base_url = base_url
         self.model = model
         self.max_replans = max_replans
-        self._llm = ChatAnthropic(model=model)
+        llm_kwargs: dict = {"model": model}
+        if api_key is not None:
+            llm_kwargs["api_key"] = api_key
+        self._llm = ChatAnthropic(**llm_kwargs)
         # Built at init so tests can override these attributes directly with a
         # fake whose `ainvoke` returns a preprogrammed {"parsed", "raw"} dict.
         self._planner_llm = self._llm.with_structured_output(Plan, include_raw=True)

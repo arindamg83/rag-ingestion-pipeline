@@ -145,6 +145,7 @@ class MultiAgentSystem:
         base_url: str = "http://localhost:8000",
         model: str = "claude-sonnet-4-5",
         max_revisions: int = DEFAULT_MAX_REVISIONS,
+        api_key: str | None = None,
     ):
         """Initialize the multi-agent system.
 
@@ -154,11 +155,17 @@ class MultiAgentSystem:
                 for cost comparability; in production you might pair a cheaper
                 model for the researcher with a more capable one for synthesis).
             max_revisions: Hard cap on critic-driven revision cycles.
+            api_key: Anthropic API key. If None, langchain-anthropic falls back
+                to `os.environ['ANTHROPIC_API_KEY']`. Pass this explicitly when
+                the key is in pydantic Settings but not exported to the shell.
         """
         self.base_url = base_url
         self.model = model
         self.max_revisions = max_revisions
-        self._llm = ChatAnthropic(model=model)
+        llm_kwargs: dict = {"model": model}
+        if api_key is not None:
+            llm_kwargs["api_key"] = api_key
+        self._llm = ChatAnthropic(**llm_kwargs)
         # Built at init so tests can override each role's LLM directly.
         self._researcher_llm = self._llm
         self._critic_llm = self._llm.with_structured_output(CriticVerdict, include_raw=True)
