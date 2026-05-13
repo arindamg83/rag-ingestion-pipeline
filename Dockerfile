@@ -44,7 +44,7 @@ RUN python -m spacy download en_core_web_sm
 
 # Now copy source and install the package itself
 COPY src ./src
-RUN pip install --no-deps -e .
+RUN pip install --no-deps .
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2 — runtime
