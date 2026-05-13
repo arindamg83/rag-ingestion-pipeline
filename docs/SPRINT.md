@@ -7,9 +7,19 @@ This file is allowed to go stale once the sprint ends. CLAUDE.md is not.
 
 ---
 
-## Sprint: 2026-05-05 → 2026-05-15
+## Sprint: 2026-05-05 → 2026-05-15 — ✓ Build phase complete
 
-**Goal:** Ship RAG query layer + multi-agent LangGraph for portfolio demo.
+> **Status (2026-05-13):** Engineering build phase ended. All architecture work shipped (RAG core + four-architecture LangGraph comparison study + calibrated n=30 LLM-judge eval harness). Remaining sprint items (cloud deploy, Streamlit, Loom recordings, LinkedIn) are portfolio activities, not build work — tracked in `CLAUDE.md` "Explicit Deferrals" and being handled separately. See `docs/AGENTS.md` for the comparison-study writeup that became the centerpiece deliverable.
+
+**Goal (original):** Ship RAG query layer + multi-agent LangGraph for portfolio demo.
+
+**What actually shipped (exceeded original scope):**
+- Four production agent architectures (not two as planned)
+- `/agent/query` endpoint with provider-agnostic dependency injection
+- Calibrated n=30 LLM-judge eval harness on Apollo 11 corpus
+- Src/ layout refactor (out-of-scope but necessary for maintainability)
+- 446 unit tests, ruff-clean across the entire repo
+- Regenerated knowledge graph + domain graph + ONBOARDING.md
 
 ### Schedule
 
@@ -22,10 +32,11 @@ This file is allowed to go stale once the sprint ends. CLAUDE.md is not.
 | 5–6 | 2026-05-09 → 2026-05-10 | Light work / DDIA reading | — |
 | 7 | 2026-05-11 | Phase 3 — Multi-stage Dockerfile + docker-compose | ✓ Done |
 | 7 | 2026-05-11 | **Eval framework v1** (unplanned interrupt) | ✓ Done |
-| 8 | 2026-05-12 | Phase 3 — Cloud deploy (App Runner / Fly.io) + Loom #1 | — (shifted) |
-| 9 | 2026-05-13 | LangGraph — 2-agent graph (Researcher + Synthesizer) | — |
-| 10 | 2026-05-14 | LangGraph — Critic agent + routing + LangSmith review | — |
-| 11 | 2026-05-15 | LangGraph — Streamlit demo + Loom #2 + LinkedIn #3 | — |
+| 8 | 2026-05-12 | Phase 3 — Cloud deploy (App Runner / Fly.io) + Loom #1 | Deferred to portfolio phase |
+| 9 | 2026-05-13 | LangGraph — 2-agent graph (Researcher + Synthesizer) | ✓ Done — **scope expanded to 4 architectures** |
+| 10 | 2026-05-13 | LangGraph — Critic agent + routing | ✓ Done — **Critic is part of Multi-Agent** |
+| 10 | 2026-05-13 | **Agent eval harness (n=30 study)** — unplanned, capstone | ✓ Done |
+| 11 | 2026-05-13 | LangGraph — Streamlit demo + Loom #2 + LinkedIn #3 | Deferred to portfolio phase |
 
 ### Phase 2.1 Hardening (interrupt — done before Phase 3)
 
