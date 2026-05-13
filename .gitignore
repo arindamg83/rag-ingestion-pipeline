@@ -39,6 +39,7 @@ docs/superpowers/
 # Eval framework: report artifacts are run-specific, never committed.
 tests/evals/reports/*
 !tests/evals/reports/.gitkeep
+!tests/evals/reports/SAMPLE_*.json
 
 # Understand-Anything plugin (commit knowledge-graph.json + meta.json + fingerprints.json;
 # ignore per-run scratch and per-developer diff overlays)
