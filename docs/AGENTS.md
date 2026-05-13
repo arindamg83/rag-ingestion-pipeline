@@ -230,9 +230,88 @@ The eval-set comparison will produce concrete numbers for: `hit_rate@k`, `faithf
 
 ---
 
-## Preliminary Results (n=5)
+## Eval Suite Results (n=30)
 
-Five questions, all four architectures, against the full Apollo 11 corpus (1276 chunks in `evals-apollo11-7744392`). Same model across all four: `claude-sonnet-4-5`. Same `text-embedding-3-small` retrieval substrate. This is anecdotal, not statistical — but each trial was chosen to stress a different part of the architecture space, and the cross-trial picture matches the thesis (no architecture dominates).
+Statistical comparison study run via `pytest tests/evals/test_agent_comparison.py -m eval_tier2`. Methodology:
+
+- **Subset:** 30 human-curated Q&A pairs against the Apollo 11 corpus (`evals-apollo11-7744392`, 1276 chunks). Synthetic Ragas pairs excluded for stable ground-truth.
+- **Same model across all four architectures:** `claude-sonnet-4-5`. Same `text-embedding-3-small` retrieval substrate.
+- **Judges:** answer_relevance (gpt-4o-mini) and task_success (gpt-4o-mini, compares answer to ground_truth). Faithfulness judge is *not* applied — `/agent/query` returns `rag_calls` summaries but not the retrieved chunk text. Extending the response schema to enable faithfulness is a documented follow-up.
+- **Compute cost: $2.12** total across all 120 agent runs + 240 judge calls. Full 200-pair run would scale to ~$14.
+
+### Leaderboard
+
+| Architecture | Completed | Errors | Mean cost | p95 cost | Mean latency | p50 latency | p95 latency | Iters | Relevance | Task success | $/correct |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **ReAct** | 27 | 5 | $0.0185 | $0.0392 | 14.2s | **10.4s** | 28.9s | 1.4 | 0.926 | **0.800** | $0.0249 |
+| **Plan-and-Execute** | 30 | 1 | $0.0222 | $0.0690 | 22.2s | 10.6s | 102.4s | 2.1 | **0.933** | 0.793 | $0.0290 |
+| **Multi-Agent** | 30 | 0 | $0.0205 | $0.0505 | 19.3s | 14.6s | 41.7s | 1.5 | 0.833 | 0.733 | $0.0280 |
+| **Hierarchical** | 30 | 3 | **$0.0112** | **$0.0200** | **10.8s** | 10.6s | **18.2s** | 1.1 | 0.833 | 0.741 | **$0.0169** |
+
+**Winners by metric:**
+- 🥇 Lowest mean cost: **Hierarchical** ($0.0112)
+- 🥇 Fastest p50 latency: **ReAct** (10.4s)
+- 🥇 Fastest p95 latency (tail): **Hierarchical** (18.2s)
+- 🥇 Highest answer_relevance: **Plan-and-Execute** (0.933, narrowly above ReAct's 0.926)
+- 🥇 Highest task_success: **ReAct** (0.800)
+- 🥇 **Best ROI ($/correct):** **Hierarchical** ($0.0169) — combines its low cost with acceptable task_success
+
+### Error Analysis — completion ≠ "Completed" column alone
+
+The "Errors" column lumps two distinct failure modes; they have different implications:
+
+| Architecture | Agent failures (recursion limit hit) | Judge parse failures | Real agent reliability |
+|---|---:|---:|---:|
+| **Hierarchical** | 0 | 3 | **30/30 (100%)** |
+| **Multi-Agent** | 0 | 0 | 30/30 (100%) |
+| **Plan-and-Execute** | 0 | 1 | 30/30 (100%) |
+| **ReAct** | **3** | 2 | **27/30 (90%)** |
+
+ReAct's 3 agent failures all hit the LangGraph recursion limit (`recursion_limit = max_iterations * 2 + 1 = 11`) on hard multi-fact questions. The LLM kept deciding to search more rather than answering. **Real engineering finding:** ReAct's adaptive iteration is also its reliability ceiling — on this corpus, it gives up on ~10% of hard questions vs the others' 0%.
+
+The judge-parse failures are not architecture issues — they happen when the binary YES/NO judge prompt produces ambiguous output starting with "No" but containing affirmative substrings. Affects all four architectures roughly equally and doesn't bias the rate metrics (excluded from numerator and denominator).
+
+### Predictions calibrated against n=5
+
+The earlier n=5 trial section made specific predictions. The n=30 data confirms some and refutes others:
+
+| n=5 prediction | n=30 result | Verdict |
+|---|---|---|
+| Hierarchical wins on cost ROI | Hierarchical wins $/correct ($0.0169) | ✓ Confirmed |
+| Hierarchical wins simple lookups | Hierarchical's mean cost is the lowest ($0.0112) | ✓ Confirmed and stronger |
+| ReAct wins on speed for simple Qs | ReAct fastest p50 (10.4s) | ✓ Confirmed |
+| Plan-and-Execute "never wins a metric" | P&E wins answer_relevance (0.933) | ✗ Refuted — P&E wins one |
+| Multi-Agent wins when faithfulness matters | Multi-Agent worst on both judges | ✗ Refuted on this proxy. The Critic's overhead doesn't translate to better grounded answers; it may produce *more cautious* answers that fail task_success vs ground truth |
+| ReAct cost grows non-linearly with iterations | ReAct mean cost $0.019 (mid), p95 $0.039 (mid). Other archs spike higher in p95. | ◐ Partial — ReAct's cost variance is real but not the worst. Plan-and-Execute spikes higher ($0.069 p95). |
+
+### Two findings the n=5 didn't surface
+
+1. **Plan-and-Execute has the worst p95 latency by 2.5×** (102s vs the next-worst Multi-Agent's 42s). On hard questions, the planner over-decomposes and sequential execution stacks up. Mean is fine; the tail is punishing. Production SLO implication: P&E is only viable behind a long timeout or with explicit decomposition guards.
+
+2. **ReAct's 10% agent failure rate** is a real reliability cost not visible in the mean/p95 cost or latency numbers. For production traffic where you can't afford 1-in-10 to fail, ReAct needs either a higher `max_iterations` cap (with corresponding cost growth) or a fallback architecture for retries.
+
+### Limitations
+
+- **Faithfulness not measured** — see methodology note above. Re-enabling needs response-schema work.
+- **N=30 is still small** for high-confidence statistics. P95 numbers in particular benefit from larger N; current ones are point estimates with unknown error bars.
+- **Single domain (Apollo 11)** — the architectures may rank differently on technical-docs corpora, narrative corpora, or domains where retrieval is harder.
+- **Variance not estimated** — single run; cost/latency can swing 20-30% between runs on the same input due to model-side variability.
+- **gpt-4o-mini judges are calibrated to 0.92-1.00 agreement with humans** on the underlying corpus (per `calibrate_judges.py`), but they're still LLMs — task_success scores within ±5% of the truth value.
+
+### What the full 200-pair run would resolve
+
+The 170 synthetic Ragas pairs are excluded above for stable ground-truth. Including them quadruples N and would give:
+- Tighter confidence intervals on the rate metrics (relevance, task_success)
+- Better p95 estimates on cost / latency
+- Per-question-class breakdowns if we labeled the synthetic set by question shape
+
+Estimated cost for full 200: ~$14. Estimated time: ~45 min sequential, ~10 min with `pytest -n 4` and 4 OpenSearch-aware workers.
+
+---
+
+## Case Studies (n=5 illustrative trials)
+
+Five questions, hand-picked to stress different parts of the architecture space — useful for understanding *how* each architecture behaves on specific question shapes. The aggregate ranking is above; this section shows the trial-by-trial story.
 
 ### Trial 1 — single-fact, multi-faceted shape
 
