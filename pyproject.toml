@@ -59,14 +59,24 @@ evals = [
     "deepeval>=2.0.0",
     "ragas>=0.2.0",
     "arize-phoenix>=5.0.0",
-    "arize-phoenix-otel>=0.6.0",
-    "openinference-instrumentation-openai>=0.1.0",
-    "openinference-instrumentation-anthropic>=0.1.0",
-    "openinference-instrumentation-bedrock>=0.1.0",
     "datasets>=2.20.0",
     # Pin mistralai<2: instructor (pulled in by ragas) imports `Mistral` from
     # mistralai, which the 2.x SDK no longer re-exports at the package root.
     "mistralai<2",
+]
+# Lightweight observability stack — installed into the runtime container so
+# the FastAPI lifespan can call phoenix.otel.register(auto_instrument=True).
+# Separate from [evals] (which carries deepeval/ragas/phoenix-server) because
+# tracing is a production concern, not an eval-time one.
+tracing = [
+    "arize-phoenix-otel>=0.6.0",
+    "openinference-instrumentation-openai>=0.1.0",
+    "openinference-instrumentation-anthropic>=0.1.0",
+    "openinference-instrumentation-bedrock>=0.1.0",
+    # httpx instrumentation comes from the standard OTel project, not
+    # OpenInference (no openinference-instrumentation-httpx package exists).
+    # Phoenix ingests its spans the same way.
+    "opentelemetry-instrumentation-httpx>=0.45b0",
 ]
 notebook = [
     "jupyterlab>=4.2.0",
