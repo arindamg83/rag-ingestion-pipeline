@@ -59,26 +59,37 @@ These tests catch what mocked unit tests cannot: dimension mismatches between
 the embedding model and the vector index, real k-NN ranking quality, and
 end-to-end RAG flow with the LLM mocked but everything else live.
 
-### Option 2: End-to-End Test (Full System)
+### Option 2: End-to-End Manual Test (Full System)
 
-1. **Start the API server** (in one terminal):
+1. **Start the API server**:
    ```bash
+   docker compose up -d
+   # or for hot-reload during development:
    uvicorn rag_pipeline.app:app --reload
    ```
 
-2. **Run the test script** (in another terminal):
+2. **Walk through the endpoints** with curl:
    ```bash
-   ./scripts/test_phase2.sh
+   # Health
+   curl -s http://localhost:8000/health | jq
+
+   # Ingest any document — replace with your own file
+   curl -X POST http://localhost:8000/ingest \
+     -F "file=@your_doc.pdf" | jq
+
+   # Wait for ingestion to complete, then check status
+   curl -s http://localhost:8000/ingest/<job_id> | jq
+
+   # RAG query
+   curl -sX POST http://localhost:8000/query \
+     -H "Content-Type: application/json" \
+     -d '{"query": "your question here", "k": 5}' | jq
+
+   # Streaming
+   curl -N "http://localhost:8000/query/stream?query=your+question&k=5"
    ```
 
-   **What it tests:**
-   - ✓ Health check (`GET /health`)
-   - ✓ Document ingestion (`POST /ingest`)
-   - ✓ Job status polling (`GET /ingest/{job_id}`)
-   - ✓ RAG query (`POST /query`)
-   - ✓ Streaming query (`GET /query/stream`)
-   - ✓ Source attribution
-   - ✓ LLM synthesis with retrieved context
+This exercises: health check, document ingestion (load → chunk → embed → store), job polling, RAG synchronous query, streaming SSE, and source attribution.
 
 ### Option 4: Eval Suite (RAG quality metrics)
 

@@ -72,7 +72,7 @@ choice." Builds the credible foundation for the long-form system-design video.
 - **50 calibration labels** (25 faithfulness + 25 answer_relevance, ~13/12 positive/negative each).
 - **Binary LLM judges** (faithfulness, answer_relevance, task_success) with `gpt-4o-mini`, calibrated to **1.000 / 0.920** vs humans — clears Hamel Husain's 0.90 bar. Suite refuses to run below threshold.
 - **Tier 1 deterministic metrics** (`hit_rate@k`, `recall@k`, `MRR`, `context_precision`) + **Tier 2 LLM-judge metrics** wired as pytest tests under `eval_tier1` / `eval_tier2` markers.
-- **Phoenix tracing** as docker-compose sidecar; auto-instruments OpenAI/Anthropic/Bedrock via openinference.
+- **Phoenix tracing** as docker-compose sidecar; auto-instruments OpenAI/Anthropic/Bedrock via openinference. *(Subsequently — May 14, 2026 — Phoenix was also wired into the production FastAPI app at construction time, with FastAPI + HTTPX instrumentation, so `/agent/query` runs render as a single nested trace. See `docs/architecture.md` "Note on Phoenix tracing".)*
 - **Two-tier CI**: extended `tests.yml` for PR-gating Tier 1 (~$0.01/run); new `evals-nightly.yml` for Tier 2 (cron 06:00 UTC + `needs-eval` PR label).
 - **Production bugs surfaced and fixed**:
   - Chunked Whisper API transcription for files >24 MB (`loaders/audio.py`) — Whisper's 25 MB cap broke the 87 MB Apollo audio.
@@ -96,12 +96,14 @@ Diagnostic: retrieval is the weakest link (hit_rate 0.567); generation stays gro
 
 **Manual action still owed** (not blocking): add `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` to GitHub repo Actions secrets so CI passes.
 
-### Day 8 (Phase 3 — Cloud Deploy + Loom Demo)
+### Day 8 (Phase 3 — Cloud Deploy + Loom Demo) — **Deferred to portfolio phase**
 
-- [ ] Deploy to App Runner (AWS) or Fly.io (fallback)
-- [ ] Provision OpenSearch Serverless cluster, wire `OPENSEARCH_URL`
-- [ ] Add AWS SigV4 auth path to VectorStore (managed cluster requires it)
-- [ ] Record Loom #1: 2-min demo of `/ingest` + `/query`
+The build phase is complete; the items below are post-build portfolio activities, not in-flight sprint work. They are tracked as explicit deferrals in `CLAUDE.md` under "Explicit Deferrals".
+
+- ☐ Deploy to App Runner (AWS) or Fly.io (fallback) — deferred (~1 day)
+- ☐ Provision OpenSearch Serverless cluster, wire `OPENSEARCH_URL` — deferred (part of cloud deploy)
+- ☐ Add AWS SigV4 auth path to VectorStore (managed cluster requires it) — deferred (part of cloud deploy)
+- ☐ Record Loom #1: 2-min demo of `/ingest` + `/query` — in progress as portfolio activity, not engineering work
 
 ### Days 9–11 (LangGraph) — ✓ Done, scope expanded
 

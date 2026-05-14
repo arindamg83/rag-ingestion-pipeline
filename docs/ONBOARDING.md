@@ -69,11 +69,11 @@ Three LLM backends behind `BaseLLMProvider`. Each implements sync `generate()`, 
 - `embedding_costs.py` — pre-flight embedding cost estimation (distinct from `agents/cost.py` which handles per-call LLM cost accounting)
 - `pyproject.toml`, `.env.example`, package `__init__.py`
 
-### 8. Test Suite (40 files)
+### 8. Test Suite (39 files, 446 collected tests)
 Pytest unit + integration tests for every loader, chunker, embedding/LLM provider, agent architecture, and the FastAPI endpoints. Most use `unittest.mock`; agent tests use `respx` for HTTP mocking and dependency-inject fake `BaseChatModel` instances.
-- 23 main test files (`tests/test_*.py`) — production-mirror tests
-- 8 agent tests (`tests/test_agents/`) — per-architecture coverage
-- 9 loader tests (`tests/test_loaders/`) — per-loader coverage including audio chunking edge cases
+- 24 main test files (`tests/test_*.py`) — production-mirror tests
+- 7 agent tests (`tests/test_agents/`) — per-architecture coverage
+- 8 loader tests (`tests/test_loaders/`) — per-loader coverage including audio chunking edge cases
 
 ### 9. Evaluation Framework (22 files)
 Calibrated LLM judges (faithfulness, answer relevance, task success — gpt-4o-mini, hard-gated at ≥0.90 agreement with humans), Apollo 11 multimodal corpus, Tier 1 (deterministic retrieval) + Tier 2 (LLM-judge) metrics.
@@ -100,7 +100,7 @@ python tools/agent_comparison_report.py tests/evals/reports/agent-*.json
 - **Docs**: `README.md`, `CLAUDE.md`, `docs/AGENTS.md` (agent comparison study, n=5 preliminary results), `docs/architecture.md`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md`, `docs/TESTING.md`, `docs/SPRINT.md`, `docs/PHASE-4-DESIGN.md`, `docs/ONBOARDING.md` (this file)
 - **Infra**: `Dockerfile` (multi-stage), `docker-compose.yml` (api + opensearch + phoenix)
 - **CI**: `.github/workflows/tests.yml` (PR gate), `.github/workflows/evals-nightly.yml` (manual/labeled Tier 2 with OpenSearch service), `.github/workflows/claude-pr-review.yml`
-- **Dev**: `scripts/{smoke_test_day1.py,embedding_comparison.py,test_phase2.sh}`, `tools/compare_eval_runs.py`
+- **Dev tooling**: `tools/compare_eval_runs.py` (diff two eval reports), `tools/agent_comparison_report.py` (render n=30 leaderboard)
 - **Tooling**: `.claude/hooks/check-git-push.sh` (PreToolUse hook), `.claude/settings.json`
 
 ---
