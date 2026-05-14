@@ -61,8 +61,11 @@ services:
       timeout: 5s
       retries: 5
 
-  # Phoenix: OpenTelemetry-native tracing for the eval suite.
-  # UI on :6006, OTLP gRPC ingest on :4317. See docs/EVAL.md.
+  # Phoenix: OpenTelemetry-native tracing for both the production FastAPI app
+  # (instrumented at create_app() construction time — see app.py) and the eval
+  # suite (auto-instruments OpenAI/Anthropic/Bedrock via openinference).
+  # UI on :6006, OTLP gRPC ingest on :4317. See docs/EVAL.md and the "Phoenix
+  # tracing" note in docs/architecture.md.
   phoenix:
     image: arizephoenix/phoenix:latest
     container_name: rag-phoenix

@@ -11,7 +11,7 @@ A production-grade RAG system with document ingestion, vector storage, and query
 POST /ingest
     │
     ▼
-[FastAPI]  →  enqueue job  →  [LocalQueue / SQS]
+[FastAPI]  →  enqueue job  →  [LocalQueue]  (SQS-backed workers documented in PHASE-4-DESIGN.md)
                                       │
                                       ▼
                               load_document  (7 loaders: PDF, text, JSON, Markdown, HTML, image, audio)
@@ -41,9 +41,10 @@ embed_query  →  k-NN search  →  format_context  →  LLM generate
 ```
 
 - **OpenSearch** stores vectors with HNSW indexing (k-NN search with ~0.95 recall at 10x speedup vs brute-force)
-- **LocalQueue** for development; **SQS** for production async job processing
+- **LocalQueue** is the shipped queue impl; an SQS-backed worker design lives in `docs/PHASE-4-DESIGN.md` and will land when scaling beyond ~100s of docs/day
 - **RAG Orchestrator** coordinates: embed query → search → format context → LLM synthesis
 - **Streaming** via Server-Sent Events for real-time response delivery
+- **Phoenix OTel tracing** wired into the production app (`register(auto_instrument=True)` + FastAPI + HTTPX instrumentation) so `/agent/query` renders as a single nested trace tree
 
 For full component diagrams and design decisions, see [`docs/architecture.md`](docs/architecture.md).
 
@@ -104,7 +105,7 @@ rag-ingestion-pipeline/
 │       ├── rag.py                # RAG orchestrator: query → search → synthesize
 │       ├── config.py             # All env var parsing via pydantic-settings
 │       ├── vector_store.py       # OpenSearch client: index mgmt, upsert, k-NN search
-│       ├── queue.py              # LocalQueue (dev) / SQSQueue (prod)
+│       ├── queue.py              # LocalQueue impl; SQS-backed worker design in PHASE-4-DESIGN.md
 │       ├── embedding_costs.py    # Embedding pre-flight cost estimation
 │       ├── loaders/              # 7 document loaders (PDF, text, JSON, Markdown, HTML, image, audio)
 │       ├── chunkers/             # 5 chunking strategies (fixed, recursive, sentence, structured, semantic)
@@ -118,16 +119,17 @@ rag-ingestion-pipeline/
 │           ├── cost.py           # LLM pricing table + compute_cost
 │           ├── latency.py        # p50/p95/p99 helpers
 │           └── tools/rag_tool.py # LangChain tool wrapping /query over HTTP
-├── tests/                        # 446 unit tests (pytest + pytest-asyncio)
+├── tests/                        # 447 unit tests (pytest + pytest-asyncio)
 │   ├── test_agents/              # Per-architecture unit tests
 │   ├── test_compare_agent_runs.py        # Tests for the leaderboard renderer
 │   ├── test_evals_conftest_helpers.py    # Tests for the eval subprocess fixture helpers
 │   └── evals/                    # Eval framework: corpus, golden set, judges, Tier 1/2 metrics
 │       ├── test_agent_comparison.py      # n=30 agent comparison harness (4 arch × 30 Q&A)
 │       └── reports/SAMPLE_*.json         # Committed sample report (schema reference)
-├── scripts/                      # One-off dev scripts (smoke tests, embedding comparison)
 ├── docs/                         # Architecture, eval methodology, agent comparison study
-├── notebooks/                    # Interactive pipeline walkthrough
+├── notebooks/                    # Interactive walkthroughs
+│   ├── pipeline_walkthrough.ipynb    # load → chunk → embed → store + RAG query
+│   └── agents_walkthrough.ipynb      # 4 agent architectures side-by-side
 └── tools/
     ├── compare_eval_runs.py      # Diff two /query eval reports as a markdown delta
     └── agent_comparison_report.py    # Render the n=30 agent leaderboard as markdown
@@ -138,7 +140,7 @@ rag-ingestion-pipeline/
 ### Prerequisites
 
 - Python 3.11+
-- Docker (for local OpenSearch + LocalStack)
+- Docker + docker-compose (for OpenSearch, Phoenix, and the API container)
 
 ### Setup
 
@@ -151,10 +153,11 @@ cd rag-ingestion-pipeline
 python3 -m venv .venv
 source .venv/bin/activate
 
-# Install dependencies — add ',evals' to also install the eval framework deps
-# (DeepEval, Ragas, Phoenix, openinference instrumentation)
-pip install -e ".[dev]"          # core dev: pytest, ruff, pip-tools
-# pip install -e ".[dev,evals]"  # adds the eval framework — see docs/EVAL.md
+# Install dependencies. Available extras: dev, evals, tracing, notebook.
+pip install -e ".[dev]"                              # core + dev tooling (CI baseline)
+# pip install -e ".[dev,tracing]"                    # add Phoenix OTel tracing for local uvicorn
+# pip install -e ".[dev,evals,tracing]"              # add eval framework — see docs/EVAL.md
+# pip install -e ".[dev,evals,tracing,notebook]"     # everything (adds JupyterLab)
 
 # Install spaCy language model (required for SentenceChunker)
 python -m spacy download en_core_web_sm

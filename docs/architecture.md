@@ -15,22 +15,24 @@ day-by-day sprint schedule, see [`SPRINT.md`](SPRINT.md).
 ### Evolution Path
 
 ```
-Phase 0 (✓ Done)           Phase 1 (✓ Done)    Phase 2 (✓ Done)       Phase 2.1 (✓ Done)      Phase 3 (Partial)
+Phase 0 (✓ Done)           Phase 1 (✓ Done)    Phase 2 (✓ Done)       Phase 2.1 (✓ Done)      Phase 3 (✓ Done)
 ────────────────           ────────────        ────────────           ──────────────         ─────────────
 FastAPI + LocalQueue   →   + Multi-format   →  + LLM query        →  + Hardening        →  + Docker      →
-OpenSearch                 loaders              /query endpoints       Factories              Compose stack    
-PDF/text only              DOCX/audio/OCR       3 LLM providers        Typed exceptions       Phoenix sidecar  
-Development-grade          Content expansion    Complete RAG           Async unblocking       Local infra ✓    
+OpenSearch                 loaders              /query endpoints       Factories              Compose stack
+PDF/text only              DOCX/audio/OCR       3 LLM providers        Typed exceptions       Phoenix sidecar
+Development-grade          Content expansion    Complete RAG           Async unblocking       Production OTel
 
-                           Eval Framework (✓)   Phase 3 (Pending)      Phase 4 (Deferred)
-                           ──────────────       ─────────────          ─────────────
-                        →  + Apollo 11      →  + Cloud deploy     →  + SQS/Workers
-                           + Judge calib        + App Runner/Fly       DynamoDB
-                           + Tier 1/2 metrics   + OpenSearch Svls      S3 storage
-                           Error analysis       Production infra       Async workers
+                           Eval Framework (✓)   Agents Study (✓)     Cloud Deploy (Deferred)   Phase 4 (Deferred)
+                           ──────────────       ─────────────         ─────────────             ─────────────
+                        →  + Apollo 11      →  + 4 architectures →  + App Runner/Fly       →  + SQS/Workers
+                           + Judge calib        + n=30 study          + OpenSearch Svls         DynamoDB
+                           + Tier 1/2 metrics   + Phoenix nested      + AWS SigV4               S3 storage
+                           Error analysis       traces production     Production infra          Async workers
 ```
 
-**Note on Eval Framework (completed May 11, 2026):** Unplanned interrupt that became the strongest portfolio artifact. Apollo 11 multimodal corpus (~99 MB: PDF, audio, images, HTML), 200 Q&A pairs (30 gold + 170 synthetic), calibrated LLM judges (faithfulness=1.000, answer_relevance=0.920 vs humans), Tier 1/2 metrics with baseline numbers, Phoenix tracing. 371 total tests. See `docs/EVAL.md` for methodology and `docs/EVAL_BASELINE.md` for baseline numbers.
+**Note on Eval Framework (completed May 11, 2026):** Unplanned interrupt that became the strongest portfolio artifact. Apollo 11 multimodal corpus (~99 MB: PDF, audio, images, HTML), 200 Q&A pairs (30 gold + 170 synthetic), calibrated LLM judges (faithfulness=1.000, answer_relevance=0.920 vs humans), Tier 1/2 metrics with baseline numbers, Phoenix tracing. 371 tests at this phase (was 335 in Phase 2.1; reached 446 with the agent harness). See `docs/EVAL.md` for methodology and `docs/EVAL_BASELINE.md` for baseline numbers.
+
+**Note on Phoenix tracing (production-wired May 14, 2026):** Phoenix OTel is also wired into the production FastAPI app (not just the eval suite) via `register(auto_instrument=True)` + `FastAPIInstrumentor.instrument_app(app)` + `HTTPXClientInstrumentor().instrument()` — all at construction time (not lifespan; middleware insertion needs to happen before the stack is finalized). Result: a single `/agent/query` request renders as one nested trace tree in Phoenix, with the agent → `/query` HTTP hop and all SDK calls underneath the root span. The instrumentation deps live in the `[tracing]` extra (separate from `[evals]`).
 
 ---
 
@@ -96,6 +98,8 @@ Three cloud provider types for text generation in the RAG query layer:
 - `RuntimeError` for empty responses or other API errors
 
 **Construction**: `LLMProviderFactory.create(settings)` dispatches on `settings.llm_provider`. Mirrors `EmbeddingProviderFactory`. Used in `app.py`'s lifespan to wire the orchestrator.
+
+> **Tracing wiring is NOT in the lifespan**: Phoenix OTel + FastAPI/HTTPX instrumentation runs at `create_app()` construction time (right after the `FastAPI(...)` call), before any request handling. Lifespan startup is too late for FastAPI middleware insertion. The LLM/embedding factories above still run in lifespan because they don't need to hook the middleware stack.
 
 **Key difference from embeddings**: LLM provider can be swapped per deployment via `LLM_PROVIDER` without re-ingesting the corpus. Embedding provider is fixed per deployment (vector-space constraint).
 

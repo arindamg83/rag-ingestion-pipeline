@@ -1,4 +1,8 @@
-"""Generates synthetic Q&A pairs from the Apollo 11 corpus.
+"""Generates synthetic Q&A pairs from text documents in ``tests/evals/corpus/``.
+
+This repo's example corpus is Apollo 11 (specifically the mission report PDF
+and transcript HTML files); pointing the script at a different ``corpus/``
+directory yields synthetic Q&A for that corpus.
 
 Uses Ragas 0.4.3 ``TestsetGenerator.generate_with_chunks`` with GPT-4o-mini
 for generation + critic and ``text-embedding-3-small`` for the document
@@ -13,8 +17,8 @@ canonical schema:
      "source": "synthetic", "tags": ["synthetic"]}``
 
 Audio + image corpora are skipped on purpose — they're noisy under STT/OCR
-and would poison the synthetic set.  Only the mission report PDF and the
-two transcript HTML files are read.
+and would poison the synthetic set.  Only text-based files (PDF, HTML, MD)
+are read.
 
 Usage:
   python -m tests.evals.scripts.generate_synthetic --dry-run
