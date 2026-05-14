@@ -127,7 +127,9 @@ rag-ingestion-pipeline/
 │       └── reports/SAMPLE_*.json         # Committed sample report (schema reference)
 ├── scripts/                      # One-off dev scripts (smoke tests, embedding comparison)
 ├── docs/                         # Architecture, eval methodology, agent comparison study
-├── notebooks/                    # Interactive pipeline walkthrough
+├── notebooks/                    # Interactive walkthroughs
+│   ├── pipeline_walkthrough.ipynb    # load → chunk → embed → store + RAG query
+│   └── agents_walkthrough.ipynb      # 4 agent architectures side-by-side
 └── tools/
     ├── compare_eval_runs.py      # Diff two /query eval reports as a markdown delta
     └── agent_comparison_report.py    # Render the n=30 agent leaderboard as markdown
@@ -151,10 +153,11 @@ cd rag-ingestion-pipeline
 python3 -m venv .venv
 source .venv/bin/activate
 
-# Install dependencies — add ',evals' to also install the eval framework deps
-# (DeepEval, Ragas, Phoenix, openinference instrumentation)
-pip install -e ".[dev]"          # core dev: pytest, ruff, pip-tools
-# pip install -e ".[dev,evals]"  # adds the eval framework — see docs/EVAL.md
+# Install dependencies. Available extras: dev, evals, tracing, notebook.
+pip install -e ".[dev]"                              # core + dev tooling (CI baseline)
+# pip install -e ".[dev,tracing]"                    # add Phoenix OTel tracing for local uvicorn
+# pip install -e ".[dev,evals,tracing]"              # add eval framework — see docs/EVAL.md
+# pip install -e ".[dev,evals,tracing,notebook]"     # everything (adds JupyterLab)
 
 # Install spaCy language model (required for SentenceChunker)
 python -m spacy download en_core_web_sm

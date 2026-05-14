@@ -46,7 +46,9 @@ See `docs/SPRINT.md` for the day-by-day execution record;
 
 ```bash
 # Install dependencies (including dev tools)
-pip install -e ".[dev]"
+pip install -e ".[dev]"                              # core + dev tooling (CI baseline)
+pip install -e ".[dev,tracing]"                      # add Phoenix OTel tracing for local uvicorn
+pip install -e ".[dev,evals,tracing,notebook]"       # everything (eval suite + Jupyter)
 
 # Required for SentenceChunker
 python -m spacy download en_core_web_sm
@@ -79,7 +81,7 @@ pip-compile requirements.in --output-file requirements.txt
 pip-compile --upgrade requirements.in --output-file requirements.txt
 
 # Eval suite — requires docker compose up first; see docs/EVAL.md
-pip install -e ".[dev,evals]"                       # pulls deepeval, ragas, phoenix
+pip install -e ".[dev,evals,tracing]"               # eval framework + Phoenix tracing
 python -m tests.evals.scripts.fetch_corpus          # download + verify Apollo 11 corpus
 python -m tests.evals.scripts.ingest_corpus         # ingest into evals-apollo11-{git_sha}
 python -m tests.evals.scripts.calibrate_judges      # validates judge agreement ≥0.90 (hard gate)
@@ -205,6 +207,7 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 - **Pipeline short-circuits on empty extracted text**: photos with no OCR text, silent audio, image-only PDFs return `chunk_count=0` instead of raising. Document is NOT recorded in OpenSearch (`document_exists` returns False on rerun) — re-OCR/re-transcribe happens on next ingest. Costly for Whisper but cheap for Tesseract.
 - **v1 reports without thresholds**: Tier 1 tests pass even with bad numbers. After baseline is captured in `docs/EVAL_BASELINE.md`, thresholds will be added in a follow-up PR at `baseline × 0.95`.
 - **Phoenix is OBSERVABILITY ONLY**: if Phoenix is unreachable, evals still run (soft fail). Don't depend on traces for correctness checks.
+- **Phoenix is wired in production too**, not just evals: `app.py` calls `register(auto_instrument=True)` + `FastAPIInstrumentor.instrument_app(app)` + `HTTPXClientInstrumentor().instrument()` at *construction time* (not lifespan — middleware insertion is too late by then). Requires the `[tracing]` extra to be installed; the lifespan soft-fail catches `ModuleNotFoundError` so missing `[tracing]` silently disables tracing rather than crashing the app. Watch the startup log for `🔭 OpenTelemetry Tracing Details 🔭` to confirm it's active.
 - **CI skips the 87 MB audio** via `--skip-audio` flag on `ingest_corpus.py` — saves ~$0.37 Whisper per run × 30 nightly runs/month. Local dev still ingests audio; chunked Whisper transcription is exercised by unit tests in `tests/test_loaders/test_audio_loader.py`.
 
 ## Slash Commands

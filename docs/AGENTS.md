@@ -219,7 +219,7 @@ Two anti-patterns that show up in the literature but don't earn their complexity
 
 ## Cost / Latency / Quality Profiles
 
-These are *shape* descriptions, not measured values. See **[Preliminary Results (n=2)](#preliminary-results-n2)** below for two concrete trials against the Apollo 11 corpus. Full statistical numbers will follow when the comparison study runs the eval set across all four architectures.
+These are *shape* descriptions, not measured values. **For measured values, see the [Eval Suite Results (n=30)](#eval-suite-results-n30) section below.** The n=5 illustrative trials (`[Case Studies](#case-studies-n5-illustrative-trials)`) cover question-shape behavior in more detail.
 
 | Architecture | Typical LLM calls | Typical /query calls | Latency profile | Cost profile | Quality profile |
 |---|---|---|---|---|---|
@@ -228,7 +228,7 @@ These are *shape* descriptions, not measured values. See **[Preliminary Results 
 | Multi-Agent | 3 + 2·R (R = revisions) | 1 + R | Serial; revisions stack | Highest at R≥1 | Highest ceiling; Critic catches faithfulness misses |
 | Hierarchical | 2–3 (manager + worker + synthesizer) | 1–4 (worker-dependent) | Mixed; broad worker is parallel | Lowest average across mixed workloads | Quality varies by worker class |
 
-The eval-set comparison will produce concrete numbers for: `hit_rate@k`, `faithfulness`, `task_success`, `cost_per_query`, `p50_latency`, `p95_latency`, and `cost_per_correct_answer`.
+The eval-set comparison produced these metrics — see results below: `faithfulness` (deferred to a follow-up — schema work), `task_success`, `cost_per_query`, `p50_latency`, `p95_latency`, and `cost_per_correct_answer`.
 
 ---
 
