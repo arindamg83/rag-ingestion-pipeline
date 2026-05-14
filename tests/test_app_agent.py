@@ -227,6 +227,38 @@ async def test_agent_query_routes_plan_execute_architecture(client, monkeypatch)
 
 
 @pytest.mark.asyncio
+async def test_agent_query_query_param_overrides_body(client, monkeypatch):
+    """`?architecture=...` query string must dispatch to that architecture.
+
+    Regression test for a silent-fallback-to-react bug: prior to this test,
+    the endpoint only parsed architecture from the JSON body, so the curl
+    examples in CLAUDE.md (`?architecture=plan_execute`) and the agents
+    walkthrough notebook were silently running ReAct every time despite
+    appearing to compare four architectures.
+    """
+    captured_arch: list[str] = []
+
+    async def fake_run_agent(*, question, architecture, base_url, cfg):  # noqa: ARG001
+        captured_arch.append(architecture)
+        return _react_result_stub()
+
+    monkeypatch.setattr(app_module, "_run_agent", fake_run_agent)
+
+    # Query param says plan_execute; body has no architecture → defaults to react.
+    # The query param must win.
+    response = await client.post(
+        "/agent/query?architecture=plan_execute",
+        json={"question": "test"},
+    )
+
+    assert response.status_code == 200
+    assert captured_arch == ["plan_execute"], (
+        f"Query param should route to plan_execute, but dispatched to {captured_arch}"
+    )
+    assert response.json()["architecture"] == "plan_execute"
+
+
+@pytest.mark.asyncio
 async def test_agent_query_returns_400_on_value_error(client, monkeypatch):
     """ValueError from the agent (e.g., bad input) → 400 not 500."""
     monkeypatch.setattr(

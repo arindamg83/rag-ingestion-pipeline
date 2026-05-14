@@ -425,15 +425,31 @@ def create_app(
         )
 
     @app.post("/agent/query")
-    async def agent_query(request: AgentQueryRequest) -> AgentQueryResponse:
+    async def agent_query(
+        request: AgentQueryRequest,
+        architecture: AgentArchitecture | None = Query(
+            None,
+            description=(
+                "Architecture override via query string. If provided, takes "
+                "precedence over `request.architecture`. Supports the curl/docs "
+                "convention `?architecture=...`."
+            ),
+        ),
+    ) -> AgentQueryResponse:
         """Run an agent over the knowledge base.
 
         Each architecture iterates over the standard /query endpoint via HTTP
         (the production service boundary). Cost/latency metrics in the response
         come from the agent's run; use them to compare architectures.
 
+        Architecture can be specified two ways (query param wins when both are
+        present): `?architecture=plan_execute` OR `{"architecture": "plan_execute"}`
+        in the JSON body. Body-only style is what the eval harness uses; query-
+        string style matches the curl examples in CLAUDE.md and the notebooks.
+
         Args:
-            request: Agent question and architecture selection.
+            request: Agent question (and optional architecture in body).
+            architecture: Optional architecture override from query string.
 
         Returns:
             Answer plus per-run cost/iteration/latency metrics.
@@ -442,10 +458,12 @@ def create_app(
             400: If the question is invalid.
             500: If the agent run fails.
         """
+        # Resolve architecture: query param wins, body falls through.
+        arch: AgentArchitecture = architecture if architecture is not None else request.architecture
         try:
             result = await _run_agent(
                 question=request.question,
-                architecture=request.architecture,
+                architecture=arch,
                 base_url=cfg.agent_rag_url,
                 cfg=cfg,
             )
@@ -460,7 +478,7 @@ def create_app(
         return AgentQueryResponse(
             question=request.question,
             answer=result.answer,
-            architecture=request.architecture,
+            architecture=arch,
             iterations=result.iterations,
             rag_calls=[
                 AgentRAGCall(
