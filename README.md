@@ -334,6 +334,38 @@ GET /query/stream?query=...&k=5&max_tokens=1024
         data: { "model": "claude-sonnet-4-5" }
 ```
 
+### Agent Query
+```bash
+# Query using a LangGraph agent architecture
+POST /agent/query
+    Body: {
+        "question": "What happened during the Apollo 11 lunar landing?",
+        "architecture": "react",  # react | plan-and-execute | multi-agent | hierarchical
+        "k": 5,                   # optional, retrieval count (default: 5)
+        "max_tokens": 1024        # optional, LLM response limit (default: 1024)
+    }
+    Returns: {
+        "answer": "Synthesized answer from agent orchestrating multiple RAG calls",
+        "architecture": "react",
+        "iterations": 3,          # agent decision cycles
+        "rag_calls": [
+            {"query": "Apollo 11 landing", "chunk_count": 5},
+            {"query": "lunar module descent", "chunk_count": 5}
+        ],
+        "cost_usd": 0.0234,       # total cost (agent LLM + RAG calls)
+        "latency_seconds": 12.4,
+        "model": "claude-sonnet-4-5"
+    }
+```
+
+**Agent architectures:**
+- `react` — Tool-calling loop: thought → action → observation (fastest, p50=10.4s)
+- `plan-and-execute` — Upfront plan, then execute steps (high tail latency, p95=102s)
+- `multi-agent` — Researcher → Critic → Synthesizer with revision loop
+- `hierarchical` — Manager routes to shallow/broad/deep workers (best ROI: $0.0169/correct)
+
+See [`docs/AGENTS.md`](docs/AGENTS.md) for the full comparison study (n=30 benchmark).
+
 ### Health
 ```bash
 GET /health
@@ -362,6 +394,14 @@ curl -X POST http://localhost:8000/query \
 
 # Stream response
 curl -N http://localhost:8000/query/stream?query=What+are+the+main+findings&k=3
+
+# Query with an agent (orchestrates multiple RAG calls)
+curl -sX POST http://localhost:8000/agent/query \
+  -H "Content-Type: application/json" \
+  -d '{
+    "question": "What was the significance of Apollo 11?",
+    "architecture": "hierarchical"
+  }' | jq
 ```
 
 ## Dependency Management
