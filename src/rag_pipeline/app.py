@@ -229,21 +229,6 @@ def create_app(
     async def lifespan(application: FastAPI):  # noqa: ARG001
         nonlocal _queue, _store, _rag
 
-        # Phoenix OTel — auto-instrument OpenAI/Anthropic/httpx so live
-        # /ingest and /query emit spans. Soft-fail because arize-phoenix-otel
-        # lives in the [evals] extra and Phoenix may be down.
-        try:
-            import os
-            from phoenix.otel import register
-            register(
-                project_name="rag-pipeline",
-                endpoint=os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "http://localhost:4317"),
-                auto_instrument=True,
-            )
-        except Exception as e:  # noqa: BLE001 — soft-fail intentional
-            import warnings
-            warnings.warn(f"Phoenix unreachable ({e}); continuing without tracing", stacklevel=2)
-
         from rag_pipeline.config import MODEL_DIMENSIONS
         from rag_pipeline.embedding_providers import EmbeddingProviderFactory
         from rag_pipeline.llm_providers import LLMProviderFactory
@@ -271,6 +256,35 @@ def create_app(
         yield
 
     app = FastAPI(title="RAG Ingestion Pipeline", lifespan=lifespan)
+
+    # Phoenix OTel — wired at construction time, NOT in lifespan. FastAPI
+    # finalizes its middleware stack on first request, so instrument_app()
+    # must run before any request handling (lifespan startup is too late
+    # for middleware insertion in some FastAPI versions). Three layers so
+    # one /agent/query run renders as a single trace:
+    #   1. register(auto_instrument=True) hooks OpenAI/Anthropic/Bedrock
+    #      SDKs via the openinference packages.
+    #   2. FastAPIInstrumentor creates the per-request root span — every
+    #      SDK call beneath it nests under this span.
+    #   3. HTTPXClientInstrumentor propagates trace context across the
+    #      agent → /query HTTP hop so child spans nest.
+    # Soft-fail covers Phoenix-the-service being unreachable.
+    try:
+        import os
+        from phoenix.otel import register
+        from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+        from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
+
+        register(
+            project_name="rag-pipeline",
+            endpoint=os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "http://localhost:4317"),
+            auto_instrument=True,
+        )
+        FastAPIInstrumentor.instrument_app(app)
+        HTTPXClientInstrumentor().instrument()
+    except Exception as e:  # noqa: BLE001 — soft-fail intentional
+        import warnings
+        warnings.warn(f"Phoenix unreachable ({e}); continuing without tracing", stacklevel=2)
 
     @app.post("/ingest", status_code=202)
     async def ingest_document(file: UploadFile = File(...)) -> dict[str, Any]:

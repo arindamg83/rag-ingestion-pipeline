@@ -37,3 +37,13 @@ pytesseract>=0.3.10
 Pillow>=10.0.0
 openai-whisper>=20231117
 pydub>=0.25.1
+
+# Observability — Phoenix OTel tracing. Wired into app.py lifespan with
+# auto_instrument=True; the openinference packages register span exporters
+# for the OpenAI/Anthropic/Bedrock SDKs and httpx (for agent → /query trace
+# continuity). Mirrors [tracing] extra in pyproject.toml.
+arize-phoenix-otel>=0.6.0
+openinference-instrumentation-openai>=0.1.0
+openinference-instrumentation-anthropic>=0.1.0
+openinference-instrumentation-bedrock>=0.1.0
+opentelemetry-instrumentation-httpx>=0.45b0
