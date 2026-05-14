@@ -1,4 +1,9 @@
-"""Ingests the Apollo 11 corpus into a session-scoped OpenSearch index.
+"""Ingests an eval corpus into a session-scoped OpenSearch index.
+
+This repo ships the Apollo 11 corpus (``tests/evals/corpus/``) as the example
+fixture. The script is corpus-agnostic — drop your own documents into the
+modality subdirectories and they will be ingested the same way. See
+"Swapping in your own corpus" in ``docs/EVAL.md`` for the full flow.
 
 The eval index is independent from the production ``embeddings-*`` index — it's
 namespaced by git SHA so eval runs are reproducible per commit.
@@ -37,7 +42,12 @@ def current_git_sha() -> str:
 
 
 def eval_index_name(sha: str) -> str:
-    """Return the per-SHA OpenSearch index name for eval runs."""
+    """Return the per-SHA OpenSearch index name for eval runs.
+
+    The ``evals-apollo11-*`` prefix reflects this repo's example corpus.
+    For a different corpus, rename this prefix and update the matching
+    constant in ``tests/evals/conftest.py``.
+    """
     return f"evals-apollo11-{sha}"
 
 
