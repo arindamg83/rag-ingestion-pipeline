@@ -19,6 +19,6 @@ def test_pipeline_returns_nonempty_answer(eval_app, ingested_corpus, golden_set,
     body = response.json()
     assert body.get("answer"), f"Empty answer for q={pair.id}"
     assert body.get("sources"), f"No sources returned for q={pair.id}"
-    # answer should mention at least one Apollo-relevant token; we're not measuring
-    # quality here, just that the system answered something
+    # We're not measuring quality here, just that the system answered with a
+    # non-trivial response. Quality gates live in Tier 1/2 tests.
     assert len(body["answer"]) > 20, f"Answer suspiciously short: {body['answer']!r}"

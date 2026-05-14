@@ -150,6 +150,75 @@ first end-to-end run.
 
 See [`tests/evals/golden/README.md`](../tests/evals/golden/README.md).
 
+## Swapping in your own corpus
+
+Apollo 11 is the example fixture this repo ships with — chosen for being
+multimodal, public-domain, and verifiable. The eval framework itself is
+corpus-agnostic. To run it against a different corpus:
+
+### 1. Replace the corpus assets
+
+Drop your documents into `tests/evals/corpus/<modality>/`:
+
+- `pdf/` — `.pdf` files
+- `transcripts/` — `.html`, `.md`, `.txt`
+- `images/` — `.png`, `.jpg`, `.tiff`, `.bmp` (OCR via Tesseract)
+- `audio/` — `.mp3`, `.wav`, `.m4a` (transcription via Whisper)
+
+Either keep the Apollo files alongside (mixed corpus) or delete them. Files
+are tracked in git, so commit your additions.
+
+### 2. (Optional) Update `MANIFEST.md` for hash verification
+
+If you want `fetch_corpus.py --verify` to keep working as a byte-stability
+gate, update [`tests/evals/corpus/MANIFEST.md`](../tests/evals/corpus/MANIFEST.md)
+with your file URLs + SHA-256 hashes. Skip this if you don't need hash
+verification — the corpus files are committed and ingest works without it.
+
+### 3. Replace `qa_pairs.jsonl`
+
+Write your own Q&A pairs in
+[`tests/evals/golden/qa_pairs.jsonl`](../tests/evals/golden/qa_pairs.jsonl)
+following the schema in
+[`tests/evals/golden/README.md`](../tests/evals/golden/README.md).
+Minimum: ~20 human-curated pairs for Tier 1/2 stability; synthetic pairs
+can be generated via `python -m tests.evals.scripts.generate_synthetic`.
+
+### 4. Recalibrate the judges against your domain
+
+```bash
+python -m tests.evals.scripts.calibrate_judges
+```
+
+Judges are LLM-as-judge prompts; agreement-with-humans (≥0.90 threshold)
+can shift when the corpus domain changes. If a judge drops below 0.90
+on your domain, re-prompt it — don't lower the threshold.
+
+### 5. Re-ingest and run
+
+```bash
+python -m tests.evals.scripts.ingest_corpus    # writes to evals-<your-prefix>-{sha}
+pytest tests/evals/ -v -m eval_smoke
+pytest tests/evals/ -v -m eval_tier1
+pytest tests/evals/ -v -m eval_tier2
+```
+
+### 6. (Optional) Rename the example-named index pattern
+
+The constants `evals-apollo11-{sha}` in
+[`tests/evals/conftest.py`](../tests/evals/conftest.py) and
+[`tests/evals/scripts/ingest_corpus.py`](../tests/evals/scripts/ingest_corpus.py)
+are the index-naming convention for this repo's example corpus. Rename
+the prefix in both places to match your corpus (e.g.,
+`evals-mydocs-{sha}`); keep the git-SHA suffix for reproducibility.
+
+### What you don't need to change
+
+- Loaders, chunkers, embedding providers, vector store — all corpus-agnostic
+- LLM judges and Tier 1/2 metrics — methodology-agnostic
+- The `/query` and `/agent/query` API surface
+- The agent architectures (ReAct, Plan-and-Execute, Multi-Agent, Hierarchical)
+
 ## References
 
 - Jason Liu — *There Are Only 6 RAG Evals*

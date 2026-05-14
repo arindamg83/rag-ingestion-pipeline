@@ -2,6 +2,12 @@
 
 Brings up: corpus-already-ingested verification, Phoenix tracer (soft-fail),
 FastAPI app via create_app() with eval index override, golden set loaded once.
+
+The eval suite ships with the Apollo 11 corpus as its example fixture (under
+``tests/evals/corpus/`` and ``tests/evals/golden/qa_pairs.jsonl``). The index
+name pattern (``evals-apollo11-{sha}``) and Phoenix project name reflect that
+example. To swap in a different corpus, see "Swapping in your own corpus" in
+``docs/EVAL.md``.
 """
 from __future__ import annotations
 
@@ -27,6 +33,9 @@ GOLDEN_DIR = Path(__file__).parent / "golden"
 PHOENIX_ENDPOINT = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "http://localhost:4317")
 # Pin to the SHA that ingestion ran against — keep us decoupled from HEAD movement.
 EVAL_INDEX_SHA = os.getenv("EVAL_INDEX_SHA", "7744392")
+# ``evals-apollo11-*`` is the example index-naming pattern for this repo's
+# Apollo 11 fixture. For a different corpus, replace this constant (and the
+# matching one in ``scripts/ingest_corpus.py``) with your own prefix.
 EVAL_INDEX_NAME = f"evals-apollo11-{EVAL_INDEX_SHA}"
 
 

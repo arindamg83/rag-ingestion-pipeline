@@ -1,4 +1,9 @@
-"""Fetches Apollo 11 corpus assets, verifies SHA-256 against MANIFEST.md.
+"""Fetches the example corpus assets defined in MANIFEST.md and verifies SHA-256.
+
+This repo ships an Apollo 11 example corpus — see MANIFEST.md for the source
+URLs and expected hashes. The fetcher is corpus-agnostic: rewrite MANIFEST.md
+to point at your own URLs + hashes and this script will pull and verify them
+the same way.
 
 Run modes:
   python -m tests.evals.scripts.fetch_corpus            # download missing + verify all
