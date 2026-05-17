@@ -12,6 +12,7 @@ import logging
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
+from rag_pipeline.config import RetrievalMode
 from rag_pipeline.embedding_providers.base import EmbeddingProvider
 from rag_pipeline.llm_providers.base import BaseLLMProvider, LLMUsage
 from rag_pipeline.vector_store import SearchResult, VectorStore
@@ -65,6 +66,7 @@ class RAGOrchestrator:
         embedding_provider: EmbeddingProvider,
         vector_store: VectorStore,
         llm_provider: BaseLLMProvider,
+        retrieval_mode: RetrievalMode = "dense",
     ):
         """Initialize RAG orchestrator.
 
@@ -72,10 +74,13 @@ class RAGOrchestrator:
             embedding_provider: Provider for embedding queries.
             vector_store: Vector store for similarity search.
             llm_provider: LLM provider for generating responses.
+            retrieval_mode: ``"dense"`` (kNN only) or ``"hybrid"`` (kNN + BM25
+                fused with RRF). See ``Settings.retrieval_mode``.
         """
         self._embedding_provider = embedding_provider
         self._vector_store = vector_store
         self._llm_provider = llm_provider
+        self._retrieval_mode = retrieval_mode
 
     async def query(
         self,
@@ -201,6 +206,10 @@ class RAGOrchestrator:
             raise RuntimeError(f"Failed to embed query: {e}") from e
 
         try:
+            if self._retrieval_mode == "hybrid":
+                return await self._vector_store.search_hybrid(
+                    query_text=query, query_embedding=query_embedding, k=k
+                )
             return await self._vector_store.search(query_embedding, k=k)
         except Exception as e:
             raise RuntimeError(f"Failed to search vector store: {e}") from e
