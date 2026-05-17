@@ -98,10 +98,14 @@ class SemanticChunker(BaseChunker):
             sentences, self._provider.provider_name, operation="semantic chunking (sentence embedding)"
         )
 
-        # Single batched embed call — all sentences at once
-        embeddings: list[list[float]] = await asyncio.to_thread(
-            self._provider.embed, sentences
-        )
+        # Batch embeds in chunks of 1000 — OpenAI embeddings API caps inputs
+        # per request at 2048; 1000 leaves headroom and stays well under
+        # per-request token limits for typical sentence lengths.
+        embeddings: list[list[float]] = []
+        for start in range(0, len(sentences), 1000):
+            batch = sentences[start : start + 1000]
+            batch_vecs = await asyncio.to_thread(self._provider.embed, batch)
+            embeddings.extend(batch_vecs)
 
         vectors = np.array(embeddings, dtype=np.float32)
         norms = np.linalg.norm(vectors, axis=1, keepdims=True)
