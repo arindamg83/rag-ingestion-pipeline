@@ -18,22 +18,14 @@ from rag_pipeline.vector_store import SearchResult
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
-def mock_embedding_provider():
-    """Mock embedding provider that returns a fixed embedding vector.
+def mock_retriever():
+    """Mock retriever returning two scored results by default.
 
-    Returns a list-of-lists shaped like real providers — `embed(["q"])` returns
-    `[[...384 floats...]]`, so `result[0]` is the actual embedding.
+    The orchestrator depends on the Retriever abstraction (not on the embedding
+    provider or vector store directly), so tests inject a single mock here.
     """
-    provider = MagicMock()
-    provider.embed.return_value = [[0.1] * 384]
-    return provider
-
-
-@pytest.fixture
-def mock_vector_store():
-    """Mock vector store returning two scored results by default."""
-    store = AsyncMock()
-    store.search.return_value = [
+    retriever = AsyncMock()
+    retriever.search.return_value = [
         SearchResult(
             chunk_id="doc1-0",
             document_id="doc1",
@@ -49,7 +41,7 @@ def mock_vector_store():
             metadata={"filename": "tourism.txt", "page": 3},
         ),
     ]
-    return store
+    return retriever
 
 
 @pytest.fixture
@@ -69,10 +61,9 @@ def mock_llm_provider():
 
 
 @pytest.fixture
-def orchestrator(mock_embedding_provider, mock_vector_store, mock_llm_provider):
+def orchestrator(mock_retriever, mock_llm_provider):
     return RAGOrchestrator(
-        embedding_provider=mock_embedding_provider,
-        vector_store=mock_vector_store,
+        retriever=mock_retriever,
         llm_provider=mock_llm_provider,
     )
 
@@ -103,9 +94,9 @@ async def test_query_returns_usage_metadata(orchestrator):
     assert result.usage.model == "claude-sonnet-4-5"
 
 
-async def test_query_returns_zero_usage_when_no_results(orchestrator, mock_vector_store):
+async def test_query_returns_zero_usage_when_no_results(orchestrator, mock_retriever):
     """When no documents match, no LLM call is made — usage is zero, not None."""
-    mock_vector_store.search.return_value = []
+    mock_retriever.search.return_value = []
 
     result = await orchestrator.query("nothing matches this")
 
@@ -114,11 +105,11 @@ async def test_query_returns_zero_usage_when_no_results(orchestrator, mock_vecto
     assert result.usage.model == "claude-sonnet-4-5"
 
 
-async def test_query_passes_k_to_vector_store(orchestrator, mock_vector_store):
-    """The `k` parameter is forwarded to the vector store unchanged."""
+async def test_query_passes_k_to_retriever(orchestrator, mock_retriever):
+    """The `k` parameter is forwarded to the retriever unchanged."""
     await orchestrator.query("test", k=7)
 
-    _, kwargs = mock_vector_store.search.call_args
+    _, kwargs = mock_retriever.search.call_args
     assert kwargs["k"] == 7
 
 
@@ -176,18 +167,16 @@ async def test_query_rejects_negative_k(orchestrator):
 # query() — error handling
 # ---------------------------------------------------------------------------
 
-async def test_query_wraps_embedding_failure(orchestrator, mock_embedding_provider):
-    """Embedding errors surface as RuntimeError naming the failed step."""
-    mock_embedding_provider.embed.side_effect = ConnectionError("API unreachable")
+async def test_query_wraps_retrieval_failure(orchestrator, mock_retriever):
+    """Retriever errors surface as RuntimeError naming the failed step.
 
-    with pytest.raises(RuntimeError, match="Failed to embed query"):
-        await orchestrator.query("test")
+    The retriever encapsulates both the embedding step and the index search,
+    so any failure inside (embedding API down, OpenSearch down, RRF bug)
+    bubbles up through the same wrap-and-raise here.
+    """
+    mock_retriever.search.side_effect = ConnectionError("OpenSearch down")
 
-
-async def test_query_wraps_search_failure(orchestrator, mock_vector_store):
-    mock_vector_store.search.side_effect = Exception("OpenSearch down")
-
-    with pytest.raises(RuntimeError, match="Failed to search vector store"):
+    with pytest.raises(RuntimeError, match="Failed to retrieve from index"):
         await orchestrator.query("test")
 
 
@@ -202,8 +191,8 @@ async def test_query_wraps_llm_generation_failure(orchestrator, mock_llm_provide
 # query() — empty results
 # ---------------------------------------------------------------------------
 
-async def test_query_returns_no_results_message_when_search_empty(orchestrator, mock_vector_store):
-    mock_vector_store.search.return_value = []
+async def test_query_returns_no_results_message_when_search_empty(orchestrator, mock_retriever):
+    mock_retriever.search.return_value = []
 
     result = await orchestrator.query("nothing matches this")
 
@@ -213,10 +202,10 @@ async def test_query_returns_no_results_message_when_search_empty(orchestrator, 
 
 
 async def test_query_skips_llm_when_no_results(
-    orchestrator, mock_vector_store, mock_llm_provider
+    orchestrator, mock_retriever, mock_llm_provider
 ):
     """No results → no LLM call. Saves cost and avoids hallucinations."""
-    mock_vector_store.search.return_value = []
+    mock_retriever.search.return_value = []
 
     await orchestrator.query("nothing matches this")
 
@@ -251,10 +240,10 @@ async def test_stream_yields_prelude_then_chunks(orchestrator, mock_llm_provider
 
 
 async def test_stream_emits_no_results_message_when_search_empty(
-    orchestrator, mock_vector_store, mock_llm_provider
+    orchestrator, mock_retriever, mock_llm_provider
 ):
     """When no documents match, prelude has empty sources and a single info chunk follows."""
-    mock_vector_store.search.return_value = []
+    mock_retriever.search.return_value = []
     mock_llm_provider.stream = MagicMock()  # should not be called
 
     items = []
