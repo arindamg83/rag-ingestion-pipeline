@@ -10,6 +10,11 @@ from typing import Any
 
 from opensearchpy._async.client import AsyncOpenSearch
 
+# OpenSearch's default coordinating_bytes ceiling is ~50 MB. A 1536-dim
+# float32 vector serializes to ~15 KB of JSON, so 500 chunks per bulk
+# request stays under ~10 MB with headroom.
+_BULK_UPSERT_BATCH = 500
+
 
 @dataclass
 class ChunkVector:
@@ -139,12 +144,9 @@ class VectorStore:
         Raises:
             RuntimeError: If OpenSearch reports any item-level errors.
         """
-        # Batch upserts to stay under OpenSearch's coordinating-bytes limit
-        # (~50 MB default). A 1536-dim float32 vector serializes to ~15 KB of
-        # JSON, so 500 chunks per request keeps each call under ~10 MB.
         total = 0
-        for start in range(0, len(chunks), 500):
-            batch = chunks[start : start + 500]
+        for start in range(0, len(chunks), _BULK_UPSERT_BATCH):
+            batch = chunks[start : start + _BULK_UPSERT_BATCH]
             body: list[dict[str, Any]] = []
             for chunk in batch:
                 body.append({"index": {"_index": self._index_name, "_id": chunk.chunk_id}})
