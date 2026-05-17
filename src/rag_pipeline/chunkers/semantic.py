@@ -34,6 +34,11 @@ logger = logging.getLogger(__name__)
 
 _SENTENCE_BOUNDARY_RE = re.compile(r"(?<=[.!?])\s+")
 
+# OpenAI embeddings cap inputs per request at 2048. 1000 leaves headroom and
+# stays well under per-request token limits for typical sentence lengths.
+# Tune up only if your provider has a higher input ceiling.
+_SENTENCE_EMBED_BATCH = 1000
+
 
 class SemanticChunker(BaseChunker):
     """Groups sentences by topic coherence using embedding cosine similarity."""
@@ -98,12 +103,9 @@ class SemanticChunker(BaseChunker):
             sentences, self._provider.provider_name, operation="semantic chunking (sentence embedding)"
         )
 
-        # Batch embeds in chunks of 1000 — OpenAI embeddings API caps inputs
-        # per request at 2048; 1000 leaves headroom and stays well under
-        # per-request token limits for typical sentence lengths.
         embeddings: list[list[float]] = []
-        for start in range(0, len(sentences), 1000):
-            batch = sentences[start : start + 1000]
+        for start in range(0, len(sentences), _SENTENCE_EMBED_BATCH):
+            batch = sentences[start : start + _SENTENCE_EMBED_BATCH]
             batch_vecs = await asyncio.to_thread(self._provider.embed, batch)
             embeddings.extend(batch_vecs)
 

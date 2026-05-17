@@ -7,11 +7,11 @@ in ``qa_pairs.jsonl`` would all miss → Tier 1 collapses to ~0.
 
 This script fixes that without re-labeling by hand: for each old gold chunk,
 fetch its text from the source index and find the new chunk(s) whose text
-contains it (after whitespace normalization). If a recursive chunk straddles
-two semantic chunks, both new chunks are recorded.
+contains it (after whitespace normalization). If a source chunk straddles
+two target chunks, both new chunks are recorded.
 
 Usage:
-  python -m tests.evals.scripts.relabel_gold_for_semantic \\
+  python -m tests.evals.scripts.relabel_gold \\
       --source-index evals-apollo11-7744392 \\
       --target-index evals-apollo11-semantic-1 \\
       --out tests/evals/golden/qa_pairs_semantic.jsonl
