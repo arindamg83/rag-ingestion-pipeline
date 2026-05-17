@@ -112,10 +112,10 @@ The build phase is complete; the items below are post-build portfolio activities
 Original plan (kept for historical record):
 
 - [x] Day 9: 2-agent graph — Researcher (calls `/query`) + Synthesizer → **superseded** by 4-architecture study
-- [ ] Day 9: LangSmith tracing setup → deferred (Phoenix tracing wired through eval framework instead)
+Day 9: LangSmith tracing setup → deferred (Phoenix tracing wired through eval framework instead)
 - [x] Day 10: Add Critic agent or Router (RAG vs Tavily/Exa web search) → **Critic is part of Multi-Agent**; no Tavily/Exa, the comparison study became the deliverable instead
-- [ ] Day 11: Streamlit demo UI + Mermaid architecture diagram → deferred to portfolio phase
-- [ ] Day 11: Record Loom #2; pin GitHub repo → deferred to portfolio phase
+Day 11: Streamlit demo UI + Mermaid architecture diagram → deferred to portfolio phase
+Day 11: Record Loom #2; pin GitHub repo → deferred to portfolio phase
 
 ### Risks & Fallbacks
 
