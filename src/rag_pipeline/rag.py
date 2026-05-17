@@ -85,7 +85,7 @@ class RAGOrchestrator:
 
         Args:
             query: User's question.
-            k: Number of chunks to retrieve. Defaults to 5.
+            k: Number of chunks to retrieve. Defaults to 10.
             max_tokens: Maximum tokens for LLM response. Defaults to 1024.
 
         Returns:
@@ -157,8 +157,8 @@ class RAGOrchestrator:
 
         Args:
             query: User's question.
-            k: Number of chunks to retrieve.
-            max_tokens: Maximum tokens for LLM response.
+            k: Number of chunks to retrieve. Defaults to 10.
+            max_tokens: Maximum tokens for LLM response. Defaults to 1024.
 
         Raises:
             ValueError: If query is empty or k is invalid.

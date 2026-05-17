@@ -232,6 +232,7 @@ class VectorStore:
         self,
         query_text: str,
         k: int = 10,
+        filter: dict[str, Any] | None = None,
     ) -> list[SearchResult]:
         """Top-k chunks ranked by BM25 score against `query_text`.
 
@@ -239,11 +240,33 @@ class VectorStore:
         field. Complementary to dense `search`: BM25 prefers exact term
         matches where dense retrieval may pull topically-adjacent-but-wrong
         chunks.
+
+        Args:
+            query_text: Raw user query for BM25 keyword matching.
+            k: Number of results to return.
+            filter: Optional metadata filter (e.g., {"filename": "doc.pdf"}).
+                Mirrors `search`'s filter so HybridRetriever's two legs stay
+                in sync — otherwise filtered hybrid queries would silently
+                apply the constraint to dense results only.
         """
+        match_query: dict[str, Any] = {"match": {"text": query_text}}
+        if filter:
+            query: dict[str, Any] = {
+                "bool": {
+                    "must": [match_query],
+                    "filter": [
+                        {"term": {f"metadata.{key}": value}}
+                        for key, value in filter.items()
+                    ],
+                }
+            }
+        else:
+            query = match_query
+
         body: dict[str, Any] = {
             "size": k,
             "_source": ["chunk_id", "document_id", "text", "metadata"],
-            "query": {"match": {"text": query_text}},
+            "query": query,
         }
         response = await self._client.search(index=self._index_name, body=body)
         return [
