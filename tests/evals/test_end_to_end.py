@@ -64,7 +64,7 @@ def test_tier2_task_success(eval_app, ingested_corpus, golden_set, judge_client)
 
     with TestClient(eval_app) as client:
         for pair in pairs:
-            res = client.post("/query", json={"query": pair.question, "k": 5})
+            res = client.post("/query", json={"query": pair.question, "k": 10})
             if res.status_code != 200:
                 errors.append({"id": pair.id, "status": res.status_code})
                 continue

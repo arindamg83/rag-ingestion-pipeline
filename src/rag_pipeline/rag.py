@@ -80,7 +80,7 @@ class RAGOrchestrator:
     async def query(
         self,
         query: str,
-        k: int = 5,
+        k: int = 10,
         max_tokens: int = 1024,
     ) -> RAGResponse:
         """Answer a query using retrieval augmented generation.
@@ -145,7 +145,7 @@ class RAGOrchestrator:
     async def stream(
         self,
         query: str,
-        k: int = 5,
+        k: int = 10,
         max_tokens: int = 1024,
     ) -> AsyncIterator[RAGStreamPrelude | str]:
         """Stream a RAG response.

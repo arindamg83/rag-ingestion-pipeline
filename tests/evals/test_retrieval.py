@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from tests.evals._metrics import context_precision, hit_rate_at_k, mrr, recall_at_k
 
 REPORTS = Path(__file__).parent / "reports"
-K = 5
+K = 10
 
 
 @pytest.mark.eval_tier1
