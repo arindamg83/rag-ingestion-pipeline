@@ -36,6 +36,10 @@ def test_judge_cache_key_combines_question_and_system():
     ("no, this is unsupported.", 0),
     ("Faithful: yes", 1),
     ("verdict: no", 0),
+    # First-word preference: avoid false positives where the reason text
+    # after the verdict mentions "relevant" / "faithful" etc.
+    ("No  \nThe ANSWER does not provide any relevant information.", 0),
+    ("Yes - the answer is faithful but slightly incorrect on the date.", 1),
 ])
 def test_parse_binary_response_accepts_common_forms(text, expected):
     assert parse_binary_response(text) == expected
