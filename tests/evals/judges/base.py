@@ -22,7 +22,20 @@ def judge_cache_key(question_id: str, sys_version: str) -> str:
 
 
 def parse_binary_response(text: str) -> int:
-    """Parse an LLM judge response to 0|1. Raise ValueError on ambiguous output."""
+    """Parse an LLM judge response to 0|1. Raise ValueError on ambiguous output.
+
+    Prefer the first word — the judge prompt mandates "Yes" or "No" first,
+    so the reason text after it should not vote. Avoids false positives where
+    a "No" verdict's reason mentions "relevant" / "faithful" and the parser's
+    regex search counts that as a yes vote (real failure seen on q011).
+    """
+    stripped = text.strip()
+    if stripped:
+        first = stripped.split(None, 1)[0].rstrip(",.:;-").lower()
+        if first in {"yes", "true"}:
+            return 1
+        if first in {"no", "false"}:
+            return 0
     has_yes = bool(_YES_RE.search(text))
     has_no = bool(_NO_RE.search(text))
     if has_yes and not has_no:
