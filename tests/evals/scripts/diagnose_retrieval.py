@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -35,6 +36,10 @@ from tests.evals.golden._schema import load_qa_pairs
 from tests.evals.test_end_to_end import TaskSuccessJudge
 
 GOLDEN = Path(__file__).parent.parent / "golden" / "qa_pairs.jsonl"
+# Mirror the env-var pattern used by tests/evals/conftest.py — pinned default
+# so re-runs against the canonical eval index stay reproducible, overridable
+# via EVAL_INDEX_SHA or --index for ad-hoc runs against a different commit.
+_DEFAULT_EVAL_INDEX = f"evals-apollo11-{os.getenv('EVAL_INDEX_SHA', '7744392')}"
 
 
 def fetch_text(client: OpenSearch, index: str, chunk_id: str) -> str:
@@ -47,7 +52,7 @@ def fetch_text(client: OpenSearch, index: str, chunk_id: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--index", default="evals-apollo11-7744392")
+    ap.add_argument("--index", default=_DEFAULT_EVAL_INDEX)
     ap.add_argument("--k", type=int, default=10)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)

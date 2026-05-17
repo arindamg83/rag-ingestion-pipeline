@@ -344,3 +344,29 @@ async def test_search_handles_missing_metadata_gracefully(store, mock_client):
     results = await store.search(query_embedding, k=1)
 
     assert results[0].metadata == {}  # Should default to empty dict
+
+
+async def test_search_bm25_uses_match_query(store, mock_client):
+    """search_bm25 issues a `match` query on the analyzed text field."""
+    mock_client.search.return_value = {"hits": {"hits": []}}
+
+    await store.search_bm25("apollo descent", k=5)
+
+    body = mock_client.search.call_args.kwargs["body"]
+    assert body["query"] == {"match": {"text": "apollo descent"}}
+    assert body["size"] == 5
+
+
+async def test_search_bm25_with_metadata_filter(store, mock_client):
+    """search_bm25 mirrors search's filter handling so HybridRetriever stays consistent."""
+    mock_client.search.return_value = {"hits": {"hits": []}}
+
+    await store.search_bm25("apollo", k=5, filter={"filename": "report.pdf"})
+
+    body = mock_client.search.call_args.kwargs["body"]
+    assert "bool" in body["query"]
+    assert body["query"]["bool"]["must"] == [{"match": {"text": "apollo"}}]
+    assert any(
+        f.get("term", {}).get("metadata.filename") == "report.pdf"
+        for f in body["query"]["bool"]["filter"]
+    )
