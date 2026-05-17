@@ -252,6 +252,7 @@ def create_app(
                 embedding_provider=embedding_provider,
                 vector_store=_store,
                 llm_provider=llm_provider,
+                retrieval_mode=cfg.retrieval_mode,
             )
         yield
 
