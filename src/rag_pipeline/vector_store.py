@@ -5,7 +5,6 @@ HNSW settings, bulk indexing, and error handling. Never use LangChain's
 OpenSearchVectorSearch wrapper here.
 """
 
-import asyncio
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -227,64 +226,27 @@ class VectorStore:
             for hit in response["hits"]["hits"]
         ]
 
-    async def search_hybrid(
+    async def search_bm25(
         self,
         query_text: str,
-        query_embedding: list[float],
         k: int = 10,
     ) -> list[SearchResult]:
-        """Fuse dense kNN and BM25 keyword search via Reciprocal Rank Fusion.
+        """Top-k chunks ranked by BM25 score against `query_text`.
 
-        Dense embeddings rank by semantic similarity; BM25 ranks by exact term
-        match. RRF combines them by rank position (not raw score), avoiding the
-        normalization problem of mixing cosine similarity with BM25 scores.
-
-        Targets the failure pattern where dense retrieval grabs
-        topically-adjacent-but-wrong chunks (e.g. "steerable antenna" for
-        a question about "landing radar antenna position"). BM25 prefers the
-        chunk with the exact lexical match.
+        Uses OpenSearch's built-in BM25 similarity on the analyzed `text`
+        field. Complementary to dense `search`: BM25 prefers exact term
+        matches where dense retrieval may pull topically-adjacent-but-wrong
+        chunks.
         """
-        if len(query_embedding) != self._dims:
-            raise ValueError(
-                f"Query embedding has {len(query_embedding)} dimensions, "
-                f"but index expects {self._dims}"
-            )
-
-        candidate_size = max(2 * k, 20)
-        dense_body: dict[str, Any] = {
-            "size": candidate_size,
-            "_source": ["chunk_id", "document_id", "text", "metadata"],
-            "query": {
-                "knn": {"vector": {"vector": query_embedding, "k": candidate_size}}
-            },
-        }
-        bm25_body: dict[str, Any] = {
-            "size": candidate_size,
+        body: dict[str, Any] = {
+            "size": k,
             "_source": ["chunk_id", "document_id", "text", "metadata"],
             "query": {"match": {"text": query_text}},
         }
-
-        dense_resp, bm25_resp = await asyncio.gather(
-            self._client.search(index=self._index_name, body=dense_body),
-            self._client.search(index=self._index_name, body=bm25_body),
-        )
-
-        # Equal-weight RRF (k_const=60) — the v1.3-tuned experiment showed
-        # down-weighting BM25 (0.7/0.3) was worse than 1:1 on this corpus.
-        rrf_k = 60
-        scores: dict[str, float] = {}
-        sources: dict[str, dict[str, Any]] = {}
-        for hits in (dense_resp["hits"]["hits"], bm25_resp["hits"]["hits"]):
-            for rank, hit in enumerate(hits):
-                source = hit["_source"]
-                cid = source["chunk_id"]
-                scores[cid] = scores.get(cid, 0.0) + 1.0 / (rrf_k + rank + 1)
-                sources.setdefault(cid, source)
-
-        ranked = sorted(scores, key=lambda cid: scores[cid], reverse=True)[:k]
+        response = await self._client.search(index=self._index_name, body=body)
         return [
-            _hit_to_search_result(sources[cid], scores[cid])
-            for cid in ranked
+            _hit_to_search_result(hit["_source"], hit["_score"])
+            for hit in response["hits"]["hits"]
         ]
 
     async def health(self) -> bool:

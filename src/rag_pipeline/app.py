@@ -31,6 +31,7 @@ from rag_pipeline.agents.react import ReActAgent
 from rag_pipeline.config import ChunkerType, Settings, settings as default_settings
 from rag_pipeline.queue import LocalQueue
 from rag_pipeline.rag import RAGOrchestrator, RAGStreamPrelude
+from rag_pipeline.retrievers import build_retriever
 from rag_pipeline.vector_store import VectorStore
 
 
@@ -248,12 +249,10 @@ def create_app(
             _queue = LocalQueue(store=_store, provider=embedding_provider, chunker=chunker, settings=cfg)
         if _rag is None:
             llm_provider = LLMProviderFactory.create(cfg)
-            _rag = RAGOrchestrator(
-                embedding_provider=embedding_provider,
-                vector_store=_store,
-                llm_provider=llm_provider,
-                retrieval_mode=cfg.retrieval_mode,
+            retriever = build_retriever(
+                cfg.retrieval_mode, embedding_provider, _store
             )
+            _rag = RAGOrchestrator(retriever=retriever, llm_provider=llm_provider)
         yield
 
     app = FastAPI(title="RAG Ingestion Pipeline", lifespan=lifespan)
