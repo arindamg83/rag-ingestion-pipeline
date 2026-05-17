@@ -24,14 +24,14 @@ See `docs/SPRINT.md` for the day-by-day execution record;
 |------:|-------------|-------------------|
 | 0 | Core pipeline (FastAPI, LocalQueue, OpenSearch) | `src/rag_pipeline/{app,pipeline,vector_store}.py` |
 | 1 | Content expansion (7 loaders / 21 file extensions, 5 chunkers, 3 embedding providers) | `loaders/`, `chunkers/`, `embedding_providers/` |
-| 2 | RAG query layer (3 LLM providers, `/query`, `/query/stream`, source attribution) | `rag.py`, `llm_providers/`, `app.py:/query` |
+| 2 | RAG query layer (3 LLM providers, `/query`, `/query/stream`, source attribution; retrieval flows through `retrievers/` — Dense or Hybrid via `Settings.retrieval_mode`) | `rag.py`, `retrievers/`, `llm_providers/`, `app.py:/query` |
 | 2.1 | Hardening: factories, encapsulation fixes, typed exceptions, async unblocking, integration tests | All providers reachable; 335 unit tests + 5 integration tests |
 | 3 (Day 7 AM) | Multi-stage Dockerfile + extended docker-compose stack | `Dockerfile`, `docker-compose.yml` |
 | Eval framework | Calibrated LLM judges + Apollo 11 multimodal corpus + Tier 1/2 metrics + Phoenix tracing; 371 unit tests total (was 335) | `tests/evals/`, `docs/EVAL.md`, `docs/EVAL_BASELINE.md` |
 | Agents (4 architectures) | Multi-architecture comparison study, all production-grade. ReAct: prebuilt `create_agent` + thought→act→observe. Plan-and-Execute: planner→executor→replanner with `with_structured_output(Plan)`. Multi-Agent: Researcher→Critic→Synthesizer with critic-driven revision loop. Hierarchical: Manager classifies and dispatches to shallow/broad/deep workers. All call `/query` over HTTP, attribute end-to-end cost, and route via `/agent/query?architecture=...`. | `agents/react.py`, `agents/plan_and_execute.py`, `agents/multi_agent.py`, `agents/hierarchical.py`, `app.py:/agent/query` |
-| **Agent eval harness (n=30 study)** | Statistical comparison study run via `pytest tests/evals/test_agent_comparison.py -m eval_tier2`. Subprocess `uvicorn` fixture for real-HTTP agent dispatch, parametrized across 4 architectures × 30 human Q&A, judged with answer_relevance + task_success. Hierarchical wins ROI at $0.0169/correct (1.5× cheaper than next). 446 unit tests total. | `tests/evals/test_agent_comparison.py`, `tests/evals/conftest.py:agent_uvicorn`, `tools/agent_comparison_report.py`, `docs/AGENTS.md` "Eval Suite Results (n=30)" |
+| **Agent eval harness (n=30 study)** | Statistical comparison study run via `pytest tests/evals/test_agent_comparison.py -m eval_tier2`. Subprocess `uvicorn` fixture for real-HTTP agent dispatch, parametrized across 4 architectures × 30 human Q&A, judged with answer_relevance + task_success. Hierarchical wins ROI at $0.0169/correct (1.5× cheaper than next). 462 unit+integration tests total. | `tests/evals/test_agent_comparison.py`, `tests/evals/conftest.py:agent_uvicorn`, `tools/agent_comparison_report.py`, `docs/AGENTS.md` "Eval Suite Results (n=30)" |
 | Src/ layout refactor | All production code moved under `src/rag_pipeline/`. `queue_.py`→`queue.py`, `cost_estimation.py`→`embedding_costs.py`. Dockerfile + pyproject.toml updated; `from rag_pipeline.X` imports throughout. | `src/rag_pipeline/`, `pyproject.toml`, `Dockerfile` |
-| Documentation | `docs/AGENTS.md` (study writeup), `docs/EVAL.md` (methodology), `docs/EVAL_BASELINE.md` (baseline numbers), `docs/ONBOARDING.md` (regenerated from knowledge graph), `docs/architecture.md` (component diagrams), `docs/SPRINT.md` (historical). Knowledge graph + domain graph in `.understand-anything/`. | `docs/*.md`, `.understand-anything/*.json`, `README.md` |
+| Documentation | `docs/AGENTS.md` (study writeup), `docs/EVAL.md` (methodology), `docs/EVAL_BASELINE.md` (frozen v1.0 baseline), `docs/EVAL_EXPERIMENTS.md` (running log of post-baseline experiments), `docs/ONBOARDING.md` (regenerated from knowledge graph), `docs/architecture.md` (component diagrams), `docs/SPRINT.md` (historical). Knowledge graph + domain graph in `.understand-anything/`. | `docs/*.md`, `.understand-anything/*.json`, `README.md` |
 
 ### Explicit Deferrals (documented as "not now", not "in progress")
 
@@ -135,7 +135,7 @@ The pipeline follows a strict linear flow: **load → chunk → embed → store*
 
 **Source layout:** All production code lives under `src/rag_pipeline/`. Tests live in `tests/`. One-off dev scripts live in `scripts/`. The package is installed in editable mode via `pip install -e .` and imports use the `rag_pipeline.*` prefix (e.g., `from rag_pipeline.rag import RAGOrchestrator`).
 
-**Core modules** (all under `src/rag_pipeline/`): `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch), `config.py` (settings), `agents/` (4 LangGraph agent architectures), `embedding_costs.py` (pre-flight cost estimation for embeddings; distinct from `agents/cost.py` which handles LLM token cost accounting).
+**Core modules** (all under `src/rag_pipeline/`): `app.py` (FastAPI), `pipeline.py` (orchestration), `loaders/` (7 loaders covering 21 file extensions), `chunkers/` (5 strategies), `embedding_providers/` (3 providers), `vector_store.py` (OpenSearch — exposes `search` for dense kNN, `search_bm25` for keyword search), `retrievers/` (`Retriever` ABC + `DenseRetriever` + `HybridRetriever` with RRF fusion), `config.py` (settings), `agents/` (4 LangGraph agent architectures), `embedding_costs.py` (pre-flight cost estimation for embeddings; distinct from `agents/cost.py` which handles LLM token cost accounting).
 
 For detailed architecture, component diagrams, and design decisions, see [docs/architecture.md](docs/architecture.md).
 
@@ -150,6 +150,8 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 **Adding an LLM provider**: subclass `BaseLLMProvider` in `llm_providers/`, implement sync `generate(prompt, max_tokens) -> str`, async `stream(prompt, max_tokens) -> AsyncIterator[str]`, sync `generate_with_usage(prompt, max_tokens) -> tuple[str, LLMUsage]` (used by `/query` to surface token costs to agents), and the `provider_name`/`model` properties. Add a dispatch branch to `LLMProviderFactory.create()` in `llm_providers/__init__.py`. Catch the SDK's typed connection/API exceptions — never string-match on exception messages. Add a `Literal` value to `Settings.llm_provider` in `config.py`. Also add the model + per-1M-token pricing to `agents/cost.py:PRICING` so the comparison study can attribute costs accurately.
 
 **Adding an agent architecture**: create `agents/<name>.py` exposing a class with `async run(question: str) -> <name>Result`. The Result must expose `answer`, `iterations`, `rag_calls`, `agent_usage`, `cost_usd`, and `latency_seconds` (see `ReActResult` for the shape). Wire it into the `_run_agent` dispatch in `app.py` and add the name to the `AgentArchitecture` Literal. Reuse `build_rag_tool` from `agents/tools/rag_tool.py` for HTTP calls into `/query` — never bypass the service boundary by importing `RAGOrchestrator` directly. Use the tool-aware scripted fake LLM (see `tests/test_agents/test_react.py`) to write deterministic tests.
+
+**Adding a retriever**: subclass `Retriever` in `retrievers/`, implement `async search(query: str, k: int) -> list[SearchResult]` — encapsulating both the query embedding step (if any) and the index search. Add a `Literal` value to `RetrievalMode` in `config.py` and a dispatch branch to `build_retriever()` in `retrievers/__init__.py`. Compose `VectorStore.search` (dense kNN) and `VectorStore.search_bm25` (BM25) as primitives; if fusion is needed, see `HybridRetriever._rrf_fuse` for the Reciprocal Rank Fusion pattern. Tests go in `tests/test_retrievers.py` (mocks) + `tests/test_integration.py` (real OpenSearch).
 
 ### Key design constraints
 
@@ -178,15 +180,24 @@ For detailed architecture, component diagrams, and design decisions, see [docs/a
 - Rate limits are not handled beyond tenacity retry — if the provider 429s repeatedly, the pipeline silently drops documents
 - Always verify retry exhaustion behavior when changing embedding providers
 - `embed()` is synchronous — never call from async context without `asyncio.to_thread`
+- **OpenAI 2048-input ceiling**: `OpenAIProvider.embed` transparently batches at `_OPENAI_EMBED_BATCH_LIMIT = 2048` (module constant). `SemanticChunker.achunk` further pre-batches sentences at `_SENTENCE_EMBED_BATCH = 1000`. If a future provider raises or lowers its limit, tune the constants — they exist precisely so the ceiling lives in one place per layer.
 
 ### Vector Store / Upsert
 - Dedup key is SHA-256 of document content — if upstream changes how content is extracted, existing documents won't be re-ingested even if content changed
 - Index name encodes model name and dimensions (`embeddings-{model}-{dims}`) — switching models requires full re-ingestion and index migration
 - `bulk_upsert` raises `RuntimeError` on any item-level failure — the successful items are still committed; only the error is surfaced
+- **50 MB coordinating-bytes ceiling**: `bulk_upsert` batches at `_BULK_UPSERT_BATCH = 500` chunks per request to stay well under OpenSearch's default coordinating-bytes limit (a 1536-dim float32 vector ≈ 15 KB of JSON; 500 × 15 KB ≈ 7.5 MB)
+- `search` (dense kNN) and `search_bm25` (keyword) are primitives only — fusion logic lives in `HybridRetriever` under `retrievers/`. Both accept an optional `filter: dict | None` for metadata constraints (kept symmetric so hybrid retrieval doesn't silently filter only one side).
+
+### Retrievers (`retrievers/`)
+- `Retriever` ABC's contract is `async search(query: str, k: int) -> list[SearchResult]` — encapsulates query embedding + index search. `RAGOrchestrator` depends on this abstraction, not on `VectorStore` or `EmbeddingProvider` directly.
+- `HybridRetriever` uses equal-weight Reciprocal Rank Fusion (RRF, `k_const=60`). Do not change the weighting without re-running evals — `docs/EVAL_EXPERIMENTS.md` records what's been measured.
+- `HybridRetriever.search` oversamples candidates: `candidate_size = max(2 * k, 20)`. The floor prevents starvation at small `k`; the linear growth preserves the fusion's asymptotic property.
 
 ### Config
 - `opensearch_index` is derived from model name + dimensions when not set — a startup warning fires if you override it explicitly, bypassing the safety naming
 - `MODEL_DIMENSIONS` in config.py is the single source of truth — new models must be registered here or dimension derivation silently uses wrong values
+- `Settings.retrieval_mode: RetrievalMode = "dense"` controls which retriever `app.py` constructs. Set `RETRIEVAL_MODE=hybrid` to opt in to BM25 + dense fusion. The recommended-corpus-scale tradeoff lives in `docs/EVAL_EXPERIMENTS.md`.
 
 ### Agents (`agents/`)
 - **Agents call `/query` via HTTP — never `RAGOrchestrator` directly.** This is the production service boundary; bypassing it would also bypass the token-usage tracking that flows through the `usage` field in the `/query` response. `Settings.agent_rag_url` configures the URL (defaults to `http://localhost:8000`).

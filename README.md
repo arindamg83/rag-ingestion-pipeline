@@ -104,7 +104,8 @@ rag-ingestion-pipeline/
 │       ├── pipeline.py           # Ingestion: load → chunk → embed → store
 │       ├── rag.py                # RAG orchestrator: query → search → synthesize
 │       ├── config.py             # All env var parsing via pydantic-settings
-│       ├── vector_store.py       # OpenSearch client: index mgmt, upsert, k-NN search
+│       ├── vector_store.py       # OpenSearch client: index mgmt, upsert, dense k-NN + BM25 primitives
+│       ├── retrievers/           # Retriever abstraction: DenseRetriever + HybridRetriever (BM25 + dense, RRF fusion)
 │       ├── queue.py              # LocalQueue impl; SQS-backed worker design in PHASE-4-DESIGN.md
 │       ├── embedding_costs.py    # Embedding pre-flight cost estimation
 │       ├── loaders/              # 7 document loaders (PDF, text, JSON, Markdown, HTML, image, audio)
@@ -119,7 +120,7 @@ rag-ingestion-pipeline/
 │           ├── cost.py           # LLM pricing table + compute_cost
 │           ├── latency.py        # p50/p95/p99 helpers
 │           └── tools/rag_tool.py # LangChain tool wrapping /query over HTTP
-├── tests/                        # 447 unit tests (pytest + pytest-asyncio)
+├── tests/                        # 462 unit + integration tests (pytest + pytest-asyncio)
 │   ├── test_agents/              # Per-architecture unit tests
 │   ├── test_compare_agent_runs.py        # Tests for the leaderboard renderer
 │   ├── test_evals_conftest_helpers.py    # Tests for the eval subprocess fixture helpers
@@ -234,6 +235,7 @@ All config is via environment variables (see `.env.example`):
 |---|---|---|
 | `LLM_PROVIDER` | `anthropic` | `anthropic` \| `openai` \| `bedrock` |
 | `LLM_MODEL` | `claude-sonnet-4-5` | Model name (e.g., `gpt-4`, `claude-opus-4-7`) |
+| `RETRIEVAL_MODE` | `dense` | `dense` (kNN only) \| `hybrid` (kNN + BM25 fused with RRF). Hybrid is opt-in; see `docs/EVAL_EXPERIMENTS.md` v1.3 for the rationale. |
 | `ANTHROPIC_API_KEY` | — | Required when `LLM_PROVIDER=anthropic` |
 | `OPENAI_API_KEY` | — | Required for OpenAI embedding or LLM |
 | `AWS_REGION` | `us-east-1` | Required for Bedrock embedding or LLM |
@@ -303,7 +305,7 @@ GET /ingest/{job_id}
 POST /query
     Body: {
         "query": "What is retrieval augmented generation?",
-        "k": 5,              # number of chunks to retrieve (default: 5)
+        "k": 10,             # number of chunks to retrieve (default: 10)
         "max_tokens": 1024   # max tokens in LLM response (default: 1024)
     }
     Returns: {
@@ -321,7 +323,7 @@ POST /query
     }
 
 # Stream query response in real-time (SSE)
-GET /query/stream?query=...&k=5&max_tokens=1024
+GET /query/stream?query=...&k=10&max_tokens=1024
     Returns: text/event-stream
     Events:
         event: sources
@@ -341,7 +343,7 @@ POST /agent/query
     Body: {
         "question": "What happened during the Apollo 11 lunar landing?",
         "architecture": "react",  # react | plan-and-execute | multi-agent | hierarchical
-        "k": 5,                   # optional, retrieval count (default: 5)
+        "k": 10,                  # optional, retrieval count (default: 10)
         "max_tokens": 1024        # optional, LLM response limit (default: 1024)
     }
     Returns: {

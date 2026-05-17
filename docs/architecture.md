@@ -104,9 +104,9 @@ Three cloud provider types for text generation in the RAG query layer:
 **Key difference from embeddings**: LLM provider can be swapped per deployment via `LLM_PROVIDER` without re-ingesting the corpus. Embedding provider is fixed per deployment (vector-space constraint).
 
 ### RAG Orchestrator (`rag.py`)
-Coordinates the end-to-end RAG query flow: embed query → search → synthesize.
+Coordinates the end-to-end RAG query flow: retrieve via the configured `Retriever` → synthesize via the LLM provider.
 
-**Core class**: `RAGOrchestrator(embedding_provider, vector_store, llm_provider)`
+**Core class**: `RAGOrchestrator(retriever, llm_provider)`
 
 **Public API:**
 - `async query(query, k, max_tokens) -> RAGResponse` — returns answer + sources synchronously after generation completes.
@@ -114,32 +114,47 @@ Coordinates the end-to-end RAG query flow: embed query → search → synthesize
 
 **Query flow**:
 ```python
-async def query(self, query, k=5, max_tokens=1024) -> RAGResponse:
+async def query(self, query, k=10, max_tokens=1024) -> RAGResponse:
     self._validate(query, k)
-    sources = await self._retrieve(query, k)            # embed → search
+    sources = await self._retriever.search(query, k=k)  # encapsulates embedding + index search
     if not sources:
         return RAGResponse(answer=NO_RESULTS_MESSAGE, sources=[], ...)
     prompt = self._build_prompt(query, self._format_context(sources))
-    # Sync generate() runs in a worker thread so it never blocks the event loop.
-    answer = await asyncio.to_thread(self._llm_provider.generate, prompt, max_tokens)
-    return RAGResponse(query=query, answer=answer, sources=sources, model=...)
+    # Sync generate_with_usage() runs in a worker thread so it never blocks the event loop.
+    answer, usage = await asyncio.to_thread(
+        self._llm_provider.generate_with_usage, prompt, max_tokens
+    )
+    return RAGResponse(query=query, answer=answer, sources=sources, usage=usage, model=...)
 ```
 
 **Empty-result short-circuit**: If retrieval returns nothing, the orchestrator skips the LLM call entirely — saves cost, avoids hallucination, and yields a fixed `NO_RESULTS_MESSAGE`.
 
 **Source attribution**: All responses (and the streaming prelude) include retrieved chunks with scores and metadata, enabling citation verification and retrieval-quality debugging.
 
+### Retrievers (`retrievers/`)
+Encapsulates *how* relevant chunks are found for a query. The orchestrator depends on the `Retriever` abstraction, so swapping strategies (dense, hybrid, future rerank) does not touch orchestration or generation code.
+
+**Public surface:**
+- `Retriever` ABC — `async search(query: str, k: int) -> list[SearchResult]`
+- `DenseRetriever(embedding_provider, vector_store)` — embeds the query, calls `vector_store.search` (HNSW kNN).
+- `HybridRetriever(embedding_provider, vector_store)` — fans out to `vector_store.search` (dense, top-`2k`) AND `vector_store.search_bm25` (BM25, top-`2k`) in parallel via `asyncio.gather`, fuses with equal-weight Reciprocal Rank Fusion (`k_const=60`). Returns top-`k`.
+- `build_retriever(mode, embedding_provider, vector_store)` — factory dispatched on `Settings.retrieval_mode` (`"dense"` | `"hybrid"`).
+
+Hybrid is opt-in (default is dense). See `docs/EVAL_EXPERIMENTS.md` for the empirical tradeoff against corpus scale.
+
 ### Vector Store (`vector_store.py`)
 - **OpenSearch client**: Async aiohttp-based
 - **Index management**: Auto-creates index with HNSW settings
 - **Index naming**: `embeddings-{model}-{dimensions}` (derived from embedding model)
 - **Operations**:
-  - `document_exists()` - Check if SHA-256 exists (ingestion)
-  - `bulk_upsert()` - Insert chunk vectors with metadata (ingestion)
-  - `search()` - k-NN similarity search with optional metadata filtering (Phase 2)
+  - `document_exists()` — Check if SHA-256 exists (ingestion)
+  - `bulk_upsert()` — Insert chunk vectors with metadata (ingestion). Batches at `_BULK_UPSERT_BATCH=500` to stay under OpenSearch's coordinating-bytes ceiling.
+  - `search(query_embedding, k, filter=None)` — k-NN similarity search (dense). Optional metadata filter.
+  - `search_bm25(query_text, k, filter=None)` — BM25 keyword search on the analyzed `text` field. Mirror of `search`'s filter argument so `HybridRetriever`'s two legs stay consistent.
 - **Data types**:
-  - `ChunkVector` - Document chunk with embedding (for ingestion)
-  - `SearchResult` - Query result with score + metadata (Phase 2)
+  - `ChunkVector` — Document chunk with embedding (for ingestion)
+  - `SearchResult` — Query result with score + metadata
+- **Note**: Fusion logic for hybrid retrieval lives in `retrievers/hybrid.py`, NOT in `VectorStore`. The store exposes single-strategy primitives only.
 
 ### Config (`config.py`)
 - **Pydantic Settings**: Type-safe env var management
@@ -149,6 +164,7 @@ async def query(self, query, k=5, max_tokens=1024) -> RAGResponse:
 - **Phase 2 additions**:
   - `llm_provider`: anthropic | openai | bedrock (default: anthropic)
   - `llm_model`: Model identifier (default: claude-sonnet-4-5)
+  - `retrieval_mode`: `RetrievalMode` literal (`"dense"` | `"hybrid"`, default: `"dense"`)
   - `anthropic_api_key`, `openai_api_key`: Provider credentials
 
 ---
@@ -554,6 +570,8 @@ classDiagram
         +ensure_index()
         +document_exists(doc_id) bool
         +bulk_upsert(chunks) int
+        +search(embedding, k, filter) list[SearchResult]
+        +search_bm25(query_text, k, filter) list[SearchResult]
         +health() bool
     }
 
@@ -566,6 +584,29 @@ classDiagram
     }
 
     VectorStore --> ChunkVector : stores
+
+    class Retriever {
+        <<abstract>>
+        +search(query: str, k: int) list[SearchResult]*
+    }
+    class DenseRetriever {
+        -embedding_provider: EmbeddingProvider
+        -vector_store: VectorStore
+        +search(query, k) list[SearchResult]
+    }
+    class HybridRetriever {
+        -embedding_provider: EmbeddingProvider
+        -vector_store: VectorStore
+        +search(query, k) list[SearchResult]
+        note: dense + BM25 in parallel, fused via RRF
+    }
+
+    Retriever <|-- DenseRetriever
+    Retriever <|-- HybridRetriever
+    DenseRetriever --> EmbeddingProvider : embeds query
+    DenseRetriever --> VectorStore : search
+    HybridRetriever --> EmbeddingProvider : embeds query
+    HybridRetriever --> VectorStore : search + search_bm25
 
     class LocalQueue {
         -_jobs: dict[str, JobResult]
@@ -599,6 +640,8 @@ graph LR
     app["app.py\nFastAPI entry"] --> queue["queue.py"]
     app --> config["config.py\nSettings"]
     app --> vector_store["vector_store.py"]
+    app --> rag["rag.py\nRAGOrchestrator"]
+    app --> retrievers["retrievers/\nDense + Hybrid"]
     app --> agents["agents/\n4 LangGraph architectures"]
 
     queue --> pipeline["pipeline.py"]
@@ -607,6 +650,10 @@ graph LR
     pipeline --> embedding_costs["embedding_costs.py"]
     pipeline --> chunkers_base["chunkers/base.py"]
     pipeline --> providers_base["embedding_providers/base.py"]
+
+    rag --> retrievers
+    retrievers --> vector_store
+    retrievers --> providers_base
 
     chunkers_fixed["chunkers/fixed.py"] --> chunkers_base
     chunkers_recursive["chunkers/recursive.py"] --> chunkers_base
@@ -622,11 +669,13 @@ graph LR
     providers_bedrock["embedding_providers/bedrock_provider.py"] --> providers_base
 
     config -.->|MODEL_DIMENSIONS| vector_store
+    config -.->|retrieval_mode| retrievers
     config -.->|settings singleton| app
 
     style chunkers_recursive fill:#d4edda,stroke:#28a745
     style config fill:#fff3cd,stroke:#ffc107
     style pipeline fill:#cce5ff,stroke:#004085
+    style retrievers fill:#e8f0ff,stroke:#0066cc
 ```
 
 > **Legend:** Green = default strategy, Yellow = single source of truth for config, Blue = core orchestrator

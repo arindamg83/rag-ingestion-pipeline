@@ -29,13 +29,15 @@ We use the six-metric taxonomy popularised by Jason Liu:
 
 | Tier | Metric | What it asks | Computed by |
 |---|---|---|---|
-| 1 | hit_rate@5 | Did any gold chunk appear in top-5? | deterministic |
-| 1 | recall@5 | What fraction of gold chunks made top-5? | deterministic |
+| 1 | hit_rate@k | Did any gold chunk appear in top-k? | deterministic |
+| 1 | recall@k | What fraction of gold chunks made top-k? | deterministic |
 | 1 | MRR | How highly ranked was the first gold chunk? | deterministic |
 | 1 | context_precision | Average precision over positions of gold chunks | deterministic |
 | 2 | faithfulness | Is the answer grounded in retrieved context? | LLM judge (binary) |
 | 2 | answer_relevance | Does the answer address the question? | LLM judge (binary) |
 | 2 | task_success | Does the answer convey the same facts as ground truth? | LLM judge (binary) |
+
+`k` is configurable; the suite defaults to `k=10` to match the `/query` Pydantic default. Override by editing `K` in `tests/evals/test_retrieval.py`.
 
 ## Corpus
 
@@ -141,10 +143,31 @@ The gap between `faithfulness` and `task_success` is the most useful diagnostic:
   is leaning on training data (long-term risk; tighten prompts to abstain
   when context is weak).
 
+### Per-question diagnosis — A/B/C/D bucketing
+
+The aggregate Tier 1/2 numbers can hide a measurement artifact: when the corpus has multiple chunks that support an answer, the human labeler picks one as `gold_chunk_ids` but the system may retrieve a different valid one — that counts as a Tier 1 "miss" even though the answer is correct.
+
+`tests/evals/scripts/diagnose_retrieval.py` re-runs each gold-tagged question through `/query` + the task_success judge and buckets each into:
+
+- **A** — gold retrieved + answer correct (system works)
+- **B** — gold retrieved + answer wrong (generation issue)
+- **C** — gold MISSED but answer correct (gold labels are narrower than the corpus)
+- **D** — gold missed + answer wrong (real retrieval failure)
+
+`(A + C) / n` is the effective retrieval coverage; `(A + B) / n` is what `hit_rate@k` reports. The gap is the C bucket. Inspect C cases to validate gold labeling; inspect D cases to find real retrieval gaps.
+
+## Retrieval modes
+
+`/query` retrieval is pluggable via `Settings.retrieval_mode`:
+
+- `dense` (default) — embed query + HNSW kNN against OpenSearch
+- `hybrid` — dense kNN + BM25 in parallel, fused with equal-weight Reciprocal Rank Fusion
+
+Enable hybrid with `RETRIEVAL_MODE=hybrid`. The empirical tradeoff (when hybrid pays off vs. when it adds noise) is recorded in [`EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md).
+
 ## Baseline
 
-See [`docs/EVAL_BASELINE.md`](EVAL_BASELINE.md) for the numbers from the
-first end-to-end run.
+See [`docs/EVAL_BASELINE.md`](EVAL_BASELINE.md) for the frozen v1.0 numbers, and [`docs/EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md) for the running log of every experiment that built on top.
 
 ## Adding new Q&A pairs
 

@@ -42,7 +42,7 @@
 ```bash
 pytest tests/ -v
 ```
-**Expected:** 371 passed, 11 deselected (5 integration + 6 eval-marker tests, see Option 4 for evals). No failures.
+**Expected:** 462 passed, 6 deselected (eval-marker tests; see Option 4 for evals). No failures. Integration tests are included in the default run; they auto-skip if OpenSearch is unreachable rather than failing.
 
 ### Option 1b: Integration Tests (Real OpenSearch + real embedding model)
 ```bash
@@ -52,7 +52,7 @@ docker-compose up -d
 # Run integration tests — uses real LocalProvider + real VectorStore
 pytest tests/ -m integration -v
 ```
-**Expected:** 5 passed (or 5 skipped if OpenSearch is unreachable —
+**Expected:** 6 passed (or 6 skipped if OpenSearch is unreachable —
 integration tests never fail a run because of missing services).
 
 These tests catch what mocked unit tests cannot: dimension mismatches between
@@ -83,10 +83,10 @@ end-to-end RAG flow with the LLM mocked but everything else live.
    # RAG query
    curl -sX POST http://localhost:8000/query \
      -H "Content-Type: application/json" \
-     -d '{"query": "your question here", "k": 5}' | jq
+     -d '{"query": "your question here", "k": 10}' | jq
 
    # Streaming
-   curl -N "http://localhost:8000/query/stream?query=your+question&k=5"
+   curl -N "http://localhost:8000/query/stream?query=your+question&k=10"
    ```
 
 This exercises: health check, document ingestion (load → chunk → embed → store), job polling, RAG synchronous query, streaming SSE, and source attribution.
