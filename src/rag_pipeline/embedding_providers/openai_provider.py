@@ -47,5 +47,10 @@ class OpenAIProvider(EmbeddingProvider):
         if not texts:
             raise ValueError("texts must not be empty")
 
-        response = self._client.embeddings.create(input=texts, model=self._model)
-        return [item.embedding for item in response.data]
+        # OpenAI embeddings cap inputs per request at 2048 — split larger calls.
+        embeddings: list[list[float]] = []
+        for start in range(0, len(texts), 2048):
+            batch = texts[start : start + 2048]
+            response = self._client.embeddings.create(input=batch, model=self._model)
+            embeddings.extend(item.embedding for item in response.data)
+        return embeddings

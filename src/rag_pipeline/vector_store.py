@@ -128,28 +128,35 @@ class VectorStore:
         Raises:
             RuntimeError: If OpenSearch reports any item-level errors.
         """
-        body: list[dict[str, Any]] = []
-        for chunk in chunks:
-            body.append({"index": {"_index": self._index_name, "_id": chunk.chunk_id}})
-            body.append({
-                "chunk_id": chunk.chunk_id,
-                "document_id": chunk.document_id,
-                "text": chunk.text,
-                "vector": chunk.vector,
-                "metadata": chunk.metadata,
-            })
+        # Batch upserts to stay under OpenSearch's coordinating-bytes limit
+        # (~50 MB default). A 1536-dim float32 vector serializes to ~15 KB of
+        # JSON, so 500 chunks per request keeps each call under ~10 MB.
+        total = 0
+        for start in range(0, len(chunks), 500):
+            batch = chunks[start : start + 500]
+            body: list[dict[str, Any]] = []
+            for chunk in batch:
+                body.append({"index": {"_index": self._index_name, "_id": chunk.chunk_id}})
+                body.append({
+                    "chunk_id": chunk.chunk_id,
+                    "document_id": chunk.document_id,
+                    "text": chunk.text,
+                    "vector": chunk.vector,
+                    "metadata": chunk.metadata,
+                })
 
-        response = await self._client.bulk(body=body)
+            response = await self._client.bulk(body=body)
 
-        if response["errors"]:
-            failed = [
-                item["index"]
-                for item in response["items"]
-                if "error" in item.get("index", {})
-            ]
-            raise RuntimeError(f"bulk upsert failed for {len(failed)} item(s): {failed}")
+            if response["errors"]:
+                failed = [
+                    item["index"]
+                    for item in response["items"]
+                    if "error" in item.get("index", {})
+                ]
+                raise RuntimeError(f"bulk upsert failed for {len(failed)} item(s): {failed}")
+            total += len(batch)
 
-        return len(chunks)
+        return total
 
     async def search(
         self,
