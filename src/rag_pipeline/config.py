@@ -18,6 +18,7 @@ EmbeddingProviderType = Literal["openai", "bedrock", "local"]
 ChunkerType = Literal["fixed", "recursive", "sentence", "structured", "semantic"]
 QueueType = Literal["sqs", "local"]
 LoaderType = Literal["auto", "pdf", "text", "json", "markdown", "web"]
+RetrievalMode = Literal["dense", "hybrid"]
 
 # Canonical dimensions for every supported model.
 # Used to derive the OpenSearch index name when OPENSEARCH_INDEX is not set.
@@ -70,6 +71,9 @@ class Settings(BaseSettings):
     # OpenSearch
     opensearch_url: str = "http://localhost:9200"
     opensearch_index: str | None = None  # derived from model dimensions if not set
+
+    # Retrieval: "dense" = kNN only; "hybrid" = dense + BM25 fused with RRF.
+    retrieval_mode: RetrievalMode = "dense"
 
     # Queue
     queue_type: QueueType = "local"

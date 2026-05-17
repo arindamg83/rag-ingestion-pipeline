@@ -10,6 +10,11 @@ from typing import Any
 
 from opensearchpy._async.client import AsyncOpenSearch
 
+# OpenSearch's default coordinating_bytes ceiling is ~50 MB. A 1536-dim
+# float32 vector serializes to ~15 KB of JSON, so 500 chunks per bulk
+# request stays under ~10 MB with headroom.
+_BULK_UPSERT_BATCH = 500
+
 
 @dataclass
 class ChunkVector:
@@ -47,6 +52,17 @@ class SearchResult:
     text: str
     score: float
     metadata: dict[str, Any] = field(default_factory=dict)
+
+
+def _hit_to_search_result(source: dict[str, Any], score: float) -> SearchResult:
+    """Unpack an OpenSearch `_source` dict + score into a SearchResult."""
+    return SearchResult(
+        chunk_id=source["chunk_id"],
+        document_id=source["document_id"],
+        text=source["text"],
+        score=score,
+        metadata=source.get("metadata", {}),
+    )
 
 
 class VectorStore:
@@ -128,28 +144,32 @@ class VectorStore:
         Raises:
             RuntimeError: If OpenSearch reports any item-level errors.
         """
-        body: list[dict[str, Any]] = []
-        for chunk in chunks:
-            body.append({"index": {"_index": self._index_name, "_id": chunk.chunk_id}})
-            body.append({
-                "chunk_id": chunk.chunk_id,
-                "document_id": chunk.document_id,
-                "text": chunk.text,
-                "vector": chunk.vector,
-                "metadata": chunk.metadata,
-            })
+        total = 0
+        for start in range(0, len(chunks), _BULK_UPSERT_BATCH):
+            batch = chunks[start : start + _BULK_UPSERT_BATCH]
+            body: list[dict[str, Any]] = []
+            for chunk in batch:
+                body.append({"index": {"_index": self._index_name, "_id": chunk.chunk_id}})
+                body.append({
+                    "chunk_id": chunk.chunk_id,
+                    "document_id": chunk.document_id,
+                    "text": chunk.text,
+                    "vector": chunk.vector,
+                    "metadata": chunk.metadata,
+                })
 
-        response = await self._client.bulk(body=body)
+            response = await self._client.bulk(body=body)
 
-        if response["errors"]:
-            failed = [
-                item["index"]
-                for item in response["items"]
-                if "error" in item.get("index", {})
-            ]
-            raise RuntimeError(f"bulk upsert failed for {len(failed)} item(s): {failed}")
+            if response["errors"]:
+                failed = [
+                    item["index"]
+                    for item in response["items"]
+                    if "error" in item.get("index", {})
+                ]
+                raise RuntimeError(f"bulk upsert failed for {len(failed)} item(s): {failed}")
+            total += len(batch)
 
-        return len(chunks)
+        return total
 
     async def search(
         self,
@@ -203,21 +223,56 @@ class VectorStore:
             }
 
         response = await self._client.search(index=self._index_name, body=body)
+        return [
+            _hit_to_search_result(hit["_source"], hit["_score"])
+            for hit in response["hits"]["hits"]
+        ]
 
-        results = []
-        for hit in response["hits"]["hits"]:
-            source = hit["_source"]
-            results.append(
-                SearchResult(
-                    chunk_id=source["chunk_id"],
-                    document_id=source["document_id"],
-                    text=source["text"],
-                    score=hit["_score"],
-                    metadata=source.get("metadata", {}),
-                )
-            )
+    async def search_bm25(
+        self,
+        query_text: str,
+        k: int = 10,
+        filter: dict[str, Any] | None = None,
+    ) -> list[SearchResult]:
+        """Top-k chunks ranked by BM25 score against `query_text`.
 
-        return results
+        Uses OpenSearch's built-in BM25 similarity on the analyzed `text`
+        field. Complementary to dense `search`: BM25 prefers exact term
+        matches where dense retrieval may pull topically-adjacent-but-wrong
+        chunks.
+
+        Args:
+            query_text: Raw user query for BM25 keyword matching.
+            k: Number of results to return.
+            filter: Optional metadata filter (e.g., {"filename": "doc.pdf"}).
+                Mirrors `search`'s filter so HybridRetriever's two legs stay
+                in sync — otherwise filtered hybrid queries would silently
+                apply the constraint to dense results only.
+        """
+        match_query: dict[str, Any] = {"match": {"text": query_text}}
+        if filter:
+            query: dict[str, Any] = {
+                "bool": {
+                    "must": [match_query],
+                    "filter": [
+                        {"term": {f"metadata.{key}": value}}
+                        for key, value in filter.items()
+                    ],
+                }
+            }
+        else:
+            query = match_query
+
+        body: dict[str, Any] = {
+            "size": k,
+            "_source": ["chunk_id", "document_id", "text", "metadata"],
+            "query": query,
+        }
+        response = await self._client.search(index=self._index_name, body=body)
+        return [
+            _hit_to_search_result(hit["_source"], hit["_score"])
+            for hit in response["hits"]["hits"]
+        ]
 
     async def health(self) -> bool:
         """Return True if OpenSearch is reachable, False otherwise."""

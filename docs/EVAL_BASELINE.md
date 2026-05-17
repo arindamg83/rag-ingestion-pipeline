@@ -16,7 +16,7 @@
 - faithfulness: **1.000** (25/25 agreement)
 - answer_relevance: **0.920** (23/25 agreement)
 
-Both clear Hamel Husain's 0.90 bar; the suite is allowed to run.
+If clear of the 0.90 bar; the suite is allowed to run.
 
 ## Metrics
 
@@ -62,6 +62,8 @@ Ordered by expected impact-per-effort:
 5. **Tighten the answer-relevance judge prompt.** Re-calibrate against the cal046/cal049 patterns.
 
 Phase 4 thinking explicitly defers to v2 — these are baseline-improvement experiments, not infrastructure work.
+
+→ Outcomes of these and later experiments are tracked in [`EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md).
 
 ## Thresholds
 
@@ -121,3 +123,10 @@ python -m tests.evals.scripts.ingest_corpus  # if eval index is empty
 pytest tests/evals/test_agent_comparison.py -m eval_tier2
 python tools/agent_comparison_report.py tests/evals/reports/agent-*.json
 ```
+
+---
+
+# Post-baseline experiments
+
+See [`EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md) for the running log of v1.1, v1.2, v1.3, the A/B/C/D retrieval diagnostic, and documented-but-deferred future experiments.
+

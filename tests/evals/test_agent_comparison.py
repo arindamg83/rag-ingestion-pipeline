@@ -34,6 +34,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from openai import OpenAIError
 
 from tests.evals.judges.answer_relevance import AnswerRelevanceJudge
 from tests.evals.test_end_to_end import TaskSuccessJudge
@@ -103,17 +104,20 @@ def test_agent_comparison(
             body = res.json()
             answer = body["answer"]
 
-            # Judges — capture both label and whether the parse failed
+            # Judges — record errors per-question rather than aborting the run.
+            # OpenAIError covers transient issues (rate limit, connection, 5xx)
+            # that have crashed long evals in the past; ValueError covers
+            # parser failures on ambiguous judge output.
             try:
                 rel_label = rel_judge.judge(question=pair.question, answer=answer).label
-            except ValueError as e:
+            except (ValueError, OpenAIError) as e:
                 rel_label = None
                 errors.append({"id": pair.id, "metric": "answer_relevance", "error": str(e)})
             try:
                 task_label = task_judge.judge(
                     question=pair.question, ground_truth=pair.ground_truth, answer=answer
                 ).label
-            except ValueError as e:
+            except (ValueError, OpenAIError) as e:
                 task_label = None
                 errors.append({"id": pair.id, "metric": "task_success", "error": str(e)})
 

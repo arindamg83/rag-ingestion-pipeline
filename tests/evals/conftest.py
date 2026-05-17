@@ -37,6 +37,9 @@ EVAL_INDEX_SHA = os.getenv("EVAL_INDEX_SHA", "7744392")
 # Apollo 11 fixture. For a different corpus, replace this constant (and the
 # matching one in ``scripts/ingest_corpus.py``) with your own prefix.
 EVAL_INDEX_NAME = f"evals-apollo11-{EVAL_INDEX_SHA}"
+# Override the golden file when running experiments against a re-chunked index
+# whose chunk_ids no longer match the original recursive-chunker IDs.
+EVAL_GOLDEN_FILE = os.getenv("EVAL_GOLDEN_FILE", "qa_pairs.jsonl")
 
 
 @pytest.fixture(scope="session")
@@ -106,7 +109,7 @@ def ingested_corpus(eval_settings):
 @pytest.fixture(scope="session")
 def golden_set():
     """The 200 Q&A pairs loaded once per session."""
-    return load_qa_pairs(GOLDEN_DIR / "qa_pairs.jsonl")
+    return load_qa_pairs(GOLDEN_DIR / EVAL_GOLDEN_FILE)
 
 
 @pytest.fixture(scope="session")

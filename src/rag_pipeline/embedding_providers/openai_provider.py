@@ -6,6 +6,10 @@ from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_excep
 from rag_pipeline.config import settings
 from rag_pipeline.embedding_providers.base import EmbeddingProvider
 
+# OpenAI embeddings API caps inputs per request at 2048. Larger calls are
+# transparently split into ceil(N / 2048) sequential requests.
+_OPENAI_EMBED_BATCH_LIMIT = 2048
+
 
 class OpenAIProvider(EmbeddingProvider):
     """Generates embeddings via OpenAI's API.
@@ -47,5 +51,9 @@ class OpenAIProvider(EmbeddingProvider):
         if not texts:
             raise ValueError("texts must not be empty")
 
-        response = self._client.embeddings.create(input=texts, model=self._model)
-        return [item.embedding for item in response.data]
+        embeddings: list[list[float]] = []
+        for start in range(0, len(texts), _OPENAI_EMBED_BATCH_LIMIT):
+            batch = texts[start : start + _OPENAI_EMBED_BATCH_LIMIT]
+            response = self._client.embeddings.create(input=batch, model=self._model)
+            embeddings.extend(item.embedding for item in response.data)
+        return embeddings

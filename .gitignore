@@ -36,6 +36,9 @@ docs/DEMO-GUIDE.md
 # Human-facing methodology lives in docs/EVAL.md and similar, not here.
 docs/superpowers/
 
+# Loom recording scripts (working documents for video prep, not repo docs)
+docs/loom-scripts/
+
 # Eval framework: report artifacts are run-specific, never committed.
 tests/evals/reports/*
 !tests/evals/reports/.gitkeep

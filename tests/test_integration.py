@@ -153,13 +153,19 @@ async def test_rag_orchestrator_end_to_end(vector_store, embedding_provider):
     await vector_store._client.indices.refresh(index=vector_store._index_name)
 
     # Mock LLM — verify it receives the retrieved context, then return a canned answer.
+    from rag_pipeline.llm_providers.base import LLMUsage
+
     llm = MagicMock()
     llm.model = "test-llm"
-    llm.generate.return_value = "Water boils at 100°C [1]."
+    llm.generate_with_usage.return_value = (
+        "Water boils at 100°C [1].",
+        LLMUsage(tokens_input=50, tokens_output=10, model="test-llm"),
+    )
+
+    from rag_pipeline.retrievers.dense import DenseRetriever
 
     rag = RAGOrchestrator(
-        embedding_provider=embedding_provider,
-        vector_store=vector_store,
+        retriever=DenseRetriever(embedding_provider, vector_store),
         llm_provider=llm,
     )
 
@@ -169,7 +175,7 @@ async def test_rag_orchestrator_end_to_end(vector_store, embedding_provider):
     assert len(response.sources) == 1
     assert response.sources[0].document_id == "phys"
     # The LLM saw the actual retrieved text in its prompt — not a mock placeholder.
-    prompt_arg = llm.generate.call_args[0][0]
+    prompt_arg = llm.generate_with_usage.call_args[0][0]
     assert "boiling point of water" in prompt_arg.lower()
 
 
@@ -187,9 +193,10 @@ async def test_rag_query_returns_no_results_message_for_empty_index(
     llm = MagicMock()
     llm.model = "test-llm"
 
+    from rag_pipeline.retrievers.dense import DenseRetriever
+
     rag = RAGOrchestrator(
-        embedding_provider=embedding_provider,
-        vector_store=vector_store,
+        retriever=DenseRetriever(embedding_provider, vector_store),
         llm_provider=llm,
     )
 
@@ -271,9 +278,10 @@ async def test_rag_stream_yields_prelude_then_content(vector_store, embedding_pr
             for word in ["Mount", " Everest", " is", " tall."]:
                 yield word
 
+    from rag_pipeline.retrievers.dense import DenseRetriever
+
     rag = RAGOrchestrator(
-        embedding_provider=embedding_provider,
-        vector_store=vector_store,
+        retriever=DenseRetriever(embedding_provider, vector_store),
         llm_provider=StubLLM(),
     )
 
@@ -282,3 +290,55 @@ async def test_rag_stream_yields_prelude_then_content(vector_store, embedding_pr
     assert isinstance(items[0], RAGStreamPrelude)
     assert items[0].sources[0].document_id == "geo"
     assert items[1:] == ["Mount", " Everest", " is", " tall."]
+
+
+# ---------------------------------------------------------------------------
+# Test 6: HybridRetriever against real OpenSearch (BM25 + dense + RRF)
+# ---------------------------------------------------------------------------
+
+async def test_hybrid_retriever_against_real_index(vector_store, embedding_provider):
+    """End-to-end: ingest several chunks, run HybridRetriever, assert it merges
+    BM25 + dense hits.
+
+    Defends against OpenSearch query-syntax drift: if the bool/should/
+    match_phrase contract or the analyzed `text` field changes, this test
+    catches it where unit tests with mocks cannot.
+    """
+    from rag_pipeline.retrievers.hybrid import HybridRetriever
+    from rag_pipeline.vector_store import ChunkVector
+
+    # Three chunks: one a clear exact-term match for "BM25", one semantically
+    # near "vector search", and one unrelated. BM25 should surface the first;
+    # dense should surface the second; hybrid should produce a useful union.
+    chunks = [
+        ("bm25-0", "BM25 is a sparse keyword retrieval algorithm using TF-IDF."),
+        ("dense-0", "Embedding vectors enable similarity search across documents."),
+        ("unrel-0", "Quokkas are small marsupials native to Western Australia."),
+    ]
+    vectors = embedding_provider.embed([c[1] for c in chunks])
+    await vector_store.bulk_upsert(
+        [
+            ChunkVector(
+                chunk_id=cid,
+                document_id=cid.split("-")[0],
+                text=text,
+                vector=vec,
+                metadata={},
+            )
+            for (cid, text), vec in zip(chunks, vectors)
+        ]
+    )
+    await vector_store._client.indices.refresh(index=vector_store._index_name)
+
+    retriever = HybridRetriever(embedding_provider, vector_store)
+    results = await retriever.search("BM25 keyword search algorithm", k=3)
+
+    ids = [r.chunk_id for r in results]
+    # bm25-0 is the exact-term match and must appear (the property dense alone
+    # would not guarantee on a corpus this small).
+    assert "bm25-0" in ids
+    # Unrelated content must NOT lead.
+    assert ids[0] != "unrel-0"
+    # All returned scores are fused RRF scores (small positive numbers).
+    for r in results:
+        assert 0 < r.score < 1

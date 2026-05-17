@@ -178,14 +178,14 @@ async def test_query_calls_rag_orchestrator(client, mock_rag_orchestrator):
 
 
 async def test_query_uses_default_k_value(client, mock_rag_orchestrator):
-    """Endpoint should use k=5 as default if not provided."""
+    """Endpoint should use k=10 as default if not provided."""
     await client.post(
         "/query",
         json={"query": "What is Paris?"},
     )
 
     call_kwargs = mock_rag_orchestrator.query.call_args[1]
-    assert call_kwargs["k"] == 5
+    assert call_kwargs["k"] == 10
 
 
 async def test_query_uses_default_max_tokens(client, mock_rag_orchestrator):

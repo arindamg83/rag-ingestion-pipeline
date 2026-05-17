@@ -31,6 +31,7 @@ from rag_pipeline.agents.react import ReActAgent
 from rag_pipeline.config import ChunkerType, Settings, settings as default_settings
 from rag_pipeline.queue import LocalQueue
 from rag_pipeline.rag import RAGOrchestrator, RAGStreamPrelude
+from rag_pipeline.retrievers import build_retriever
 from rag_pipeline.vector_store import VectorStore
 
 
@@ -45,7 +46,7 @@ class QueryRequest(BaseModel):
     """Request body for POST /query."""
 
     query: str = Field(..., min_length=1, description="User's question")
-    k: int = Field(5, ge=1, le=20, description="Number of chunks to retrieve")
+    k: int = Field(10, ge=1, le=20, description="Number of chunks to retrieve")
     max_tokens: int = Field(1024, ge=1, le=4096, description="Max tokens for LLM response")
 
 
@@ -248,11 +249,10 @@ def create_app(
             _queue = LocalQueue(store=_store, provider=embedding_provider, chunker=chunker, settings=cfg)
         if _rag is None:
             llm_provider = LLMProviderFactory.create(cfg)
-            _rag = RAGOrchestrator(
-                embedding_provider=embedding_provider,
-                vector_store=_store,
-                llm_provider=llm_provider,
+            retriever = build_retriever(
+                cfg.retrieval_mode, embedding_provider, _store
             )
+            _rag = RAGOrchestrator(retriever=retriever, llm_provider=llm_provider)
         yield
 
     app = FastAPI(title="RAG Ingestion Pipeline", lifespan=lifespan)
@@ -373,7 +373,7 @@ def create_app(
     @app.get("/query/stream")
     async def query_stream(
         query: str = Query(..., min_length=1, description="User's question"),
-        k: int = Query(5, ge=1, le=20, description="Number of chunks to retrieve"),
+        k: int = Query(10, ge=1, le=20, description="Number of chunks to retrieve"),
         max_tokens: int = Query(1024, ge=1, le=4096, description="Max tokens for LLM response"),
     ) -> StreamingResponse:
         """Stream a RAG query response using Server-Sent Events.

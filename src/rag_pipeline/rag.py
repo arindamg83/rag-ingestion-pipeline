@@ -12,9 +12,9 @@ import logging
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
-from rag_pipeline.embedding_providers.base import EmbeddingProvider
 from rag_pipeline.llm_providers.base import BaseLLMProvider, LLMUsage
-from rag_pipeline.vector_store import SearchResult, VectorStore
+from rag_pipeline.retrievers.base import Retriever
+from rag_pipeline.vector_store import SearchResult
 
 logger = logging.getLogger(__name__)
 
@@ -62,32 +62,30 @@ class RAGOrchestrator:
 
     def __init__(
         self,
-        embedding_provider: EmbeddingProvider,
-        vector_store: VectorStore,
+        retriever: Retriever,
         llm_provider: BaseLLMProvider,
     ):
         """Initialize RAG orchestrator.
 
         Args:
-            embedding_provider: Provider for embedding queries.
-            vector_store: Vector store for similarity search.
+            retriever: Retrieval strategy (Dense, Hybrid, future Rerank…).
+                Encapsulates query embedding + index search.
             llm_provider: LLM provider for generating responses.
         """
-        self._embedding_provider = embedding_provider
-        self._vector_store = vector_store
+        self._retriever = retriever
         self._llm_provider = llm_provider
 
     async def query(
         self,
         query: str,
-        k: int = 5,
+        k: int = 10,
         max_tokens: int = 1024,
     ) -> RAGResponse:
         """Answer a query using retrieval augmented generation.
 
         Args:
             query: User's question.
-            k: Number of chunks to retrieve. Defaults to 5.
+            k: Number of chunks to retrieve. Defaults to 10.
             max_tokens: Maximum tokens for LLM response. Defaults to 1024.
 
         Returns:
@@ -145,7 +143,7 @@ class RAGOrchestrator:
     async def stream(
         self,
         query: str,
-        k: int = 5,
+        k: int = 10,
         max_tokens: int = 1024,
     ) -> AsyncIterator[RAGStreamPrelude | str]:
         """Stream a RAG response.
@@ -159,8 +157,8 @@ class RAGOrchestrator:
 
         Args:
             query: User's question.
-            k: Number of chunks to retrieve.
-            max_tokens: Maximum tokens for LLM response.
+            k: Number of chunks to retrieve. Defaults to 10.
+            max_tokens: Maximum tokens for LLM response. Defaults to 1024.
 
         Raises:
             ValueError: If query is empty or k is invalid.
@@ -192,18 +190,11 @@ class RAGOrchestrator:
             raise ValueError(f"k must be positive, got {k}")
 
     async def _retrieve(self, query: str, k: int) -> list[SearchResult]:
-        """Embed the query and search the vector store. Common to query/stream."""
+        """Delegate to the configured retriever. Common to query/stream."""
         try:
-            query_embedding = await asyncio.to_thread(
-                lambda: self._embedding_provider.embed([query])[0]
-            )
+            return await self._retriever.search(query, k=k)
         except Exception as e:
-            raise RuntimeError(f"Failed to embed query: {e}") from e
-
-        try:
-            return await self._vector_store.search(query_embedding, k=k)
-        except Exception as e:
-            raise RuntimeError(f"Failed to search vector store: {e}") from e
+            raise RuntimeError(f"Failed to retrieve from index: {e}") from e
 
     def _format_context(self, results: list[SearchResult]) -> str:
         """Format search results into context string for LLM."""
