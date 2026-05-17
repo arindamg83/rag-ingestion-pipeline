@@ -45,7 +45,7 @@ class QueryRequest(BaseModel):
     """Request body for POST /query."""
 
     query: str = Field(..., min_length=1, description="User's question")
-    k: int = Field(5, ge=1, le=20, description="Number of chunks to retrieve")
+    k: int = Field(10, ge=1, le=20, description="Number of chunks to retrieve")
     max_tokens: int = Field(1024, ge=1, le=4096, description="Max tokens for LLM response")
 
 
@@ -373,7 +373,7 @@ def create_app(
     @app.get("/query/stream")
     async def query_stream(
         query: str = Query(..., min_length=1, description="User's question"),
-        k: int = Query(5, ge=1, le=20, description="Number of chunks to retrieve"),
+        k: int = Query(10, ge=1, le=20, description="Number of chunks to retrieve"),
         max_tokens: int = Query(1024, ge=1, le=4096, description="Max tokens for LLM response"),
     ) -> StreamingResponse:
         """Stream a RAG query response using Server-Sent Events.
