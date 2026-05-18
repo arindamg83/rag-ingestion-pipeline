@@ -73,6 +73,29 @@ Ongoing: ~$1.50 per nightly Tier 2 run; ~$0.01 per PR for Tier 1.
 
 **Decision:** ship. New defaults in `Settings` and `/query` Pydantic schema.
 
+### Diagnostic: why the raw retrieval numbers were pessimistic
+
+The `hit_rate@10 = 0.633` headline hides a measurement artifact. `scripts/diagnose_retrieval.py` re-runs each of the 30 human-labeled pairs through `/query` (at k=10, the script's default) and the `task_success` judge, then buckets each:
+
+| Bucket | Definition | Count (recursive + k=10 dense) |
+|---|---|---:|
+| **A** | gold retrieved + answer correct | 18 |
+| **B** | gold retrieved + answer wrong | 1 |
+| **C** | gold MISSED but answer correct | 5 |
+| **D** | gold missed + answer wrong | 6 |
+
+**Effective retrieval coverage = (A + C) / 30 = 23/30 = 0.767**, not the 0.633 the metric reports. The 14-point gap is the C bucket — cases where retrieval found *different* chunks that also support the answer, but the gold label only enumerated one or two specific chunks. The labels are correct but narrow: when the same fact appears in multiple chunks of the corpus, the human labeler picked one and the system finds another.
+
+**Generation reliability** is strong: of 24 cases where retrieval surfaced supporting context (A + B), 23 produced correct answers. The LLM almost never invents.
+
+**The 6 real D-bucket failures** decompose into three diagnosable patterns:
+
+| Pattern | Example questions | Diagnosis |
+|---|---|---|
+| Audio transcript retrieval | _"What did the Apollo 11 astronauts say about how Earth looked from the spacecraft during their TV broadcast?"_ and _"What weather formations did Apollo 11 mention seeing on Earth from space?"_ | Both pull from the Whisper-transcribed audio. Dense embeddings underperform on conversational, lightly-punctuated speech. |
+| Lexical-vs-semantic collision | _"What guidance system change preceded the Apollo 11 powered descent?"_, _"What landing radar antenna position did Apollo 11 use during descent?"_, _"How deep did the Lunar Module footpads sink into the lunar surface upon landing?"_ | Dense retrieves topically-adjacent-but-wrong chunks. The exact pattern hybrid retrieval (v1.3 below) targets. |
+| Judge precision | _"How much lunar material did the Apollo 11 crew collect and return to Earth?"_ | System answer ("22 kg ≈ 47 lb / 44 lb") was effectively correct against GT ("about 20 kg, 44 lbs") but the judge marked it wrong on the rounding. |
+
 ## v1.2 — semantic chunker swap — DISPROVEN
 
 **Hypothesis:** the recursive chunker fragments dense technical answers across chunk boundaries; semantic chunking will keep each answer in one coherent chunk.
@@ -128,29 +151,6 @@ Net: +2 fixes, −3 regressions. Tuning the weights toward dense (0.7/0.3) made 
 **Why hybrid lost at this scale:** BM25 relies on TF-IDF, which needs enough documents for term-frequency statistics to mean something. With only 1276 chunks and a domain-specific vocabulary (every chunk mentions "Apollo", "lunar", "descent"), BM25 over-promotes chunks that just share the question's keywords. The lexical-collision fix demonstrated in the antenna-position case proves the mechanism is correct; the corpus is the limiting factor.
 
 **Decision:** ship as opt-in. `Settings.retrieval_mode` defaults to `"dense"`; setting `RETRIEVAL_MODE=hybrid` enables the fused path. Code and tests are in place for use at corpus scales where BM25 statistics stabilize (Anthropic's contextual retrieval paper benchmarks at ≥10k documents).
-
-## Diagnostic: why the raw retrieval numbers were pessimistic
-
-The `hit_rate@10 = 0.633` headline hides a measurement artifact. `scripts/diagnose_retrieval.py` re-runs each of the 30 human-labeled pairs through `/query` and the `task_success` judge, then buckets each:
-
-| Bucket | Definition | Count (recursive + k=10 dense) |
-|---|---|---:|
-| **A** | gold retrieved + answer correct | 18 |
-| **B** | gold retrieved + answer wrong | 1 |
-| **C** | gold MISSED but answer correct | 5 |
-| **D** | gold missed + answer wrong | 6 |
-
-**Effective retrieval coverage = (A + C) / 30 = 23/30 = 0.767**, not the 0.633 the metric reports. The 14-point gap is the C bucket — cases where retrieval found *different* chunks that also support the answer, but the gold label only enumerated one or two specific chunks. The labels are correct but narrow: when the same fact appears in multiple chunks of the corpus, the human labeler picked one and the system finds another.
-
-**Generation reliability** is strong: of 24 cases where retrieval surfaced supporting context (A + B), 23 produced correct answers. The LLM almost never invents.
-
-**The 6 real D-bucket failures** decompose into three diagnosable patterns:
-
-| Pattern | Example questions | Diagnosis |
-|---|---|---|
-| Audio transcript retrieval | _"What did the Apollo 11 astronauts say about how Earth looked from the spacecraft during their TV broadcast?"_ and _"What weather formations did Apollo 11 mention seeing on Earth from space?"_ | Both pull from the Whisper-transcribed audio. Dense embeddings underperform on conversational, lightly-punctuated speech. |
-| Lexical-vs-semantic collision | _"What guidance system change preceded the Apollo 11 powered descent?"_, _"What landing radar antenna position did Apollo 11 use during descent?"_, _"How deep did the Lunar Module footpads sink into the lunar surface upon landing?"_ | Dense retrieves topically-adjacent-but-wrong chunks. The exact pattern hybrid retrieval is designed to fix — and hybrid did fix the antenna case specifically, just not at net positive on n=30. |
-| Judge precision | _"How much lunar material did the Apollo 11 crew collect and return to Earth?"_ | System answer ("22 kg ≈ 47 lb / 44 lb") was effectively correct against GT ("about 20 kg, 44 lbs") but the judge marked it wrong on the rounding. |
 
 ## Documented next experiment (deferred): corpus expansion
 

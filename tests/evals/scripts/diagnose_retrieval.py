@@ -1,7 +1,7 @@
 """Per-question retrieval diagnostic.
 
 For each of the 30 human-labeled Q&A pairs:
-  - Call /query (k=10), record retrieved chunk_ids
+  - Call /query (default k=10, configurable via --k), record retrieved chunk_ids
   - Compute hit_rate (any gold in top 10)
   - Pull both gold + retrieved chunk *texts*
   - Score the answer with the same task_success judge used in Tier 2
@@ -54,12 +54,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--index", default=_DEFAULT_EVAL_INDEX)
     ap.add_argument("--k", type=int, default=10)
+    ap.add_argument("--retrieval-mode", choices=["dense", "hybrid"], default="dense")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
 
     pairs = [p for p in load_qa_pairs(GOLDEN) if p.gold_chunk_ids and p.source == "human"]
 
-    settings = Settings(opensearch_index=args.index)
+    settings = Settings(opensearch_index=args.index, retrieval_mode=args.retrieval_mode)
     app = create_app(app_settings=settings)
     os_client = OpenSearch(hosts=[{"host": "localhost", "port": 9200}])
     judge = TaskSuccessJudge(
@@ -117,7 +118,12 @@ def main(argv: list[str] | None = None) -> int:
                 "retrieved_chunk_texts": retrieved_texts,
             })
 
-    args.out.write_text(json.dumps({"counts": counts, "rows": rows}, indent=2))
+    config = {
+        "k": args.k,
+        "retrieval_mode": args.retrieval_mode,
+        "index": args.index,
+    }
+    args.out.write_text(json.dumps({"config": config, "counts": counts, "rows": rows}, indent=2))
     print(f"Counts: {counts}", file=sys.stderr)
     print(f"Wrote {args.out}", file=sys.stderr)
     return 0
