@@ -64,9 +64,9 @@ Two complementary paths, depending on whether you want to **read** or **explore*
 | [`docs/SPRINT.md`](docs/SPRINT.md) | Day-by-day execution log of the build sprints |
 | [`docs/PHASE-4-DESIGN.md`](docs/PHASE-4-DESIGN.md) | Future-state production architecture (theory only) |
 | [`docs/EVAL.md`](docs/EVAL.md) | RAG evaluation methodology: 6-metric taxonomy, judge calibration, two-tier CI |
-| [`docs/EVAL_BASELINE.md`](docs/EVAL_BASELINE.md) | First end-to-end eval numbers + diagnostic interpretation |
+| [`docs/EVAL_EXPERIMENTS.md`](docs/EVAL_EXPERIMENTS.md) | Running log of eval measurements — v1.0 capture + v1.1+ iterations + diagnostic interpretation |
 
-Recommended order for a new contributor: README → ONBOARDING.md → CLAUDE.md → architecture.md → pick a fragile area to explore. For the eval framework specifically, read EVAL.md then EVAL_BASELINE.md.
+Recommended order for a new contributor: README → ONBOARDING.md → CLAUDE.md → architecture.md → pick a fragile area to explore. For the eval framework specifically, read EVAL.md then EVAL_EXPERIMENTS.md.
 
 ### Explore the knowledge graph (interactive)
 

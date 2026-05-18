@@ -75,9 +75,9 @@ choice." Builds the credible foundation for the long-form system-design video.
   - Chunked Whisper API transcription for files >24 MB (`loaders/audio.py`) — Whisper's 25 MB cap broke the 87 MB Apollo audio.
   - Empty-text pipeline short-circuit (`pipeline.py`) — photos with no OCR text used to crash `OpenAIProvider.embed([])`.
   - `VectorStore.count_documents()` added for fixture diagnostics.
-- **Docs**: `docs/EVAL.md` (methodology), `docs/EVAL_BASELINE.md` (numbers + interpretation), `CLAUDE.md` extended with eval commands + a new "Eval suite" fragile-area subsection.
+- **Docs**: `docs/EVAL.md` (methodology), `docs/EVAL_EXPERIMENTS.md` (numbers + interpretation), `CLAUDE.md` extended with eval commands + a new "Eval suite" fragile-area subsection.
 
-**Baseline numbers** (n=30 gold-tagged human Q&A; see `docs/EVAL_BASELINE.md`):
+**Baseline numbers** (n=30 gold-tagged human Q&A; see `docs/EVAL_EXPERIMENTS.md` v1.0 section):
 
 | Metric | Score |
 |---|---|

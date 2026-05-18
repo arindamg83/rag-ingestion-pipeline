@@ -1,8 +1,58 @@
 # Eval experiments log — Apollo 11 corpus
 
-Running log of post-baseline experiments. The frozen v1.0 baseline lives in [`EVAL_BASELINE.md`](EVAL_BASELINE.md); this document tracks what changed since.
+Running record of every eval measurement on this repo: the v1.0 capture that anchored the project, the v1.1+ iterations on top, and the deferred next experiment. Methodology lives in [`EVAL.md`](EVAL.md); the four-architecture agent comparison study lives in [`AGENTS.md`](AGENTS.md).
 
-Each experiment is driven by an explicit hypothesis from the "next steps" list in the baseline, captured here with the numbers and the decision (shipped / reverted / opt-in).
+Each experiment after v1.0 is driven by an explicit hypothesis, captured here with the numbers and the decision (shipped / reverted / opt-in).
+
+---
+
+## v1.0 — initial capture
+
+**Captured:** 2026-05-11
+**Commit:** `25bac75` (Tier 1 at `5603a50`, Tier 2 at `1b5bfdf`)
+**Config:** `recursive` chunker, `openai/text-embedding-3-small` (1536-dim), `anthropic/claude-sonnet-4-5`, judge `openai/gpt-4o-mini` (binary), top-k = 5.
+**Golden set:** 200 pairs (30 human-curated + 170 synthetic). Tier 1 runs against the 30 human pairs with `gold_chunk_ids`; Tier 2 runs against the same 30.
+**Judge calibration:** faithfulness `1.000` (25/25), answer_relevance `0.920` (23/25) — both clear of the 0.90 bar.
+
+### Tier 1 — Retrieval (deterministic)
+
+| Metric | Score |
+|---|---|
+| `hit_rate@5` | **0.567** |
+| `recall@5` | 0.533 |
+| `mrr` | 0.436 |
+| `context_precision` | 0.434 |
+
+### Tier 2 — Generation (LLM judges)
+
+| Metric | Score |
+|---|---|
+| `faithfulness` | **0.867** |
+| `answer_relevance` | 0.793 |
+| `task_success` | 0.690 |
+
+### Diagnostic at v1.0
+
+Retrieval is the weakest link. `hit_rate@5 = 0.567` means ~43% of questions don't see any gold chunk in the top 5; `mrr = 0.436` shows that when gold chunks *do* surface, they're often not at rank 1. Two likely culprits: the `recursive` chunker fragments dense technical answers across chunk boundaries; embedding similarity favours surface lexical overlap and retrieves nearby-but-wrong chunks when the question is worded differently from the source.
+
+Generation stays grounded when context is good — `faithfulness = 0.867` shows the LLM is not hallucinating outside what it was given. The gap between `faithfulness` (0.867) and `task_success` (0.690) is the LLM faithfully answering with the *wrong* context: retrieval misses leave generation nothing to lean on. `answer_relevance` (0.793) sits between the two; the judge sometimes scores partial-but-on-topic answers as `No` — a known judge precision issue per calibration examples cal046/cal049.
+
+(The A/B/C/D diagnostic later in this doc reframes the headline: effective coverage is closer to 0.767 than the raw `hit_rate` reports.)
+
+### Cost to capture v1.0
+
+| Step | Cost |
+|---|---|
+| Whisper transcription (one-time, 61.5 min audio) | ~$0.37 |
+| Tier 1 retrieval (30 `/query` calls, embedding only) | ~$0.01 |
+| Tier 2 generation (30 Claude Sonnet generations + 90 judge calls) | ~$1.50 |
+| Synthetic Q&A generation (170 pairs via Ragas + GPT-4o-mini) | ~$0.40 |
+| Judge calibration | ~$0.01 |
+| **Total** | **~$2.30** |
+
+Ongoing: ~$1.50 per nightly Tier 2 run; ~$0.01 per PR for Tier 1.
+
+---
 
 ## v1.1 — top-k bump (5 → 10) — SHIPPED
 
@@ -119,4 +169,4 @@ Estimated effort: ~30 min to fetch + ingest (audio skippable), ~$3 for one Tier 
 | v1.3-tuned | hybrid (0.7:0.3 RRF) | 0.655 | Discarded |
 | → next | corpus expansion to ~10k chunks | — | Documented, not run |
 
-**Total spend across post-baseline experiments:** ~$8 (4× Tier 2 runs at ~$1.50 each + ~$1 in re-ingestion/diagnostic LLM calls + ~$1 budget overrun on the semantic re-ingestion that exposed the batching bugs).
+**Total spend:** ~$2.30 to capture v1.0; ~$8 across post-baseline experiments (4× Tier 2 runs at ~$1.50 each + ~$1 in re-ingestion/diagnostic LLM calls + ~$1 budget overrun on the semantic re-ingestion that exposed the batching bugs). The n=30 agent comparison study cost ~$2.12 — see [`AGENTS.md`](AGENTS.md).

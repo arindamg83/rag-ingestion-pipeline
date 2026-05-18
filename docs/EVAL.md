@@ -165,7 +165,7 @@ Hybrid is opt-in (`RETRIEVAL_MODE=hybrid`); dense wins at this corpus scale beca
 
 ## Baseline
 
-See [`docs/EVAL_BASELINE.md`](EVAL_BASELINE.md) for the frozen v1.0 numbers, and [`docs/EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md) for the running log of every experiment that built on top.
+See [`docs/EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md) for the running log of every measurement — the v1.0 capture, v1.1+ iterations, and deferred next experiments.
 
 ## Adding new Q&A pairs
 
