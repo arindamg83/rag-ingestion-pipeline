@@ -16,7 +16,7 @@
 - faithfulness: **1.000** (25/25 agreement)
 - answer_relevance: **0.920** (23/25 agreement)
 
-If clear of the 0.90 bar; the suite is allowed to run.
+All clear of the 0.90 bar — the suite is allowed to run.
 
 ## Metrics
 
@@ -69,7 +69,7 @@ Phase 4 thinking explicitly defers to v2 — these are baseline-improvement expe
 
 **v1 ships reporting only.** No hard thresholds in CI.
 
-Once a stable distribution emerges (say, 5 nightly runs of Tier 2 within ±0.02 of these numbers), the follow-up PR will add thresholds at `baseline × 0.95`:
+Once a stable distribution emerges (say, 5 nightly runs of Tier 2 within ±0.02 of these numbers), the follow-up PR will add thresholds at `baseline × 0.95`. The numbers below are anchored to the v1.0 (k=5) baseline; v1.1 subsequently shipped k=10 as the new default — re-derive at that config when the threshold PR lands. See [`EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md) for the v1.1 numbers.
 
 | Metric | Proposed threshold |
 |---|---|

@@ -1,6 +1,6 @@
 # Agent Architectures
 
-> **Status: shipped (2026-05-13).** Four production agents + n=30 statistical comparison study. Headline: **Hierarchical wins ROI at $0.0169 per correct answer** (1.5× cheaper than next). Two early hypotheses refuted by the data — see "Predictions calibrated against n=5" below. Reproducible: `pytest tests/evals/test_agent_comparison.py -m eval_tier2` against the Apollo 11 corpus.
+> **Headline (n=30):** **Hierarchical wins ROI** at $0.0169 per correct answer (1.5× cheaper than next). Plan-and-Execute has the worst tail latency (p95 = 102s). Multi-Agent's Critic doesn't measurably improve grounding on this corpus. Reproducible: `pytest tests/evals/test_agent_comparison.py -m eval_tier2` against the Apollo 11 corpus.
 
 A comparison study of four production agent patterns built on top of the RAG `/query` endpoint. Each pattern uses the same retrieval substrate; what differs is *how the LLM reasons about which queries to run and how to assemble the answer*.
 
@@ -199,7 +199,7 @@ A supervisor LLM classifies the question and dispatches to one of three speciali
 
 ## Decision Framework
 
-Use this table to pick an architecture before instrumenting the comparison study. Once you have eval data, replace the columns with measured numbers.
+Use this table to pick an architecture for a given workload. The [Eval Suite Results](#eval-suite-results-n30) section below carries the measured numbers behind these recommendations.
 
 | Question profile | Best architecture | Rationale |
 |---|---|---|
@@ -219,7 +219,7 @@ Two anti-patterns that show up in the literature but don't earn their complexity
 
 ## Cost / Latency / Quality Profiles
 
-These are *shape* descriptions, not measured values. **For measured values, see the [Eval Suite Results (n=30)](#eval-suite-results-n30) section below.** The n=5 illustrative trials (`[Case Studies](#case-studies-n5-illustrative-trials)`) cover question-shape behavior in more detail.
+These are *shape* descriptions, not measured values. For measured values, see the [Eval Suite Results (n=30)](#eval-suite-results-n30) section below. For per-question-shape behavior, see [Question-shape behavior](#question-shape-behavior).
 
 | Architecture | Typical LLM calls | Typical /query calls | Latency profile | Cost profile | Quality profile |
 |---|---|---|---|---|---|
@@ -277,24 +277,15 @@ ReAct's 3 agent failures all hit the LangGraph recursion limit (`recursion_limit
 
 The judge-parse failures are not architecture issues — they happen when the binary YES/NO judge prompt produces ambiguous output starting with "No" but containing affirmative substrings. Affects all four architectures roughly equally and doesn't bias the rate metrics (excluded from numerator and denominator).
 
-### Predictions calibrated against n=5
+### Notable findings
 
-The earlier n=5 trial section made specific predictions. The n=30 data confirms some and refutes others:
+- **Plan-and-Execute has the worst tail latency by 2.5×.** p95 = 102s vs Multi-Agent's 42s. On hard questions, the planner over-decomposes and sequential execution stacks up. Mean latency (22s) is fine; the tail is punishing. Production SLO implication: P&E is only viable behind a long timeout or with explicit decomposition guards.
 
-| n=5 prediction | n=30 result | Verdict |
-|---|---|---|
-| Hierarchical wins on cost ROI | Hierarchical wins $/correct ($0.0169) | ✓ Confirmed |
-| Hierarchical wins simple lookups | Hierarchical's mean cost is the lowest ($0.0112) | ✓ Confirmed and stronger |
-| ReAct wins on speed for simple Qs | ReAct fastest p50 (10.4s) | ✓ Confirmed |
-| Plan-and-Execute "never wins a metric" | P&E wins answer_relevance (0.933) | ✗ Refuted — P&E wins one |
-| Multi-Agent wins when faithfulness matters | Multi-Agent worst on both judges | ✗ Refuted on this proxy. The Critic's overhead doesn't translate to better grounded answers; it may produce *more cautious* answers that fail task_success vs ground truth |
-| ReAct cost grows non-linearly with iterations | ReAct mean cost $0.019 (mid), p95 $0.039 (mid). Other archs spike higher in p95. | ◐ Partial — ReAct's cost variance is real but not the worst. Plan-and-Execute spikes higher ($0.069 p95). |
+- **Multi-Agent's Critic doesn't measurably improve grounding on this corpus.** Worst on both judges (0.833 relevance, 0.733 task_success). The Critic's overhead may produce *more cautious* answers that fail task_success against ground truth — refuting the early hypothesis that critic-driven revision wins faithfulness.
 
-### Two findings the n=5 didn't surface
+- **ReAct's 10% agent failure rate is a real reliability cost** not visible in mean/p95 cost or latency. Three of 30 hard multi-fact questions hit the LangGraph recursion limit (`recursion_limit = max_iterations * 2 + 1 = 11`) — the LLM kept deciding to search more rather than answering. Production traffic that can't afford 1-in-10 to fail needs either a higher `max_iterations` cap (with cost growth) or a fallback architecture.
 
-1. **Plan-and-Execute has the worst p95 latency by 2.5×** (102s vs the next-worst Multi-Agent's 42s). On hard questions, the planner over-decomposes and sequential execution stacks up. Mean is fine; the tail is punishing. Production SLO implication: P&E is only viable behind a long timeout or with explicit decomposition guards.
-
-2. **ReAct's 10% agent failure rate** is a real reliability cost not visible in the mean/p95 cost or latency numbers. For production traffic where you can't afford 1-in-10 to fail, ReAct needs either a higher `max_iterations` cap (with corresponding cost growth) or a fallback architecture for retries.
+- **Plan-and-Execute wins answer_relevance** (0.933, narrowly above ReAct's 0.926). Its decomposition discipline produces structured answers that the relevance judge rewards — even when those decompositions are too aggressive for cost or latency.
 
 ### Limitations
 
@@ -304,144 +295,28 @@ The earlier n=5 trial section made specific predictions. The n=30 data confirms 
 - **Variance not estimated** — single run; cost/latency can swing 20-30% between runs on the same input due to model-side variability.
 - **gpt-4o-mini judges are calibrated to 0.92-1.00 agreement with humans** on the underlying corpus (per `calibrate_judges.py`), but they're still LLMs — task_success scores within ±5% of the truth value.
 
-### What the full 200-pair run would resolve
-
-The 170 synthetic Ragas pairs are excluded above for stable ground-truth. Including them quadruples N and would give:
-- Tighter confidence intervals on the rate metrics (relevance, task_success)
-- Better p95 estimates on cost / latency
-- Per-question-class breakdowns if we labeled the synthetic set by question shape
-
-Estimated cost for full 200: ~$14. Estimated time: ~45 min sequential, ~10 min with `pytest -n 4` and 4 OpenSearch-aware workers.
-
 ---
 
-## Case Studies (n=5 illustrative trials)
+## Question-shape behavior
 
-Five questions, hand-picked to stress different parts of the architecture space — useful for understanding *how* each architecture behaves on specific question shapes. The aggregate ranking is above; this section shows the trial-by-trial story.
+Five hand-picked questions illustrate how each architecture behaves on different question shapes. The aggregate ranking is in the [Leaderboard](#leaderboard) above; this section surfaces the per-shape patterns behind it.
 
-### Trial 1 — single-fact, multi-faceted shape
+| Question shape | Example | Cost winner | Speed winner | Cost loser |
+|---|---|---|---|---|
+| Single-fact, multi-faceted | "Armstrong + Aldrin's lunar surface objectives" | ReAct ($0.017) | ReAct (12.7s) | Hierarchical |
+| Multi-hop comparison | "Roles of CM Pilot vs LM Pilot during EVA" | Plan/Hier ($0.034) | Hierarchical (21.5s) | ReAct |
+| Ambiguous / open-ended | "Tell me about Apollo 11" | Multi-Agent ($0.022) | ReAct (16.4s) | Plan-and-Execute |
+| Faithfulness probe | "What software bugs were encountered" | Multi-Agent ($0.020) | Multi-Agent (22.3s) | ReAct |
+| Trivia / single-fact | "When did Apollo 11 launch" | Hierarchical ($0.009) | ReAct (7.0s) | Plan-and-Execute |
 
-Question: *"What were Armstrong and Aldrin's main objectives on the lunar surface?"*
+**Every architecture wins cost on at least one trial.** The loser slot rotates by question shape. This is the per-trial evidence behind the thesis — there is no universal best.
 
-| Architecture | Iterations | Cost (USD) | Latency | Notes |
-|---|---:|---:|---:|---|
-| **ReAct** | 1 | **$0.0168** | **12.7s** | Cheapest AND fastest. LLM decided one search sufficed. |
-| Multi-Agent | 1 | $0.0190 | 20.7s | Critic approved on first pass; Synthesizer overhead added ~8s vs ReAct. |
-| Plan-and-Execute | 3 | $0.0335 | 35.8s | Planner over-decomposed; 3 serial steps for a 1-step question. |
-| Hierarchical | 3 | $0.0351 | 20.1s | Manager picked broad worker → 3 *parallel* retrievals. Most detailed answer ("11 secondary objectives"). |
+**Behavioral patterns:**
 
-ReAct dominated by every metric. Plan-and-Execute and Hierarchical paid a 2× cost premium for the same essential answer.
-
-### Trial 2 — multi-hop comparison
-
-Question: *"Compare the roles of the Command Module Pilot and Lunar Module Pilot during the EVA phase"*
-
-| Architecture | Iterations | Cost (USD) | Latency | Notes |
-|---|---:|---:|---:|---|
-| **Hierarchical** | 3 | **$0.0340** | **21.5s** | Best on cost AND speed. Manager classified as "deep" → 2 sequential refined retrievals. Markdown-structured answer. |
-| Plan-and-Execute | 3 | $0.0330 | 26.6s | Stable: same 3 iterations as Trial 1, but now the decomposition was *appropriate*. |
-| Multi-Agent | 3 | $0.0464 | 47.6s | Slowest. Critic triggered ~2 revisions. Only architecture to explicitly flag *"detailed information about specific activities is limited"* — faithfulness signal. |
-| ReAct | **4** | **$0.0512** | 31.6s | Most expensive. LLM kept deciding it needed more context (4 Thought→Act cycles). Cost grew non-linearly with accumulated message-window context. |
-
-Trial 1's #1 (ReAct) became Trial 2's #4. The ranking inverted entirely.
-
-### Trial 3 — ambiguous / open-ended
-
-Question: *"Tell me about Apollo 11"*
-
-| Architecture | Iterations | Cost (USD) | Latency | Notes |
-|---|---:|---:|---:|---|
-| **Multi-Agent** | 1 | **$0.0216** | 22.3s | Critic approved on first pass; cleanest Markdown structure. |
-| ReAct | 1 | $0.0231 | **16.4s** | Decided one broad retrieval was enough; fastest. |
-| Hierarchical | 3 | $0.0375 | 24.2s | Manager classified as "broad" → 3 parallel retrievals. |
-| Plan-and-Execute | **4** | **$0.0439** | 34.2s | Planner over-decomposed an open-ended question (crew? launch? mission? return?) — 4 iterations for a question with no clean structure. |
-
-**Surprise:** ReAct kept iteration count low (1) even on a vague question — the model recognised that "Tell me about" wanted breadth, not depth, and grabbed enough context in one shot. Plan-and-Execute paid the heaviest decomposition tax precisely *because* the question doesn't decompose well.
-
-### Trial 4 — faithfulness probe (partially in-corpus)
-
-Question: *"What software bugs were encountered on Apollo 11 and how were they resolved?"*
-
-| Architecture | Iterations | Cost (USD) | Latency | Notes |
-|---|---:|---:|---:|---|
-| **Multi-Agent** | 1 | **$0.0202** | **22.3s** | 🥇🥇 cost AND speed. Critic approved on first pass — corpus was rich enough that no revision was needed. |
-| Hierarchical | 3 | $0.0400 | 24.7s | Manager picked "deep" → refined query. Cited "Executive overflow type" alarms with [1][2] precision. |
-| Plan-and-Execute | 4 | $0.0424 | 38.9s | Most thorough decomposition. |
-| ReAct | 4 | $0.0572 | 32.7s | 2.8× the cost of Multi-Agent for a qualitatively similar answer. |
-
-**All four found the 1201/1202 program alarms** — the corpus does cover this. So the Critic's value here was *positive verification* ("this is sufficient, synthesize") rather than *gap detection*. Same architecture, different mechanism than Trial 2; same outcome (Multi-Agent wins cost).
-
-### Trial 5 — trivia / single-fact
-
-Question: *"When did Apollo 11 launch?"*
-
-| Architecture | Iterations | Cost (USD) | Latency | Notes |
-|---|---:|---:|---:|---|
-| **Hierarchical** | 1 | **$0.0094** | 7.5s | Manager classified as "shallow" → bypassed LLM query formulation entirely. |
-| Multi-Agent | 1 | $0.0096 | 8.5s | One Researcher pass + Critic approval + short Synthesizer. |
-| ReAct | 1 | $0.0102 | **7.0s** | Fastest. Direct Thought → Act → Answer. |
-| Plan-and-Execute | 1 | $0.0119 | 7.4s | Most expensive. Planner produced 1 step (no decomposition possible), but still paid the planner LLM call. |
-
-**Surprise:** Hierarchical won cost on the simplest question. The "shallow" worker doesn't call an LLM to formulate a query — it uses the question text verbatim — skipping one LLM call vs ReAct. Plan-and-Execute paid the most because its planner call is fixed overhead regardless of plan size.
-
-All four converged on 1 iteration. Trivia is the floor where adaptive iteration has nowhere to go.
-
-### Combined Leaderboard (n=5)
-
-```
-Trial             | Cost #1            | Speed #1          | Cost #4
-──────────────────┼────────────────────┼───────────────────┼────────────────
-1 simple lookup   | ReAct  $0.017      | ReAct  12.7s      | Hierarchical
-2 multi-hop       | Plan/Hier $0.034   | Hierarchical 21.5s| ReAct
-3 open-ended      | Multi  $0.022      | ReAct  16.4s      | Plan-and-Execute
-4 faithfulness    | Multi  $0.020      | Multi  22.3s      | ReAct
-5 trivia          | Hier   $0.009      | ReAct  7.0s       | Plan-and-Execute
-                  │                    │                   │
-Cost wins:        │ ReAct 1, Multi 2,  │ ReAct 3 wins      │ ReAct 2 losses
-                  │ Hier 1, Plan 0     │ Hier 1, Multi 1   │ P&E 2 losses
-                  │ (Trial 2 was tie)  │                   │ Hier 1 loss
-```
-
-**Every architecture won cost on at least one trial.** No architecture was consistently the worst (the loser slot rotates by question shape). This is the n=5 evidence for the thesis's opening claim: the right architecture is question-dependent.
-
-### Per-Architecture Calibration vs Thesis
-
-| Architecture | Predicted behavior | Observed across 5 trials | Score |
-|---|---|---|---|
-| **ReAct** | Wins exploratory queries; cost grows with iterations | Won cost on Trial 1, won speed on Trials 1, 3, 5. Worst cost on Trials 2 + 4 (4 iterations each). Cost grew 3× from Trial 1 → 2 as iterations went 1 → 4. | ✓ Predicted behavior held |
-| **Plan-and-Execute** | Most stable; pays decomposition tax up front | Iteration count was 1, 3, 3, 4, 4 across trials — *not* maximally stable (varied 4×). Never won any metric in any trial. **Most-expensive on Trials 3 and 5.** | ◐ Stability claim partly held; "never wins" is new finding |
-| **Multi-Agent** | Wins when faithfulness matters; Critic catches gaps | Won cost on Trials 3 + 4, speed on Trial 4. Critic acted as *approver* (Trials 3, 4) more often than *gap-catcher* (Trial 2). Cost is **very low when corpus is rich** — single-pass approval is cheap. | ◐ Wins more than predicted; mechanism is approval-of-richness, not just gap-catching |
-| **Hierarchical** | Wins mixed workloads; manager picks per question | Won cost on Trial 5 (trivia, "shallow" worker bypasses LLM), tied for cost on Trial 2 (multi-hop, "deep" worker). Manager classification is genuinely valuable across the question-shape spectrum. | ✓ Wins predicted; mechanism (shallow-bypass) was an undocumented win |
-
-**Two findings that updated the thesis:**
-
-1. **Multi-Agent wins cost more often than predicted** when the corpus has good coverage. The Critic's value is not just refusing to hallucinate (rare) — it's also *recognising "we're done"* (common). On corpus-rich questions, this terminates early and beats every other architecture.
-
-2. **Hierarchical's "shallow" worker is a sleeper feature.** It skips the LLM query-formulation step entirely on simple questions, making Hierarchical cheaper than ReAct on trivia. The Manager classification step (~$0.001) more than pays for itself when it routes to "shallow."
-
-**One finding that the thesis missed:**
-
-Plan-and-Execute never won a metric on any of the 5 trials. Its predictability is real (it always uses the planner + replanner) but that predictability is a cost floor, not a competitive advantage. P&E may still be the right call when you need deterministic execution time for an SLO, but if you're optimising for cost or quality, it was strictly dominated in this sample.
-
-### What This Doesn't Yet Measure
-
-- **Quality.** Five trials' answers all *look* reasonable in the first 300 chars, but were not LLM-judged for faithfulness, completeness, or groundedness. Trial 2's Multi-Agent answer is qualitatively the most honest ("detailed information is limited"), but that signal isn't quantified.
-- **Variance.** Cost and latency can swing 20-30% from run to run depending on model-side latency and chunk randomness. Single-trial numbers are point estimates with unknown error bars.
-- **Workload mix.** Real-world questions aren't 20% of each of these five shapes. The right architecture depends on your actual distribution — which the trials don't characterise.
-- **Cross-model effects.** All four ran on the same `claude-sonnet-4-5`. In production you'd inject `claude-haiku-4-5` into Hierarchical's manager or Multi-Agent's critic, which would shift the cost picture materially in their favour.
-
-### What the Full Eval Suite Would Resolve
-
-Running `pytest tests/evals/ -v -m eval_tier1` (deterministic retrieval) and `-m eval_tier2` (LLM-judge) across all four architectures on the 200-Q&A eval set would produce, per architecture:
-
-- Mean and p95 cost per query
-- Mean and p95 latency
-- `task_success` rate (does the answer match ground-truth)
-- `faithfulness` rate (grounded in retrieved context)
-- Cost per correct answer (the true ROI metric)
-- Per-question-class breakdowns (single-fact vs multi-hop vs ambiguous)
-
-The eval framework already exists and runs against `/query`; extending it to dispatch through `/agent/query` for each architecture is the next concrete piece of work. The n=5 trials above are the smoke test that proves the rails are laid.
+- **ReAct's cost grows with iteration count.** Won cost + speed on single-fact and trivia (1 iteration each). On multi-hop and faithfulness questions it took 4 iterations and became the most expensive architecture — 2.8× the cost of Multi-Agent on the faithfulness probe.
+- **Plan-and-Execute never wins a per-question metric.** Its decomposition is stable (always plans, always replans) but that stability is a cost floor, not a competitive advantage. P&E pays the planner LLM call even on trivia where the plan has 1 step. Right call when you need deterministic SLO; wrong call when optimising for cost or quality.
+- **Multi-Agent's Critic acts as approver more than gap-catcher** on a corpus with good coverage. Single-pass approval is cheap — this is why Multi-Agent wins cost on the open-ended and faithfulness-probe questions despite the three-stage pipeline.
+- **Hierarchical's "shallow" worker bypasses LLM query formulation entirely** — it uses the question text verbatim, skipping one LLM call vs ReAct's Thought step. The Manager classification (~$0.001) more than pays for itself by routing simple questions here.
 
 ---
 

@@ -1,8 +1,6 @@
 # RAG Evaluation
 
-This document describes how we measure RAG quality. It is the human-facing
-counterpart to the eval harness in `tests/evals/`. (For build/spec internals,
-the in-flight design lives in `docs/superpowers/` which is gitignored.)
+This document describes how we measure RAG quality. It is the human-facing counterpart to the eval harness in `tests/evals/`.
 
 > **Related:** the same eval framework extends to agent comparison. See
 > [`AGENTS.md`](AGENTS.md) for the four-architecture LangGraph comparison
@@ -25,7 +23,7 @@ when something goes wrong.
 
 ## What we measure
 
-We use the six-metric taxonomy popularised by Jason Liu:
+We use Jason Liu's six-metric taxonomy for RAG failures, augmented with `context_precision` as a supplementary Tier 1 ranking-quality diagnostic:
 
 | Tier | Metric | What it asks | Computed by |
 |---|---|---|---|
@@ -163,7 +161,7 @@ The aggregate Tier 1/2 numbers can hide a measurement artifact: when the corpus 
 - `dense` (default) — embed query + HNSW kNN against OpenSearch
 - `hybrid` — dense kNN + BM25 in parallel, fused with equal-weight Reciprocal Rank Fusion
 
-Enable hybrid with `RETRIEVAL_MODE=hybrid`. The empirical tradeoff (when hybrid pays off vs. when it adds noise) is recorded in [`EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md).
+Hybrid is opt-in (`RETRIEVAL_MODE=hybrid`); dense wins at this corpus scale because BM25 needs more documents for term-frequency statistics to stabilize. Full empirical tradeoff in [`EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md).
 
 ## Baseline
 

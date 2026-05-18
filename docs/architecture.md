@@ -8,31 +8,9 @@ The RAG Ingestion Pipeline transforms unstructured documents into searchable vec
 load → chunk → embed → store
 ```
 
-This document describes the system as currently implemented. For project status
-and the next phases of work, see [`CLAUDE.md`](../CLAUDE.md). For the
-day-by-day sprint schedule, see [`SPRINT.md`](SPRINT.md).
+The system also serves RAG queries (`/query`, `/query/stream`, `/agent/query`), evaluates retrieval and generation quality via a calibrated LLM-judge framework (Apollo 11 multimodal corpus, 200 Q&A pairs, faithfulness + answer_relevance + task_success judges), and emits OpenTelemetry traces via Phoenix so every request renders as a single nested trace tree.
 
-### Evolution Path
-
-```
-Phase 0 (✓ Done)           Phase 1 (✓ Done)    Phase 2 (✓ Done)       Phase 2.1 (✓ Done)      Phase 3 (✓ Done)
-────────────────           ────────────        ────────────           ──────────────         ─────────────
-FastAPI + LocalQueue   →   + Multi-format   →  + LLM query        →  + Hardening        →  + Docker      →
-OpenSearch                 loaders              /query endpoints       Factories              Compose stack
-PDF/text only              DOCX/audio/OCR       3 LLM providers        Typed exceptions       Phoenix sidecar
-Development-grade          Content expansion    Complete RAG           Async unblocking       Production OTel
-
-                           Eval Framework (✓)   Agents Study (✓)     Cloud Deploy (Deferred)   Phase 4 (Deferred)
-                           ──────────────       ─────────────         ─────────────             ─────────────
-                        →  + Apollo 11      →  + 4 architectures →  + App Runner/Fly       →  + SQS/Workers
-                           + Judge calib        + n=30 study          + OpenSearch Svls         DynamoDB
-                           + Tier 1/2 metrics   + Phoenix nested      + AWS SigV4               S3 storage
-                           Error analysis       traces production     Production infra          Async workers
-```
-
-**Note on Eval Framework (completed May 11, 2026):** Unplanned interrupt that became the strongest portfolio artifact. Apollo 11 multimodal corpus (~99 MB: PDF, audio, images, HTML), 200 Q&A pairs (30 gold + 170 synthetic), calibrated LLM judges (faithfulness=1.000, answer_relevance=0.920 vs humans), Tier 1/2 metrics with baseline numbers, Phoenix tracing. 371 tests at this phase (was 335 in Phase 2.1; reached 446 with the agent harness). See `docs/EVAL.md` for methodology and `docs/EVAL_BASELINE.md` for baseline numbers.
-
-**Note on Phoenix tracing (production-wired May 14, 2026):** Phoenix OTel is also wired into the production FastAPI app (not just the eval suite) via `register(auto_instrument=True)` + `FastAPIInstrumentor.instrument_app(app)` + `HTTPXClientInstrumentor().instrument()` — all at construction time (not lifespan; middleware insertion needs to happen before the stack is finalized). Result: a single `/agent/query` request renders as one nested trace tree in Phoenix, with the agent → `/query` HTTP hop and all SDK calls underneath the root span. The instrumentation deps live in the `[tracing]` extra (separate from `[evals]`).
+For project status and active extension points, see [`CLAUDE.md`](../CLAUDE.md). For the day-by-day sprint history, see [`SPRINT.md`](SPRINT.md). For the deferred production-scale architecture (SQS workers, S3 storage, multi-AZ OpenSearch), see [`PHASE-4-DESIGN.md`](PHASE-4-DESIGN.md). Eval methodology lives in [`EVAL.md`](EVAL.md); the four-architecture agent comparison study lives in [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -40,13 +18,15 @@ Development-grade          Content expansion    Complete RAG           Async unb
 
 ### FastAPI Server (`app.py`)
 - **Entry point**: `create_app()` factory pattern
-- **Endpoints**: 
-  - `POST /ingest` - Upload document, returns job_id
-  - `GET /ingest/{job_id}` - Check ingestion status
-  - `POST /query` - RAG query with JSON request/response (Phase 2 ✓)
-  - `GET /query/stream` - Streaming RAG query with SSE (Phase 2 ✓)
-  - `GET /health` - Health check
+- **Endpoints**:
+  - `POST /ingest` — Upload document, returns job_id
+  - `GET /ingest/{job_id}` — Check ingestion status
+  - `POST /query` — RAG query with JSON request/response
+  - `GET /query/stream` — Streaming RAG query via SSE
+  - `POST /agent/query` — LangGraph agent dispatch (`?architecture=react|plan-and-execute|multi-agent|hierarchical`)
+  - `GET /health` — OpenSearch reachability check
 - **Dependencies injected**: `LocalQueue`, `VectorStore`, `RAGOrchestrator`, `Settings`
+- **Phoenix OTel** wired at construction time (not in lifespan — FastAPI middleware insertion must happen before the stack finalizes) via `register(auto_instrument=True)` + `FastAPIInstrumentor.instrument_app(app)` + `HTTPXClientInstrumentor().instrument()`. A single `/agent/query` request renders as one nested trace tree with the agent → `/query` HTTP hop and all SDK calls underneath the root span. Instrumentation deps live in the `[tracing]` extra.
 
 ### Pipeline (`pipeline.py`)
 - **Core function**: `async def ingest(...) -> IngestionResult`
@@ -55,8 +35,9 @@ Development-grade          Content expansion    Complete RAG           Async unb
   2. Check OpenSearch for duplicate (early return if exists)
   3. Load document (extract text from bytes)
   4. Chunk text (5 strategies available)
-  5. Embed chunks (retry with tenacity on rate limits)
-  6. Bulk upsert to OpenSearch
+  5. Log pre-flight cost estimate via `embedding_costs.py` (before any API spend, so a misconfigured run is caught in the logs not the bill)
+  6. Embed chunks (retry with tenacity on rate limits)
+  7. Bulk upsert to OpenSearch
 - **Idempotency**: Content-addressed via SHA-256 hash
 
 ### Chunkers (`chunkers/`)
@@ -73,11 +54,11 @@ Five strategies for splitting text:
 ### Embedding Providers (`embedding_providers/`)
 Three provider types with automatic dimension detection:
 
-| Provider | Models | Dimensions | Cost | Quality |
-|----------|--------|------------|------|---------|
-| **OpenAI** | text-embedding-3-small/large | 1536/3072 | $0.02/$0.13 per 1M tokens | Industry leading |
-| **Bedrock** | Titan, Cohere | 1024 | $0.10 per 1M tokens | Enterprise-grade, no batching |
-| **Local** | MiniLM, MPNet, BGE | 384/768/1024 | $0 | 85-95% of OpenAI quality |
+| Provider | Models | Dimensions | Cost | Notes |
+|----------|--------|------------|------|-------|
+| **OpenAI** | text-embedding-3-small/large | 1536/3072 | Pay-per-token | Transparent batching at 2048-input ceiling (see `_OPENAI_EMBED_BATCH_LIMIT`) |
+| **Bedrock** | Titan, Cohere | 1024 | Pay-per-token | No batch API — N sequential HTTP calls per `embed()` |
+| **Local** | MiniLM, MPNet, BGE | 384/768/1024 | Free | Runs in-process via sentence-transformers; lazy model download on first call |
 
 **Key**: `embed()` is synchronous on every provider. Async callers (`pipeline.py`, `rag.py`) wrap it in `asyncio.to_thread` so the FastAPI event loop is never blocked.
 
@@ -88,9 +69,11 @@ Three cloud provider types for text generation in the RAG query layer:
 
 | Provider | Models | Use Case | Features |
 |----------|--------|----------|----------|
-| **Anthropic** | Claude Sonnet 4.5, Opus 4.7 | Default for RAG | Sync `generate()`, async `stream()` |
-| **OpenAI** | GPT-4, GPT-4 Turbo | Alternative provider | Sync `generate()`, async `stream()` |
-| **Bedrock** | Claude (via AWS) | Enterprise AWS deployments | Reuses AWS auth from embeddings |
+| **Anthropic** | Claude Sonnet 4.5 / 4.6, Opus 4.7, Haiku 4.5 | Default for RAG | Sync `generate()`, async `stream()` |
+| **OpenAI** | GPT-4, GPT-4 Turbo, GPT-4o, GPT-4o-mini, GPT-3.5 Turbo | Alternative provider | Sync `generate()`, async `stream()` |
+| **Bedrock** | Claude 3 Sonnet / Opus / Haiku (via AWS) | Enterprise AWS deployments | Reuses AWS auth from embeddings |
+
+Pricing source of truth: `src/rag_pipeline/agents/cost.py:PRICING`. `compute_cost()` raises `KeyError` on unknown models — intentional, to prevent silent zero-cost rows in the agent comparison study.
 
 **Architecture**: `BaseLLMProvider` ABC with `generate(prompt, max_tokens) -> str` and `stream(prompt, max_tokens) -> AsyncIterator[str]`. All providers raise:
 - `ValueError` for empty prompt or non-positive `max_tokens`
@@ -131,6 +114,23 @@ async def query(self, query, k=10, max_tokens=1024) -> RAGResponse:
 
 **Source attribution**: All responses (and the streaming prelude) include retrieved chunks with scores and metadata, enabling citation verification and retrieval-quality debugging.
 
+### Agents (`agents/`)
+Four LangGraph agent architectures that orchestrate multiple `/query` calls to answer multi-step questions. Each exposes the same `async run(question: str) -> <Name>Result` contract so the comparison harness can swap them transparently.
+
+**Public surface:**
+- `ReActAgent` (`react.py`) — LangChain prebuilt `create_agent`; thought → action → observation loop. Lowest p50 latency.
+- `PlanAndExecuteAgent` (`plan_and_execute.py`) — raw `StateGraph` (planner → executor → replanner) using `llm.with_structured_output(Plan)`. High tail latency.
+- `MultiAgent` (`multi_agent.py`) — Researcher → Critic → Synthesizer subgraph chain with a critic-driven revision loop.
+- `HierarchicalAgent` (`hierarchical.py`) — Manager classifies the question and dispatches to a shallow / broad / deep worker. Best ROI per correct answer.
+
+**Service boundary**: agents call `/query` over HTTP via `build_rag_tool` (`agents/tools/rag_tool.py`), never `RAGOrchestrator` directly. HTTP base set by `Settings.agent_rag_url`. This matches LangGraph Cloud / Bedrock Agents / OpenAI Assistants topology, and the `/query` response carries `usage` so cost can be attributed end-to-end.
+
+**Result contract**: every `<Name>Result` exposes `answer`, `iterations`, `rag_calls`, `agent_usage`, `cost_usd`, `latency_seconds`. Cost is summed from the agent's own LLM calls AND each `/query` invocation's `usage` field via `UsageTracker` — bypassing the HTTP boundary would silently undercount.
+
+**State-accumulation invariant** (raw StateGraphs only): list fields contributed to across nodes (e.g. `agent_messages` in Plan-and-Execute) MUST be `Annotated[list[T], operator.add]`. The default reducer is "replace" and silently loses data.
+
+Dispatch lives in `app.py:_run_agent` keyed on the `architecture` query parameter of `/agent/query`. Leaderboard, methodology, and the architecture-decision framework live in [`AGENTS.md`](AGENTS.md).
+
 ### Retrievers (`retrievers/`)
 Encapsulates *how* relevant chunks are found for a query. The orchestrator depends on the `Retriever` abstraction, so swapping strategies (dense, hybrid, future rerank) does not touch orchestration or generation code.
 
@@ -161,10 +161,11 @@ Hybrid is opt-in (default is dense). See `docs/EVAL_EXPERIMENTS.md` for the empi
 - **Single source of truth**: No other module reads env vars directly
 - **Model dimensions registry**: `MODEL_DIMENSIONS` dict
 - **Derived settings**: `opensearch_index` auto-derived if not set
-- **Phase 2 additions**:
+- **Query-layer settings**:
   - `llm_provider`: anthropic | openai | bedrock (default: anthropic)
   - `llm_model`: Model identifier (default: claude-sonnet-4-5)
   - `retrieval_mode`: `RetrievalMode` literal (`"dense"` | `"hybrid"`, default: `"dense"`)
+  - `agent_rag_url`: HTTP base for the agents' `/query` tool (default: `http://localhost:8000`)
   - `anthropic_api_key`, `openai_api_key`: Provider credentials
 
 ---
@@ -195,16 +196,16 @@ It does **not** mean documents can be mixed across providers in a single searcha
 | Decision | Choice | Alternative Rejected | Reason |
 |---|---|---|---|
 | Embedding model scope | One model per deployment | Per-request provider selection | Mixed providers fragment the corpus — queries can only search documents indexed with the same model |
-| Compute for embeddings | ECS Fargate | Lambda only | Local models exceed 250MB Lambda limit; cold starts hurt latency |
-| Async ingestion | SQS + job polling | Synchronous HTTP | Large files cannot block HTTP; enables retry without client reconnect |
+| Async ingestion | Queue + job polling | Synchronous HTTP | Large files cannot block HTTP; enables retry without client reconnect |
 | Vector store client | Raw `opensearch-py` | LangChain `OpenSearchVectorSearch` | Full control over HNSW settings, bulk indexing, and error handling |
 | Idempotency | SHA-256 content hash | UUID per upload | Re-uploading the same document must not duplicate vectors |
-| Index switchover | Alias flip | In-place re-index | Zero-downtime model migration; instant rollback to previous index |
-| Observability | OpenTelemetry + LangSmith | LangSmith only | OTel is the production standard for infra traces; LangSmith for LLM-specific evals |
+| Index naming | Encodes model + dimensions | Fixed `embeddings` index | Mixing models in one index gives a wrong vector space; the name surfaces this constraint |
+| Service boundary for agents | HTTP via `agent_rag_url` | Direct `RAGOrchestrator` import | Matches LangGraph Cloud / Bedrock Agents / OpenAI Assistants; `/query` response also carries `usage` for cost attribution |
+| Observability | OpenTelemetry via Phoenix | Single-vendor LLM-only tracing | OTel is the production standard for infra traces; Phoenix renders nested agent→RAG trees on top |
 
 ---
 
-## Phase 0–2.1 + Eval Framework (Current Implementation as of May 12, 2026)
+## System Diagrams
 
 ### Architecture
 
@@ -232,7 +233,7 @@ graph TB
         QUEUE --> Pipeline
 
         subgraph VectorStore["OpenSearch (Docker)"]
-            IDX[embeddings-{dims}<br/>HNSW k-NN index]
+            IDX["embeddings-{dims}<br/>HNSW k-NN index"]
         end
 
         Pipeline --> IDX
@@ -316,177 +317,29 @@ sequenceDiagram
     FastAPI-->>Client: { status, document_id, chunk_count, provider }
 ```
 
-### Timing Breakdown
+### Performance Characteristics
 
-**Typical 100-page PDF ingestion:**
+Ingestion latency is dominated by the embedding step — typically 70–90% of end-to-end time. SHA-256 hashing, the OpenSearch dedup check, chunking, and bulk upsert are all sub-second; the embedding step's cost scales with chunk count × per-call latency of the configured provider. OpenAI batches at 2048 inputs; Bedrock has no batch API (N sequential HTTP calls); local providers are CPU-bound and bypass network entirely.
 
-| Step | Time | % of Total | Notes |
-|------|------|------------|-------|
-| Upload + enqueue | 50ms | <1% | FastAPI accepts file |
-| SHA-256 compute | 10ms | <1% | Hash raw bytes |
-| OpenSearch check | 20ms | <1% | Query by document_id |
-| PDF text extraction | 200ms | 2% | pypdf parsing |
-| Chunking (Recursive) | 120ms | 1% | Regex splitting |
-| **Embedding (OpenAI)** | **8s** | **80%** | 300 chunks, batched API |
-| OpenSearch upsert | 500ms | 5% | Bulk index 300 docs |
-| **Total** | **~10s** | 100% | **Embedding dominates** |
-
-### Strengths
-
-✅ **Simple architecture** - Easy to understand and debug  
-✅ **Fast iteration** - No queue polling delay  
-✅ **Type-safe config** - Pydantic validation  
-✅ **Provider agnostic** - Swap embeddings via env var  
-✅ **Idempotent** - SHA-256 dedup prevents re-processing  
-✅ **Well-tested** - 146 passing tests  
-✅ **Cost transparent** - Logs estimate before API calls
-
-### Limitations
-
-| Limitation | Impact | Fixed In |
-|------------|--------|----------|
-| In-memory queue | Jobs lost on restart | Phase 4 (SQSQueue) |
-| Single server | No horizontal scaling | Phase 3 (ECS Fargate) |
-| No S3 storage | Documents in request memory | Phase 4 (S3DocumentStore) |
-| Sync blocking | Large embeddings block API | Phase 4 (Worker separation) |
-| No API auth | Anyone can ingest | Phase 4 (API keys) |
-| No rate limiting | DoS vulnerability | Phase 4 (slowapi) |
-| Local only | Can't deploy to prod | Phase 3 (AWS infra) |
+The test suite (462 unit + integration tests; eval tests skipped by default) gates every change. The eval suite — Tier 1 deterministic retrieval metrics + Tier 2 calibrated LLM-judge metrics — runs nightly in CI on the Apollo 11 multimodal corpus (audio is skipped in CI to keep nightly Whisper spend off the bill; local dev still ingests it).
 
 ---
 
-## Phase 4 (Production Target)
+## Deferred Capabilities
 
-### Architecture
+The current deployment runs as a single FastAPI process with an in-memory `LocalQueue`. The following production-scale capabilities are designed but not yet built:
 
-```mermaid
-graph TB
-    subgraph Client
-        CL[HTTP Client]
-    end
+- **SQS-backed durable queue + Fargate workers** — survives restarts, scales horizontally
+- **S3 document store** — files no longer held in request memory
+- **DynamoDB job state** — replaces the in-process dict
+- **Multi-AZ OpenSearch** + DLQ + per-provider circuit breakers — fault tolerance under load
+- **API auth + rate limiting** — currently open
 
-    subgraph AWS["AWS Cloud"]
-        subgraph API_Layer["API Layer"]
-            APIGW[API Gateway]
-            LAMBDA[FastAPI Lambda]
-        end
-
-        subgraph Queue
-            SQS[SQS Queue]
-            DLQ[Dead Letter Queue]
-        end
-
-        S3[S3 Document Store]
-
-        subgraph Worker["Worker — ECS Fargate"]
-            LD[load_document]
-            CT[chunk_text]
-            EC[embed_chunks]
-            SV[store_vectors]
-            LD --> CT --> EC --> SV
-        end
-
-        subgraph VectorStore["OpenSearch — Multi-AZ"]
-            IDX[embeddings index]
-        end
-
-        subgraph Observability
-            OT[OpenTelemetry Collector]
-            CW[CloudWatch]
-        end
-    end
-
-    subgraph Providers["Embedding Providers"]
-        OAI[OpenAI 1536d]
-        BED[Bedrock 1024d]
-        LOC[Local 384d]
-    end
-
-    LS[LangSmith]
-
-    CL -->|POST /ingest| APIGW
-    CL -->|GET /ingest/job_id| APIGW
-    APIGW --> LAMBDA
-    LAMBDA --> SQS
-    LAMBDA --> S3
-    LAMBDA -->|202 + job_id| CL
-
-    SQS --> Worker
-    SQS -->|after 3 failures| DLQ
-    S3 --> LD
-
-    EC -->|circuit breaker + retry| OAI
-    EC -->|circuit breaker + retry| BED
-    EC -->|circuit breaker + retry| LOC
-
-    SV --> IDX
-
-    LAMBDA --> OT
-    Worker --> OT
-    OT --> CW
-    EC --> LS
-```
-
-### Request Flow
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant API as FastAPI (Lambda)
-    participant SQS as AWS SQS
-    participant W as Worker (Fargate)
-    participant E as Embedding Provider
-    participant OS as OpenSearch
-
-    C->>API: POST /ingest (file)
-    API->>API: SHA-256 → check if already indexed
-    alt already indexed
-        API-->>C: 200 {status: "exists", document_id}
-    else new document
-        API->>S3: upload file
-        API->>SQS: enqueue {document_id, s3_key}
-        API-->>C: 202 {job_id}
-    end
-
-    C->>API: GET /ingest/{job_id}
-    API-->>C: {status: "processing"}
-
-    SQS->>W: dequeue job
-    W->>W: load_document()
-    W->>W: chunk_text() via configured chunking strategy
-    W->>E: embed_chunks() — tenacity retry, fallback provider on failure
-    E-->>W: vectors[]
-    W->>OS: bulk upsert
-    W->>SQS: ack (delete message)
-
-    alt success
-        C->>API: GET /ingest/{job_id}
-        API-->>C: {status: "complete", chunks: N, provider, trace_url}
-    else all retries exhausted
-        SQS->>SQS: route to Dead Letter Queue
-        C->>API: GET /ingest/{job_id}
-        API-->>C: {status: "failed", reason}
-    end
-```
-
-### Key Differences from Phase 0
-
-| Aspect | Phase 0 | Phase 4 |
-|--------|---------|---------|
-| **Queue** | LocalQueue (in-memory) | SQS (durable) |
-| **Job store** | Python dict | DynamoDB |
-| **Document store** | Request memory | S3 |
-| **Worker** | Same process as API | Separate Fargate service |
-| **Scalability** | Single server | Horizontal (10+ workers) |
-| **Fault tolerance** | Lost on restart | DLQ + retries |
-| **Response time** | 50ms (enqueue) | 50ms (enqueue) |
-| **Processing time** | 2-15s (background) | 2-15s (background) |
-
-**Key insight**: Phase 0 works for development, but Phase 4 is required for production scale and reliability.
+Full architecture diagrams, request flow, and trigger criteria live in [`PHASE-4-DESIGN.md`](PHASE-4-DESIGN.md). The migration kicks off when ingestion volume scales beyond ~100s of docs/day.
 
 ---
 
-## Visual Diagrams
+## Reference Diagrams
 
 ### Class Hierarchy
 
@@ -726,9 +579,10 @@ flowchart TD
 - **Python**: 3.12+
 - **Web framework**: FastAPI + uvicorn
 - **Async runtime**: asyncio
-- **Vector store**: OpenSearch 2.11+ (HNSW k-NN)
+- **Vector store**: OpenSearch 2.11+ (HNSW k-NN, BM25)
 - **Config**: pydantic-settings
 - **Embedding**: sentence-transformers, openai, boto3
 - **Chunking**: spaCy (sentence), custom implementations
-- **Testing**: pytest
-- **Observability**: structlog, OpenTelemetry (instrumented but not exported)
+- **Agents**: LangGraph (ReAct, Plan-and-Execute, Multi-Agent, Hierarchical)
+- **Testing**: pytest, pytest-asyncio — 462 unit + integration tests; eval suite gated by markers
+- **Observability**: structlog + OpenTelemetry via Phoenix (registered at construction time, exports to local Phoenix sidecar by default)

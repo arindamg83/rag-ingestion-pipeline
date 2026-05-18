@@ -2,7 +2,7 @@
 
 A production-grade RAG system with document ingestion, vector storage, and query APIs. Ingest documents (PDF, text, JSON, Markdown, HTML, images, audio), chunk intelligently, generate embeddings, store in OpenSearch, and query with LLM-powered synthesis from retrieved context.
 
-**Plus a four-architecture LangGraph agent comparison study** evaluated against a calibrated 30-pair LLM-judge benchmark. Headline finding from `n=30`: **Hierarchical wins ROI** at $0.0169 per correct answer (1.5× cheaper than the next architecture) — but ReAct wins p50 latency at 10.4s and task success at 0.800. **Plan-and-Execute's tail latency is brutal** (p95 = 102s). **Multi-Agent's Critic doesn't measurably improve grounding** on this corpus, refuting one of the study's early hypotheses. Full leaderboard, methodology, and architecture decision framework in [`docs/AGENTS.md`](docs/AGENTS.md).
+**Plus a four-architecture LangGraph agent comparison study** — ReAct, Plan-and-Execute, Multi-Agent, and Hierarchical — evaluated against a calibrated 30-pair LLM-judge benchmark. Leaderboard, methodology, and architecture decision framework in [`docs/AGENTS.md`](docs/AGENTS.md).
 
 ## Architecture
 
@@ -40,7 +40,7 @@ embed_query  →  k-NN search  →  format_context  →  LLM generate
                                               synthesized answer + sources
 ```
 
-- **OpenSearch** stores vectors with HNSW indexing (k-NN search with ~0.95 recall at 10x speedup vs brute-force)
+- **OpenSearch** stores vectors with HNSW indexing (approximate nearest-neighbor)
 - **LocalQueue** is the shipped queue impl; an SQS-backed worker design lives in `docs/PHASE-4-DESIGN.md` and will land when scaling beyond ~100s of docs/day
 - **RAG Orchestrator** coordinates: embed query → search → format context → LLM synthesis
 - **Streaming** via Server-Sent Events for real-time response delivery
@@ -60,7 +60,6 @@ Two complementary paths, depending on whether you want to **read** or **explore*
 | [`docs/ONBOARDING.md`](docs/ONBOARDING.md) | New-contributor walkthrough — layers, key concepts, complexity hotspots |
 | [`docs/architecture.md`](docs/architecture.md) | Component diagrams, design decisions, phase evolution |
 | [`CLAUDE.md`](CLAUDE.md) | Project status, fragile areas, extension points (also primes Claude Code) |
-| [`docs/TESTING.md`](docs/TESTING.md) | How to run unit / integration / end-to-end tests |
 | [`docs/AGENTS.md`](docs/AGENTS.md) | Agent comparison study: ReAct, Plan-and-Execute, Multi-Agent, Hierarchical |
 | [`docs/SPRINT.md`](docs/SPRINT.md) | Day-by-day execution log of the build sprints |
 | [`docs/PHASE-4-DESIGN.md`](docs/PHASE-4-DESIGN.md) | Future-state production architecture (theory only) |
@@ -73,8 +72,8 @@ Recommended order for a new contributor: README → ONBOARDING.md → CLAUDE.md 
 
 The repo ships two [Understand-Anything](https://github.com/Lum1104/Understand-Anything) graphs:
 
-- **`.understand-anything/knowledge-graph.json`** — structural view: every file, class, function, and the import/contains/inherits/tested_by edges (188 nodes, 369 edges, 10 layers, 12-step guided tour).
-- **`.understand-anything/domain-graph.json`** — domain view: 5 business domains (Document Ingestion, RAG Query, Provider Configuration, Vector Persistence, Job Lifecycle) decomposed into 7 flows and 30 process steps that link back to the implementing files.
+- **`.understand-anything/knowledge-graph.json`** — structural view: every file, class, function, and the import/contains/inherits/tested_by edges (343 nodes, 677 edges, 10 layers, 12-step guided tour).
+- **`.understand-anything/domain-graph.json`** — domain view: 6 business domains (Document Ingestion, Knowledge Query, Agent Reasoning, Evaluation & Quality, Cost & Observability, Configuration & Infrastructure) decomposed into 21 flows and 67 process steps that link back to the implementing files.
 
 ```bash
 # Launch the interactive dashboard (toggle structural / domain view in the UI)
@@ -192,7 +191,8 @@ curl -X POST http://localhost:8000/query -H "Content-Type: application/json" \
      -d '{"query":"What does this pipeline do?","k":3}'
 ```
 
-The image is multi-stage (~400 MB runtime). Sentence-transformer model weights
+The image is multi-stage: a `builder` stage compiles wheels, a `runtime` stage
+copies only the resolved site-packages. Sentence-transformer model weights
 download lazily on first `/ingest` call, so the image stays slim and config-agnostic.
 
 ### Run tests
@@ -214,6 +214,8 @@ pytest tests/evals/ -v -m eval_tier2    # ~5min; LLM-judge metrics, ~$1.50
 Integration and eval tests are skipped by default (`addopts` in `pyproject.toml`).
 They auto-skip individually if OpenSearch is unreachable, so a missing
 service never turns a unit-test run red.
+
+Integration tests catch what mocked unit tests cannot: dimension mismatches between the embedding model and the vector index, real k-NN ranking quality, and end-to-end RAG flow with the LLM mocked but everything else live.
 
 ## Configuration
 
@@ -256,16 +258,22 @@ All config is via environment variables (see `.env.example`):
 
 ## LLM Providers
 
-| Provider | Model | Context Window | Streaming | Cost |
+| Provider | Model | Context Window | Streaming | Cost (input / output per 1M tokens) |
 |---|---|---|---|---|
-| `anthropic` | claude-sonnet-4-5 | 200K | ✓ | $3/$15 per 1M tokens |
-| `anthropic` | claude-opus-4-7 | 200K | ✓ | $15/$75 per 1M tokens |
-| `anthropic` | claude-haiku-4-5 | 200K | ✓ | $0.80/$4 per 1M tokens |
-| `openai` | gpt-4 | 8K | ✓ | $30/$60 per 1M tokens |
-| `openai` | gpt-4-turbo | 128K | ✓ | $10/$30 per 1M tokens |
-| `openai` | gpt-3.5-turbo | 16K | ✓ | $0.50/$1.50 per 1M tokens |
-| `bedrock` | anthropic.claude-3-sonnet | 200K | ✓ | AWS Bedrock pricing |
-| `bedrock` | anthropic.claude-3-opus | 200K | ✓ | AWS Bedrock pricing |
+| `anthropic` | claude-sonnet-4-5 | 200K | ✓ | $3 / $15 |
+| `anthropic` | claude-sonnet-4-6 | 200K | ✓ | $3 / $15 |
+| `anthropic` | claude-opus-4-7 | 200K | ✓ | $15 / $75 |
+| `anthropic` | claude-haiku-4-5 | 200K | ✓ | $0.80 / $4 |
+| `openai` | gpt-4 | 8K | ✓ | $30 / $60 |
+| `openai` | gpt-4-turbo | 128K | ✓ | $10 / $30 |
+| `openai` | gpt-4o | 128K | ✓ | $2.50 / $10 |
+| `openai` | gpt-4o-mini | 128K | ✓ | $0.15 / $0.60 |
+| `openai` | gpt-3.5-turbo | 16K | ✓ | $0.50 / $1.50 |
+| `bedrock` | anthropic.claude-3-sonnet-20240229-v1:0 | 200K | ✓ | $3 / $15 |
+| `bedrock` | anthropic.claude-3-opus-20240229-v1:0 | 200K | ✓ | $15 / $75 |
+| `bedrock` | anthropic.claude-3-haiku-20240307-v1:0 | 200K | ✓ | $0.25 / $1.25 |
+
+Pricing source of truth: `src/rag_pipeline/agents/cost.py:PRICING`. Adding a model elsewhere without updating that table raises `KeyError` at runtime — intentional, to prevent silent zero-cost rows in the comparison study.
 
 ## Chunking Strategies
 

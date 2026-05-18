@@ -119,7 +119,6 @@ Self-contained eval harness: Apollo 11 corpus, golden Q&A set with calibration d
 - **`docs/EVAL_BASELINE.md`** — Frozen v1.0 baseline numbers (Tier 1/2 + agent comparison).
 - **`docs/EVAL_EXPERIMENTS.md`** — Running log of post-baseline experiments + verdicts.
 - **`docs/PHASE-4-DESIGN.md`** — Design doc for the deferred async-workers upgrade.
-- **`docs/TESTING.md`** — How to run unit / integration / eval tests.
 - **`docs/SPRINT.md`** — Historical sprint calendar (kept for reference).
 - **`docs/ONBOARDING.md`** — This file.
 

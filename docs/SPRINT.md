@@ -1,9 +1,6 @@
 # Sprint Calendar
 
-Day-by-day execution schedule. Status snapshots go here; the canonical project
-status lives in [`CLAUDE.md`](../CLAUDE.md).
-
-This file is allowed to go stale once the sprint ends. CLAUDE.md is not.
+> **Archived: 2026-05-15.** Build phase complete; this file is no longer maintained. Kept as a "show your work" record of the day-by-day execution. For current project status, see [`CLAUDE.md`](../CLAUDE.md). For the eval-experiment journal that continues to be maintained, see [`EVAL_EXPERIMENTS.md`](EVAL_EXPERIMENTS.md).
 
 ---
 
