@@ -75,7 +75,7 @@ Ongoing: ~$1.50 per nightly Tier 2 run; ~$0.01 per PR for Tier 1.
 
 ### Diagnostic: why the raw retrieval numbers were pessimistic
 
-The `hit_rate@10 = 0.633` headline hides a measurement artifact. `scripts/diagnose_retrieval.py` re-runs each of the 30 human-labeled pairs through `/query` (at k=10, the script's default) and the `task_success` judge, then buckets each:
+The retrieval metric `hit_rate@10 = 0.633` looks weak in isolation — but it hides a measurement artifact, not a system failure. (Note: the end-to-end `task_success = 0.733` from the table above is a separate measurement; the reframe below only adjusts the retrieval-coverage view, not `task_success`.) `scripts/diagnose_retrieval.py` re-runs each of the 30 human-labeled pairs through `/query` (at k=10, the script's default) and the `task_success` judge, then buckets each:
 
 | Bucket | Definition | Count (recursive + k=10 dense) |
 |---|---|---:|
